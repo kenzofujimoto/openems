@@ -10,11 +10,11 @@ Os aceites abaixo de ec50572 são históricos e não aprovam os bytes da v1.0. T
 | --- | --- |
 | Catálogo, aplicativos e USB físico | Pendentes nos novos bytes |
 | Sessão, upgrade, reboot e locais | Pendentes nos novos bytes |
-| Chrome/Firefox, raízes e TLS normal | Preparado; execução e comparação final pendentes |
-| API/painel/stores reais, ações web e recuperação | Preparado; execução e revisão pendentes |
+| Chrome/Firefox, raízes e TLS normal | Matriz em execução; comparação final pendente |
+| API/painel/stores reais, ações web e recuperação | Matriz em execução; API/painel/migrações e publicação conferidos; recuperação posterior pendente |
 | Regras ordenadas, SafeSearch e antiburla | Preparados; aceites reais e observações visuais pendentes |
 | Piloto físico e recuperação | Backup protegido completo; ensaio de recuperação e piloto ainda pendentes |
-| CI, Security e CodeQL do HEAD publicado | Nova execução em andamento; conferir os checks do [PR13](https://github.com/kenzofujimoto/openems-server/pull/13) |
+| CI, Security e CodeQL | Aprovados para `2c55073`, com 97,28% de cobertura combinada; [recibo](validation/windows-ci-2c55073-review-2026-11-25.json) |
 | Publicação | Bloqueada pelos critérios pendentes; distribuição prevista sem assinatura |
 
 O agente 0.1.0 já instalado nesta máquina permanece preservado. O pré-voo elevado concluiu os dez tópicos, incluindo autoridade, registro e MSI em cache. Como o payload em cache difere do executável instalado, a recuperação exige ensaio próprio antes da atualização física. Resultados e retomada ficam no [handoff](HANDOFF.md).

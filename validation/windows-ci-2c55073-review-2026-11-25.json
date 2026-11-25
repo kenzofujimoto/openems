@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "source_revision": "2c550737b3486d8e3f29bf3325a64037584e2f55",
+  "status": "passed",
+  "workflows": [
+    {
+      "name": "CI",
+      "run_id": 45542400155,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/45542400155"
+    },
+    {
+      "name": "Security",
+      "run_id": 45542400101,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/45542400101"
+    },
+    {
+      "name": "CodeQL",
+      "run_id": 45542400139,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/45542400139"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 138963807541,
+      "name": "panel",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807724,
+      "name": "native-agent",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807745,
+      "name": "integration",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807889,
+      "name": "windows-service",
+      "conclusion": "success"
+    },
+    {
+      "id": 138965488728,
+      "name": "coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807911,
+      "name": "dast",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808058,
+      "name": "container",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808075,
+      "name": "workflows",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808082,
+      "name": "dependency-review",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808215,
+      "name": "secrets",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808238,
+      "name": "sast",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963808266,
+      "name": "dependencies",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807509,
+      "name": "analyze (javascript-typescript)",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807715,
+      "name": "analyze (actions)",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807784,
+      "name": "analyze (python)",
+      "conclusion": "success"
+    },
+    {
+      "id": 138963807845,
+      "name": "analyze (rust)",
+      "conclusion": "success"
+    }
+  ],
+  "tests": {
+    "integration": 1388,
+    "windows_native": 604,
+    "native_contracts": 11,
+    "rust": 256,
+    "windows_agent_mocked": 109,
+    "panel": 154
+  },
+  "combined_line_coverage_percent": 97.28,
+  "quality_gate_passed": true,
+  "no_skipped_tests_in_required_suites": true,
+  "limits": [
+    "Hosted tests validate the source and disposable CI builds; they do not accept the frozen MSI operationally.",
+    "Interrupted local runs are preserved without a passing verdict."
+  ]
+}
