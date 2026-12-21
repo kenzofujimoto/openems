@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "status": "passed",
+  "workflows": [
+    {
+      "name": "CI",
+      "run_id": 50803786576,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/50803786576"
+    },
+    {
+      "name": "Security",
+      "run_id": 50803786615,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/50803786615"
+    },
+    {
+      "name": "CodeQL",
+      "run_id": 50803786614,
+      "conclusion": "success",
+      "url": "https://github.com/kenzofujimoto/openems-server/actions/runs/50803786614"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 156784256345,
+      "name": "windows-service",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256468,
+      "name": "integration",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256541,
+      "name": "native-agent",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256612,
+      "name": "panel",
+      "conclusion": "success"
+    },
+    {
+      "id": 156787186678,
+      "name": "coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256869,
+      "name": "dependency-review",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257279,
+      "name": "secrets",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257367,
+      "name": "dependencies",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257375,
+      "name": "container",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257444,
+      "name": "dast",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257762,
+      "name": "workflows",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784257825,
+      "name": "sast",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256109,
+      "name": "analyze (javascript-typescript)",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256437,
+      "name": "analyze (python)",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256504,
+      "name": "analyze (actions)",
+      "conclusion": "success"
+    },
+    {
+      "id": 156784256526,
+      "name": "analyze (rust)",
+      "conclusion": "success"
+    }
+  ],
+  "tests": {
+    "integration": 1388,
+    "windows_native": 604,
+    "native_contracts": 11,
+    "rust": 256,
+    "windows_agent_mocked": 109,
+    "panel": 154
+  },
+  "combined_line_coverage_percent": 97.28,
+  "quality_gate_passed": true,
+  "no_skipped_tests_in_required_suites": true,
+  "limits": [
+    "These hosted checks cover the source and disposable CI builds. Operational acceptance of the exact frozen packages remains separate."
+  ]
+}

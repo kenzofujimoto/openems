@@ -1,23 +1,28 @@
 # Aceite final do roadmap desktop
 
-## Estado vigente — 21/12/2026: candidato v1.0
+## Estado vigente — 21/12/2026
 
-Servidor, painel e agente estão alinhados em **1.0.0**. O MSI e a imagem do RC1 foram congelados em `f0092687e415f573b580d992fc905866a05bfcea`. O lock recebeu depois somente o patch da dependência opcional cookie, ausente dos grafos padrão; a [revisão de alcance](validation/cookie-rustsec-2026-0594-review-2026-11-25.json) preserva a identidade dos artefatos. Consulte a [identidade dos pacotes](validation/windows-v1-candidate-2026-11-23.json), o [checkpoint de validação](validation/windows-v1-progress-2026-11-25.json) e o [plano autorizado](windows-v1-release.md).
+**OpenEMS 1.0.0 está em homologação com o RC2.** A revisão `bf380b2` gerou o agente Windows, o painel e a imagem do servidor. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
 
-Os aceites abaixo de ec50572 são históricos e não aprovam os bytes da v1.0. Testes automatizados, preparação de mídia e scan da imagem não substituem a execução operacional. A versão oficial ainda não foi publicada.
+[Identidade dos artefatos](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Execuções no GitHub](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Plano de lançamento](windows-v1-release.md) · [Retomada](HANDOFF.md)
 
-| Critério do candidato v1.0 | Estado |
+| Critério do RC2 | Resultado |
 | --- | --- |
-| Catálogo, aplicativos e USB físico | Pendentes nos novos bytes |
-| Sessão, upgrade, reboot e locais | Pendentes nos novos bytes |
-| Chrome/Firefox, raízes e TLS normal | [Rodada anterior](validation/windows-web-v1-attempt4-2026-11-25.json) com 6/6 navegações e falha na restauração das raízes. [Quinta tentativa](validation/windows-web-v1-attempt5-2026-12-21.json) com remoção 0 e raízes restauradas, interrompida no DNS antes dos navegadores |
-| API/painel/stores reais, ações web e recuperação | Rodada quatro com 11/11 no DNS. Rodada cinco com SERVFAIL na exceção. Recuperação pendente |
-| Regras ordenadas, SafeSearch e antiburla | Preparados; aceites reais e observações visuais pendentes |
-| Piloto físico e recuperação | Backup protegido completo; ensaio de recuperação e piloto ainda pendentes |
-| CI, Security e CodeQL | Aprovados para `2c55073`, com 97,28% de cobertura combinada; [recibo](validation/windows-ci-2c55073-review-2026-11-25.json) |
-| Publicação | Bloqueada pelos critérios pendentes; distribuição prevista sem assinatura |
+| CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
+| Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
+| Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
+| Sessão, atualização, reinício e locais | Arquivos conferidos. Aceite pendente |
+| Chrome, Firefox, raízes e TLS | Laboratório preparado. Aceite pendente |
+| Ações web, recuperação e regras ordenadas | API e painel disponíveis no laboratório. Aceite pendente |
+| SafeSearch e antiburla | Aguardam testes e observação no Edge |
+| Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
+| Publicação | Aguardando os critérios operacionais |
 
-O agente 0.1.0 já instalado nesta máquina permanece preservado. O pré-voo elevado concluiu os dez tópicos, incluindo autoridade, registro e MSI em cache. Como o payload em cache difere do executável instalado, a recuperação exige ensaio próprio antes da atualização física. Resultados e retomada ficam no [handoff](HANDOFF.md).
+O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio de recuperação precisa comprovar a reinstalação com o binário preservado, a configuração e as permissões originais antes da atualização desta máquina.
+
+## Histórico do RC1
+
+A [quarta tentativa](validation/windows-web-v1-attempt4-2026-11-25.json) concluiu 11 cenários DNS e seis navegações. O roteiro recusou o código de remoção antes de executar o desinstalador. A [quinta tentativa](validation/windows-web-v1-attempt5-2026-12-21.json) terminou com SERVFAIL na exceção DNS antes das navegações. Nela, a remoção retornou 0 e restaurou exatamente as 21 raízes de cada repositório. As duas tentativas ficaram incompletas. Os resultados anteriores permanecem vinculados aos respectivos pacotes.
 
 ## Histórico — 22/11/2026
 
