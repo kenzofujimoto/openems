@@ -14,7 +14,7 @@
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
-| Ações web | A [quinta tentativa](validation/windows-v1-rc2-web-attempt5-2026-12-21.json) registrou SERVFAIL na consulta permitida de `www.ietf.org`. Matriz reprovada |
+| Ações web | [11/11 cenários DNS e 6/6 navegações TLS](validation\windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) na mesma execução. Instalação e remoção MSI 0, raízes restauradas e 70 contêineres conferidos |
 | Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
 | Regras de domínio ordenadas | [8/8 cenários aprovados](validation/windows-v1-rc2-ordered-2026-12-21.json). 26 consultas DNS e oito canários, eventos e confirmação de política. Instalação e remoção MSI 0 |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |

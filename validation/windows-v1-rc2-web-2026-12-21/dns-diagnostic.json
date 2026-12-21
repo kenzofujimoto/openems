@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "scope": "DNS diagnostic only, synthetic backend and empty block list. No web matrix credit.",
+  "msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "agent_sha256": "86912192656706f39a406a466acb525ba472978083c8230f9dd31efe2ef55905",
+  "install_exit": 0,
+  "remove_exit": 0,
+  "initial_guest_script_blocked_before_installation": true,
+  "guest_process_execution_policy": "RemoteSigned",
+  "summary": {
+    "count": 120,
+    "errors": 0,
+    "slow_success": 0,
+    "timeouts": 0,
+    "servfails": 0,
+    "groups": {
+      "before.system.ok": 12,
+      "before.adapter.ok": 12,
+      "active.loopback.ok": 24,
+      "active.adapter.ok": 24,
+      "active.system.ok": 24,
+      "after.system.ok": 12,
+      "after.adapter.ok": 12
+    },
+    "release_acceptance": false
+  },
+  "maximum_ms": 286,
+  "guest_stopped": true,
+  "cleanup_verified": true,
+  "user_roots_restored": true,
+  "terminal_sha256": "f106f1316fc7ca6b86dedeb263dfee21b64009c942f5731f36cf3f1e220155ad",
+  "review_sha256": "683827b5d6ea9decc574d8cbbb043173e8fb52a0042273d9daa5e86845d9682f"
+}
