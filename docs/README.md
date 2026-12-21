@@ -34,4 +34,8 @@
 
 ## Homologação Windows atual
 
-O candidato ec50572 passou nos aceites de catálogo, USB físico, aplicativos, sessão, upgrade, reboot, locais e Chrome/Firefox. A rodada dos navegadores passou 6/6 com TLS normal e comparação final exata das raízes. As ações web passaram 11/11 cenários, 6/6 navegações e recuperação 5/5 com API, painel e stores reais. Regras ordenadas, SafeSearch e antiburla têm aceites reais pendentes para o candidato. A matriz reúne o alcance e os hashes de cada rodada. [Matriz atual](../ACCEPTANCE.md) · [Plano de fechamento](../windows-release-completion.md)
+O **1.0.0 RC2** passou nas [verificações automatizadas](../validation/windows-ci-bf380b2-review-2026-12-21.json). A [matriz de aceite](../ACCEPTANCE.md) separa os testes operacionais pendentes dos resultados de versões anteriores. A publicação oficial depende do piloto e da recuperação.
+
+- Consulte o [recibo dos pacotes](../validation/windows-v1-rc2-candidate-2026-12-21.json) para conferir o MSI e a imagem do servidor.
+- Leia o [plano de lançamento](../windows-v1-release.md) e o [guia do piloto](local-windows-pilot.md) antes de alterar uma instalação.
+- Os resultados de `ec50572` e do RC1 estão no [histórico de homologação](../ACCEPTANCE.md#histórico-do-rc1).

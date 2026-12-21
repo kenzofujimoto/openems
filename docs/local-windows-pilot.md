@@ -1,12 +1,28 @@
 # Piloto local no Windows
 
-O alvo deste piloto é a máquina de desenvolvimento. O pacote de laboratório usa os MSIs congelados de ec50572 e pode ser avaliado com as ferramentas gratuitas já usadas na homologação.
+**O piloto do 1.0.0 RC2 aguarda os aceites em ambiente descartável.** Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows e o servidor com painel vêm da revisão `bf380b2`. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
 
-## Revisão de segurança do pacote — 22/11/2026
+## Conferir o instalador
 
-O alerta RUSTSEC-2026-0592 foi corrigido no lockfile para próximos builds. Os MSIs ec50572 deste pacote continuam com url 2.5.8 e seus hashes originais. A análise estática não encontrou caminho para a função afetada, mas esses MSIs não são um pacote com a dependência corrigida. A distribuição de um novo build precisa de novo recibo e revisão dos aceites aplicáveis. [Revisão completa](../validation/url-rustsec-2026-0592-review-2026-11-22.json)
+Compare a saída deste comando com o SHA-256 do MSI de produção publicado no [recibo do RC2](../validation/windows-v1-rc2-candidate-2026-12-21.json). Interrompa a instalação se houver diferença.
 
-## Preparar a instalação
+```powershell
+Get-FileHash -LiteralPath .\openems-agent.msi -Algorithm SHA256
+```
+
+```text
+2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9
+```
+
+## Atualizar uma máquina já cadastrada
+
+1. Preserve o mesmo servidor, a identidade, os modos ativos e as permissões. Confirme o acesso à administração existente e a disponibilidade da remoção autorizada.
+2. Faça um novo backup protegido antes da alteração. Inclua MSI anterior, executável instalado, configuração, estado, autoridade local, políticas, DNS, hosts e raízes dos dois repositórios. Se o UAC usar outra conta, confira o contexto do usuário original. Não inclua credenciais, material privado ou registros brutos no GitHub.
+3. Comprove a recuperação em ambiente isolado com dados sintéticos. Na instalação 0.1.0 observada, o executável do MSI em cache difere do arquivo em uso. A recuperação exige remover a versão nova com autorização, reinstalar o MSI anterior e restaurar o executável preservado, os dados e as permissões. A atualização direta para uma versão inferior é recusada.
+4. Após o reinício do ambiente de ensaio, confirme o hash original, o serviço automático em execução, o ACK da política, o TLS e a limpeza. Interrompa o piloto se o ensaio ou o backup estiver incompleto.
+5. Com os critérios atendidos, atualize a instalação preservando o cadastro existente. Confirme a identidade, a versão, o inventário e a política efetiva. Prossiga para a observação do piloto.
+
+## Preparar uma instalação nova
 
 1. Confira o resultado atual na [matriz de aceite](../ACCEPTANCE.md), incluindo a comparação final das raízes e a regressão das ações web. Registre a revisão do servidor e o hash do instalador escolhido.
 2. Use um servidor de laboratório com PostgreSQL e Redis próprios. Crie um grupo exclusivo, como PilotLocal, com uma política vazia. Confira as regras de atribuição para que a máquina receba esse grupo efetivo.
@@ -14,19 +30,17 @@ O alerta RUSTSEC-2026-0592 foi corrigido no lockfile para próximos builds. Os M
 4. Registre o estado inicial do DNS dos adaptadores, o hash do hosts, as raízes LocalMachine e CurrentUser, e as políticas existentes de aplicativos e USB. Faça o backup habitual dos arquivos de trabalho.
 5. Confirme no laboratório a liberação da política, a remoção MSI com código 0 e a restauração dos itens gerenciados. Mantenha esse resultado junto ao recibo do pacote.
 
-O MSI de produção tem SHA-256 c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a. O MSI seguinte usado no teste de upgrade tem SHA-256 eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112.
-
-Se a máquina já tiver um agente, registre sua versão, hash, servidor e estado antes de instalar. Preserve a configuração e obtenha a liberação pela administração existente quando necessária. O ensaio passa a incluir atualização de uma instalação anterior; o aceite de upgrade entre os dois MSIs congelados não comprova automaticamente a migração de qualquer versão antiga. Após atualizar, confirme o novo hash, o cadastro e a política vazia antes de aplicar controles.
-
-## Executar o piloto
-
 Faça a instalação elevada com o MSI conferido, o endereço do servidor de laboratório e o convite de uso único. O instalador aceita SERVER, INVITATION, VDOM e DEVID. Os parâmetros e as condições estão na [definição do MSI](../agent-rs/installer/openems-agent.wxs).
+
+## Observar o piloto
 
 Comece pelo cadastro, inventário, grupo efetivo e confirmação da política vazia. Depois aplique um caso por vez em domínios e arquivos de teste controlados. Confira o ACK, o efeito local e o evento recebido no servidor antes de avançar.
 
-Para testar a página HTTPS, habilite BLOCKPAGEHTTPS=1 na configuração do instalador. O modo DNS usa DNSFILTER=1. Registre os parâmetros efetivamente usados. Uma alteração de modo durante o piloto precisa de uma nova verificação do DNS, dos navegadores e da remoção.
+Em instalações novas, a página HTTPS usa `BLOCKPAGEHTTPS=1` e o modo DNS usa `DNSFILTER=1`. Em atualizações, preserve os modos anteriores. Registre os parâmetros efetivamente usados. Uma alteração de modo durante o piloto precisa de uma nova verificação do DNS, dos navegadores e da remoção.
 
 Use as matrizes existentes de [ações web](web-filter-actions-acceptance.md) e [controles em VM](vm-acceptance-guide.md) para escolher os casos já reproduzidos. Introduza aplicativos e USB somente depois de validar a liberação do caso anterior.
+
+Após o reinício do Windows, confira novamente serviço, inventário, política efetiva, resolução DNS e confiança TLS nos navegadores.
 
 ## Encerrar e recuperar
 

@@ -64,7 +64,7 @@ flowchart LR
 
 | Plataforma ou integração | Situação |
 | --- | --- |
-| Windows | Candidato em homologação. A matriz registra o resultado por cenário e por versão do MSI. |
+| Windows | **1.0.0 RC2 em homologação.** [Pacotes e hashes](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Critérios de lançamento](ACCEPTANCE.md) |
 | Linux | Agente e empacotamento disponíveis para avaliação. Aceite operacional em VM pendente. |
 | macOS | Implementação parcial. Network Extension e Endpoint Security em aberto. |
 | Extensão de navegador | Integração opcional com o agente em desenvolvimento. Depende do broker nativo. |
