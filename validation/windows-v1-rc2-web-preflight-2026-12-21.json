@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "status": "blocked_before_guest_start",
+  "passed": false,
+  "package_receipt": {
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    }
+  },
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1",
+  "backend": {
+    "ready_before_memory_check": true,
+    "panel_present": true,
+    "verified_migrations": 8,
+    "stopped": true
+  },
+  "memory": {
+    "minimum_required_mib": 3072,
+    "requested_guest_mib": 2560,
+    "samples": 29,
+    "minimum_observed_mib": 767,
+    "maximum_observed_mib": 2971
+  },
+  "guest_started": false,
+  "browser_cases_completed": 0,
+  "cleanup": {
+    "original_containers_restored": 43,
+    "owned_containers_stopped": 3,
+    "differences": 0,
+    "errors": []
+  },
+  "evidence_sha256": {
+    "web-supervisor-rc2.log": "5b8a8f15f0136198c0670c09aad481fa81e80629f6456d90de417e817f44ccd1",
+    "host-containers-before.json": "1bdde1d41dab7af164e58ae860fa7d49e92351def0fc79c00e9969da0cd59aaa",
+    "host-containers-restoration.json": "28c46044955412273d7c845eb074d9df0e65fdfd8144e3099f1aec63098c0b12",
+    "web/preparation-validation.json": "072f21b28a0f5ec45179e5eb36b87bf68a98551d97d96ed5748d7d7ac470de2b",
+    "web/backend-state.json": "7b348121c920053d952d6c49c316902763b00b4a3793bcd1233db405d183ed6b",
+    "vm-regressions/MEDIA-FINAL.json": "fae457ffa998d8badd212fb6dbdc3bac923b10867396bf5bd8c9d080a46f684b"
+  },
+  "staging_manifest_sha256": {
+    "candidate": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+    "acceptance": "9cb06a1243c14f341c9e1a2856b6533250493d8e4663c8762000bca3e0b437a0",
+    "catalog": "549de29e20b5eaf5414cd7d82255aaf7527fe82e303ae6be32c8572dcc536960"
+  },
+  "limits": [
+    "Backend startup does not prove authenticated policy publication, guest installation, browser trust or removal.",
+    "Staged media are not acceptance evidence."
+  ]
+}

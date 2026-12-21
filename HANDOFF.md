@@ -6,7 +6,14 @@
 
 A nova rodada de segurança exigiu atualizar dependências Rust, dependências do painel e a base Debian da imagem. O teste de catálogo com data fixa excedeu a retenção real da API. A reprodução retornou 422. A correção usa o horário atual do gerador sem alterar a retenção. [CI, Security e CodeQL](validation/windows-ci-bf380b2-review-2026-12-21.json) passaram nos 16 trabalhos, com 97,28% de cobertura combinada.
 
-A pasta operacional privada é `.venv/windows-v1-20261221/rc2`. A revisão independente verificou 369 entradas e 44 fontes do laboratório web antes da execução. Os três discos de catálogo, aplicativos e USB passaram por duas conferências. Os roteiros de sessão, locais, SafeSearch, antiburla e ensaio de recuperação estão preparados. Somente um ambiente descartável pode rodar por vez. Manter Docker e WSL ativos. Conferir `host-containers-before.json` e `host-containers-restoration.json` antes de avançar. A linha de base inclui 43 contêineres. A imagem subiu com o painel e as oito migrações. Conferir `web-supervisor-rc2.log`, `web-supervisor-rc2-exit.txt` e os resultados antes de retomar.
+### Próxima execução
+
+A [primeira preparação web](validation/windows-v1-rc2-web-preflight-2026-12-21.json) iniciou a API, o painel e as migrações 001 a 008. Nenhuma das 29 leituras de memória atingiu os 3.072 MiB necessários. O máximo foi 2.971 MiB. O Sandbox não iniciou. Os 43 contêineres originais foram restaurados sem diferenças, os três do laboratório ficaram parados e não há recuperação de contêiner pendente.
+
+1. Trabalhar em `.venv/windows-v1-20261221/rc2` no checkout operacional. Preservar `web/` e o checkpoint de 43 contêineres. A pasta privada `RETOMADA.md` contém os hashes e comandos da próxima tentativa.
+2. Manter Docker e WSL ativos. Verificar a memória livre, a ausência de convidados e o inventário de 46 contêineres. A preparação `web2/` passou na conferência independente de 369 arquivos e 44 fontes. O supervisor em `web-supervision-2/` mantém os projetos existentes em execução. Não usar o lançador da primeira tentativa.
+3. Executar uma fase por vez. A matriz exige os cenários DNS, Chrome e Firefox, igualdade exata de raízes, remoção MSI e limpeza. Depois verificar recuperação e regras ordenadas. Preservar resultados e revisar falhas antes de outra execução.
+4. As mídias de catálogo, aplicativos e USB passaram por duas conferências. Os roteiros de sessão, locais, SafeSearch, antiburla e recuperação estão preparados. Faltam os aceites reais. A observação visual do Edge é obrigatória.
 
 O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do RC2 e a comprovação de recuperação do piloto, conforme o [plano autorizado](windows-v1-release.md). A VM de homologação usa desbloqueio local. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
 

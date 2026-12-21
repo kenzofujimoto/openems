@@ -12,8 +12,8 @@
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
 | Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
 | Sessão, atualização, reinício e locais | Arquivos conferidos. Aceite pendente |
-| Chrome, Firefox, raízes e TLS | Laboratório preparado. Aceite pendente |
-| Ações web, recuperação e regras ordenadas | API e painel disponíveis no laboratório. Aceite pendente |
+| Chrome, Firefox, raízes e TLS | [Primeira tentativa](validation/windows-v1-rc2-web-preflight-2026-12-21.json) interrompida por memória antes da abertura do Sandbox |
+| Ações web, recuperação e regras ordenadas | API e painel iniciados e encerrados com restauração dos 43 contêineres. Aceite pendente |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
 | Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
 | Publicação | Aguardando os critérios operacionais |
