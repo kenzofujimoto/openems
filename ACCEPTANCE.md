@@ -18,7 +18,7 @@
 | Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
 | Regras de domínio ordenadas | A [sétima tentativa](validation/windows-v1-rc2-web-attempt7-2026-12-21.json) parou antes da instalação nesta fase. Nenhum dos oito casos foi executado |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
-| Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
+| Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
 
 O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio de recuperação precisa comprovar a reinstalação com o binário preservado, a configuração e as permissões originais antes da atualização desta máquina.

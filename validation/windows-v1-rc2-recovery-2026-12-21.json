@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "scope": "isolated recovery rehearsal with synthetic identity and local backend",
+  "host_agent_replaced": false,
+  "attempts": [
+    {
+      "attempt": 1,
+      "input_sha256": "7d16a52db27ae37f7e6ce3751684ee9afd6428c008f0e1be1e5cc71943fba38b",
+      "passed": false,
+      "guest_stopped": true,
+      "reason": "Legacy MSI returned 1603 at LaunchConditions. SERVER was missing.",
+      "cycle_receipt_sha256": "4f522eb53b216e1071b5eeed088bd09a88597db8c3ac4dd41a1c08e792a47621",
+      "stop_receipt_sha256": "0a8e17eb88836892d235072149234c60cc55fa9c9bf48e3d66a820c31d80cb29"
+    },
+    {
+      "attempt": 2,
+      "input_sha256": "a11be218ea779cfb5a82f6b79163ea235af8855c4def8cbe6be2995bc2d51820",
+      "passed": false,
+      "guest_stopped": true,
+      "reason": "The synthetic device identifier differed from the one enrolled by the legacy installer. The service reported StateError.",
+      "cycle_receipt_sha256": "b1801175b45085902ef65a648c9da243025563e7143d4309b9c24b0ff882fb59",
+      "stop_receipt_sha256": "0a8e17eb88836892d235072149234c60cc55fa9c9bf48e3d66a820c31d80cb29"
+    },
+    {
+      "attempt": 3,
+      "input_sha256": "711704961044bac5842d6663e18f41230b98a411a145c92dc2f04f81e9834313",
+      "passed": false,
+      "guest_stopped": true,
+      "reason": "No policy ACK at the health check. A diagnostic restart of the test backend received an ACK after the failed run and is excluded from acceptance.",
+      "cycle_receipt_sha256": "f94f16a55bd5d5b9229c64c3bd7c5f56559078f793fb9badd1ecf05de5ea5512",
+      "stop_receipt_sha256": "0a8e17eb88836892d235072149234c60cc55fa9c9bf48e3d66a820c31d80cb29"
+    },
+    {
+      "attempt": 4,
+      "input_sha256": "879bf87733734f2d64a9e2537c46aaa7319048d7815d13f1f1772b2639a9a9b8",
+      "passed": false,
+      "guest_stopped": true,
+      "checks": [
+        "legacy_help_probe_in_guest_only",
+        "legacy_msi_plus_exact_executable_scm_policy_and_normal_tls",
+        "candidate_armed_protection_refuses_missing_code_and_accepts_own_fixture_code"
+      ],
+      "reason": "Set-Acl added an automatic inheritance flag to the protected configuration file. The bytes matched, the security descriptor did not.",
+      "cycle_receipt_sha256": "8e27625a47978ff0cc0ff59f5b2cd5b1f6b355bc76668b8cc11eb2b6e21539da",
+      "stop_receipt_sha256": "0a8e17eb88836892d235072149234c60cc55fa9c9bf48e3d66a820c31d80cb29"
+    },
+    {
+      "attempt": 5,
+      "input_sha256": "11fcf50504dac3e00d5bee5fa2da79c40c46e4eed94db4fbcb8b423c1d3f7d8c",
+      "passed": false,
+      "guest_stopped": true,
+      "checks": [
+        "legacy_help_probe_in_guest_only",
+        "legacy_msi_plus_exact_executable_scm_policy_and_normal_tls",
+        "candidate_armed_protection_refuses_missing_code_and_accepts_own_fixture_code",
+        "candidate_removed_then_original_msi_reinstalled_and_exact_executable_fixture_restored"
+      ],
+      "reason": "The reboot changed the Sandbox computer name. The test compared the persisted identity to the new name. The original registration, origin and token still matched.",
+      "cycle_receipt_sha256": "b940384d122e14142d98ac14ee72a0a82b38927129690416150091b571cd3e13",
+      "reboot_receipt_sha256": "0a176dfdee012249fb329ba8efbfb4de5f41f6139f37e3edd215d4320c36726f",
+      "stop_receipt_sha256": "0a8e17eb88836892d235072149234c60cc55fa9c9bf48e3d66a820c31d80cb29"
+    },
+    {
+      "attempt": 6,
+      "input_sha256": "d30f0c8ccaf943489511e4c4a3ba5f0f94e7aa38bfe260ec1021617966e40bb2",
+      "candidate_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+      "passed": true,
+      "guest_stopped": true,
+      "checks": [
+        "legacy_help_probe_in_guest_only",
+        "legacy_msi_plus_exact_executable_scm_policy_and_normal_tls",
+        "candidate_armed_protection_refuses_missing_code_and_accepts_own_fixture_code",
+        "candidate_removed_then_original_msi_reinstalled_and_exact_executable_fixture_restored",
+        "recovered_scm_policy_tls_identity_authority_survive_real_reboot",
+        "terminal_cleanup_exact_machine_system_roots_and_hosts"
+      ],
+      "reboot_verified": true,
+      "cleanup_verified": true,
+      "hosts_file_restored": true,
+      "reviewed_files": {
+        "final.json": {
+          "bytes": 491,
+          "sha256": "f3ea36000ef44f774a592ec569cf3377fdf5c48e7f3230a1e4c0c6037bad3afd"
+        },
+        "initial.json": {
+          "bytes": 429,
+          "sha256": "8881a5994eb81ddbf02f81cd6ab329fa2001f5858f94afef156be4d6bdc2e0ea"
+        },
+        "postboot.json": {
+          "bytes": 492,
+          "sha256": "ca357159ae5d48c8195e3c05f151b79f68448a6afb5269952886fb78908479eb"
+        },
+        "preboot.json": {
+          "bytes": 492,
+          "sha256": "a52a245b73ed0ae53447a622801d5b567800e4c18e33efb5bc5270862ec0f6d5"
+        },
+        "result-AfterReboot.json": {
+          "bytes": 623,
+          "sha256": "47ee1ea2865b86b3ccabe829dcce777c95f4581189da8d9e105373bb87989c37"
+        },
+        "result-Cycle.json": {
+          "bytes": 832,
+          "sha256": "0e26807d38bea7a6a1241471b9a00a178c73993db479356469cd39dbc1f640c1"
+        }
+      },
+      "state_sha256": "59846b749862673352c26313d1012db1c09bbef4d9628927789119c7c2e1d66c"
+    }
+  ],
+  "recovery_rehearsal_passed": true,
+  "physical_pilot_passed": false,
+  "release_approved": false
+}
