@@ -34,7 +34,7 @@
 
 ## Homologação Windows atual
 
-O **1.0.0 RC2** passou nas [verificações automatizadas](../validation/windows-ci-bf380b2-review-2026-12-21.json). A [matriz de aceite](../ACCEPTANCE.md) separa os testes operacionais pendentes dos resultados de versões anteriores. A publicação oficial depende do piloto e da recuperação.
+O **1.0.0 RC2** passou nas [verificações automatizadas](../validation/windows-ci-bf380b2-review-2026-12-21.json). A [matriz de aceite](../ACCEPTANCE.md) separa os testes operacionais pendentes dos resultados de versões anteriores. A [recuperação isolada](../validation/windows-v1-rc2-recovery-2026-12-21.json) passou após reinício real. A publicação oficial aguarda os testes no Edge, as regressões na VM e o piloto físico.
 
 - Consulte o [recibo dos pacotes](../validation/windows-v1-rc2-candidate-2026-12-21.json) para conferir o MSI e a imagem do servidor.
 - Leia o [plano de lançamento](../windows-v1-release.md) e o [guia do piloto](local-windows-pilot.md) antes de alterar uma instalação.

@@ -15,7 +15,7 @@
 ## O que o OpenEMS faz
 
 - **Administração centralizada.** Cadastro e inventário de endpoints, atribuição por grupo, publicação de políticas, confirmação de aplicação pelo agente e auditoria.
-- **Controles no Windows.** Agente em Rust distribuído como MSI. Aplica filtro DNS, exibe páginas de bloqueio, e controla aplicativos e armazenamento USB.
+- **Controles no Windows.** Agente em Rust distribuído como MSI. Aplica filtro DNS, exibe páginas de bloqueio e controla aplicativos e armazenamento USB.
 - **Política web.** Regras por domínio, categoria e horário, exceções, SafeSearch e modos Permitir, Bloquear e Monitorar. Os eventos DNS registram domínios observados.
 
 ## Comece pelo painel
@@ -68,6 +68,10 @@ flowchart LR
 | Linux | Agente e empacotamento disponíveis para avaliação. Aceite operacional em VM pendente. |
 | macOS | Implementação parcial. Network Extension e Endpoint Security em aberto. |
 | Extensão de navegador | Integração opcional com o agente em desenvolvimento. Depende do broker nativo. |
+
+**Windows RC2** · [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) · [8/8 regras ordenadas](validation/windows-v1-rc2-ordered-2026-12-21.json) · [5/5 testes de resiliência](validation/windows-v1-rc2-resilience-2026-12-21.json)
+
+O instalador em teste está sem assinatura. A primeira versão oficial ainda depende da validação no Edge, dos testes de catálogo, aplicativos e USB na VM e do [piloto físico](docs/local-windows-pilot.md).
 
 Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](roadmap-v2.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 
