@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "status": "failed_dns_precedence",
+  "passed": false,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "packages": {
+    "openems-agent.msi": {
+      "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+      "bytes": 8704000
+    },
+    "openems-agent-next.msi": {
+      "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+      "bytes": 8704000
+    }
+  },
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "dns_scenarios": [
+    {
+      "name": "allow_no_event",
+      "passed": true
+    },
+    {
+      "name": "block",
+      "passed": true
+    },
+    {
+      "name": "monitor",
+      "passed": true
+    },
+    {
+      "name": "monitor_all",
+      "passed": true
+    },
+    {
+      "name": "exception",
+      "passed": true
+    },
+    {
+      "name": "precedence",
+      "passed": false
+    }
+  ],
+  "failure": {
+    "domain": "www.icann.org",
+    "expected": "forwarded",
+    "actual": "DNS server failure",
+    "acknowledged": true,
+    "canary_received": true,
+    "stored_event": "monitored",
+    "root_cause": "undetermined"
+  },
+  "pre_install_dns": [
+    {
+      "valid": true,
+      "domain": "www.ietf.org",
+      "failure": null,
+      "elapsed_ms": 201
+    },
+    {
+      "valid": true,
+      "domain": "www.iana.org",
+      "failure": null,
+      "elapsed_ms": 170
+    },
+    {
+      "valid": true,
+      "domain": "www.example.org",
+      "failure": null,
+      "elapsed_ms": 162
+    },
+    {
+      "valid": true,
+      "domain": "www.example.net",
+      "failure": null,
+      "elapsed_ms": 156
+    },
+    {
+      "valid": true,
+      "domain": "www.rfc-editor.org",
+      "failure": null,
+      "elapsed_ms": 196
+    },
+    {
+      "valid": true,
+      "domain": "www.icann.org",
+      "failure": null,
+      "elapsed_ms": 187
+    }
+  ],
+  "browser_policy_cases_completed": 0,
+  "trust": {
+    "baseline_per_store": 21,
+    "ready_per_store": 22,
+    "final_per_store": 21,
+    "exact_final_thumbprints": true,
+    "complete": false,
+    "missing": [
+      "after_chrome",
+      "after_firefox"
+    ]
+  },
+  "cleanup": {
+    "msi_exit_code": 0,
+    "owned_cleanup_verified": true,
+    "guest_stopped": true,
+    "original_containers_restored": 49,
+    "lab_containers_stopped": 3
+  },
+  "evidence_sha256": {
+    "summary.json": "93b0e00bfa9884e397502187c28f3081c4da91324dc849b3eba3886cba52591d",
+    "result-hashes.json": "fdad1be1b42c2475a4b228c27280832ae898b5974b1be46f588aca636439dcca",
+    "review-93b0e00bfa98-9bfe5cad1a31.json": "6e2b0f95bed3329fd0334ff276dbc649af49c394f58b48c636cf274ea5784145",
+    "host-containers-restoration.json": "2e1569a7bc46ee2d5c5fafdb58aeb0223ddd80906b3b29a013a2eb092ed38e74",
+    "roots-baseline.json": "446b93edf4cd955d3b8e2e352ea36f7475a7e8b7e492ab387482b59ec88aa3a0",
+    "roots-ready.json": "62482e8773f4230dffdafb205409a4f2ed419523ef24b3c4e877a6511b426a00",
+    "roots-after_removal.json": "5101ede3c6d42c84fcfc53fed4bfc92430570ff8e62d37791d6dcfe5d70e7b44",
+    "probe-s03.json": "f746ca6a27add2b5a6fc2d966679f8d2ee292d38e0a0c39514603abae597d0dd",
+    "probe-removal.json": "606ca7575cd31ec9fe81e2d3ae99298448733c886a714ee0290bbd593ac36574",
+    "cleanup-proof.json": "b66fd9a4f6ea21accc9c088a0233df37a0df23267323cb8515b502e2369a041e"
+  },
+  "limits": [
+    "The monitored event was stored but DNS forwarding was unsuccessful. The browser phase never started."
+  ]
+}
