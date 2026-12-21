@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "Resilience and ordered domains only. No browser matrix or release approval.",
+  "reviewed_utc": "2026-12-21T15:35:17.678658+00:00",
+  "lane": "web6",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "9fbc517465cdd69916e4efef2bf3a3fb1816f6033003eb3b910d045ab79715d3",
+  "phase_gate_sha256": "1a2d431aa35f206c0a04085caf018a7d7aada9a9ef05924cfbd056c7a9c81e42",
+  "reviewer_sha256": "25bfef9997f2db70f12c80b6f83e492fc9e99191ffc331aa65bb04e3b3b12ab0",
+  "inputs": {
+    "verified_input_files": 29,
+    "source_checks": 44,
+    "input_receipt_sha256": "7f71406e7bfe180476ea0f9a0880bb1e19ab7b6fd8eb0ec1ec3adf303bb023a6",
+    "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+  },
+  "phases": {
+    "resilience": {
+      "summary_sha256": "362b0c4dee7fa2361e7a29b578c29943d54f3572838a6767b439fbcedbe9c9d3",
+      "archive_sha256": "903b61b449ae8073bc3f46bd8e9c5d2e2caa1af7bcb2a718a0920175ca8767a7",
+      "log_sha256": "49677e01fca70b4453755871d25c10706d44d77e620a043adb6043f4a78130a7",
+      "checks": {
+        "files_verified": 4
+      },
+      "runner_passed": false,
+      "guest_stopped": true,
+      "rows_reported": 0,
+      "passed": false,
+      "status": "blocked_before_setup_interactive_login",
+      "installation_observed": false
+    },
+    "ordered": {
+      "passed": false,
+      "status": "not_started"
+    }
+  },
+  "passed": false,
+  "host": {
+    "restored": true,
+    "original_total": 58,
+    "owned_stopped": 3,
+    "before_sha256": "48053ac95e370851bbc1a99ab910c22892f4fb9745dfc01a2a6a102b753c8f84",
+    "restoration_sha256": "6bb13e76b653b0aeb056c007b632482bb0dbe62c17754a1fd482a39dc178c83e",
+    "state_sha256": "58f39b51b781f230000bb8c8afc4e197cdfcd52393166a547149594c4d3e58ea"
+  },
+  "supervisor_exit": 1
+}

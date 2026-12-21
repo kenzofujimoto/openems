@@ -15,7 +15,8 @@
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
 | Ações web | A [quinta tentativa](validation/windows-v1-rc2-web-attempt5-2026-12-21.json) registrou SERVFAIL na consulta permitida de `www.ietf.org`. Matriz reprovada |
-| Recuperação web e regras ordenadas | Aceites pendentes |
+| Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
+| Regras de domínio ordenadas | A [sétima tentativa](validation/windows-v1-rc2-web-attempt7-2026-12-21.json) parou antes da instalação nesta fase. Nenhum dos oito casos foi executado |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
 | Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
 | Publicação | Aguardando os critérios operacionais |
