@@ -16,7 +16,7 @@
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
 | Ações web | A [quinta tentativa](validation/windows-v1-rc2-web-attempt5-2026-12-21.json) registrou SERVFAIL na consulta permitida de `www.ietf.org`. Matriz reprovada |
 | Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
-| Regras de domínio ordenadas | A [sétima tentativa](validation/windows-v1-rc2-web-attempt7-2026-12-21.json) parou antes da instalação nesta fase. Nenhum dos oito casos foi executado |
+| Regras de domínio ordenadas | [8/8 cenários aprovados](validation/windows-v1-rc2-ordered-2026-12-21.json). 26 consultas DNS e oito canários, eventos e confirmação de política. Instalação e remoção MSI 0 |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
 | Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
