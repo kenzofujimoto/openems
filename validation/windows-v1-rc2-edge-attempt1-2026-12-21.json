@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "scope": "Observed Edge behavior with incomplete operator confirmation. No acceptance credit.",
+  "reports": {
+    "safesearch": {
+      "passed": false,
+      "checked_scenarios": [
+        "open schedule window blocks through system DNS while a closed one does not",
+        "search engines resolve through a CNAME to their enforced SafeSearch host"
+      ],
+      "total_scenarios": 5,
+      "operator_confirmation": false,
+      "error": "Operator did not answer the Edge check.",
+      "native_result_sha256": "85c73815f98527fcde485a0499b4e988299d7badc978687639b116a27480887d",
+      "private_observation_sha256": {
+        "locked": "e8a88455001e7b5582843927b16fc35f4f15852a62ae46d697f5ed8181b38d17"
+      },
+      "guest_stopped": true,
+      "msi_removal_verified": false,
+      "terminal_cleanup_verified": false
+    },
+    "antibypass": {
+      "passed": false,
+      "checked_scenarios": [
+        "production install with ANTIBYPASS keeps system DNS working through the agent",
+        "direct DNS from other programs to the adapter resolver is blocked",
+        "DoT and DoH by address are blocked while ordinary HTTPS works",
+        "DoH service names get NXDOMAIN from the local resolver",
+        "browser DoH policies are written to HKLM"
+      ],
+      "total_scenarios": 9,
+      "operator_confirmation": false,
+      "error": "Operator did not answer the Edge check.",
+      "native_result_sha256": "9d601a45dd292d95dfbc64a9f30830cd27a6b2e5098d540991312269f590e721",
+      "private_observation_sha256": {
+        "block": "1c7af89786366b73013bdae26dbe15895cdb8b7ed4f6d217272ef99e1624fc56",
+        "organization": "eb73fbd4840e0c13adc2dc4deba0b65aec7a01b79c4a65b55b09fe48ff671e2a"
+      },
+      "guest_stopped": true,
+      "msi_removal_verified": false,
+      "terminal_cleanup_verified": false
+    }
+  },
+  "passed": false
+}

@@ -17,7 +17,7 @@
 | Ações web | [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) na mesma execução. Instalação e remoção MSI 0, raízes restauradas e 70 contêineres conferidos |
 | Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
 | Regras de domínio ordenadas | [8/8 cenários aprovados](validation/windows-v1-rc2-ordered-2026-12-21.json). 26 consultas DNS e oito canários, eventos e confirmação de política. Instalação e remoção MSI 0 |
-| SafeSearch e antiburla | Aguardam testes e observação no Edge |
+| SafeSearch e antiburla | [Execuções incompletas](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json). SafeSearch 2/5 e antiburla 5/9 antes do prazo de confirmação no Edge. Faltam a resposta do operador, os testes seguintes e a prova de remoção |
 | Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
 
