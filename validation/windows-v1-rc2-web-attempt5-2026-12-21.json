@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "passed": false,
+  "status": "failed_dns_allow",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "packages": {
+    "openems-agent.msi": {
+      "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+      "bytes": 8704000
+    },
+    "openems-agent-next.msi": {
+      "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+      "bytes": 8704000
+    }
+  },
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "browser_trust_passed": true,
+  "dns_scenarios": [
+    {
+      "name": "allow_no_event",
+      "passed": false
+    }
+  ],
+  "failure": {
+    "domain": "www.ietf.org",
+    "expected": "forwarded",
+    "actual": "DNS server failure",
+    "acknowledged": true,
+    "canary_received": true,
+    "stored_events": 0,
+    "root_cause": "undetermined"
+  },
+  "review_sha256": "c3d3a2e2a098062625d7422bbc1af18d5ec1eb39b246cbfe80ca4fdc44823356",
+  "summary_sha256": "bf2ff45edfe82a3f2cb4ff9f6a61af4357b7e3bcc99f65c452e502bac663c02a",
+  "host_restoration": {
+    "original_total": 55,
+    "differences": 0,
+    "owned_stopped": 3,
+    "proof_sha256": "6c381bc9c3cccecac5d765d76a8ff0058702ad7e5f83f7c52cc366f8b834f458"
+  },
+  "cleanup_verified": true,
+  "msi_removal_exit_code": 0,
+  "limits": [
+    "The browser trust phase passed. The separate action matrix failed at its first DNS scenario."
+  ]
+}

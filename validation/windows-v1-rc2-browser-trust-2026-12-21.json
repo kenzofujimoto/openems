@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "reviewer": "Independent test engineering review",
+  "scope": "Browser trust only. Excludes DNS acceptance, overall web matrix and release approval.",
+  "reviewed_utc": "2026-12-21T14:58:59.363522+00:00",
+  "passed": true,
+  "status": "passed",
+  "checks": {
+    "pins": {
+      "inputs_and_runtimes": 369,
+      "source_checks": 44,
+      "input_receipt_sha256": "6df9740da573e29960a65739bb5c4ec8df01bec6473bd06b72ca22e611fbf8cb",
+      "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+    },
+    "result_hashes": 51,
+    "panel": true,
+    "prewarm": true,
+    "installation": true,
+    "browser_first": true,
+    "browser_dns_boundary": true,
+    "browser_cases": 6,
+    "trust_counts": {
+      "baseline": {
+        "LocalMachine": 21,
+        "CurrentUser": 21
+      },
+      "ready": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_chrome": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_firefox": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "before_removal": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_removal": {
+        "LocalMachine": 21,
+        "CurrentUser": 21
+      }
+    },
+    "msi_removal_zero_cleanup_and_stop": true
+  },
+  "errors": {},
+  "summary_sha256": "bf2ff45edfe82a3f2cb4ff9f6a61af4357b7e3bcc99f65c452e502bac663c02a",
+  "input_receipt_sha256": "6df9740da573e29960a65739bb5c4ec8df01bec6473bd06b72ca22e611fbf8cb",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "adedafb9f060a496526b676c817878de838d20cc5ea599b722822987bd1127af",
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "result_inventory_sha256": "0914b5606da308aef105d03c13113cf6a5aa99af98de84c258f6a662dba2f02d",
+  "orchestrator_sha256": "68910667bb5b9127a4ec5a503f6f702db5efeacb892f0c59aca33bf1b830c3c7",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "reviewer_sha256": "841cd29267d2a4a6950cc2320bf3bdcedd5e9788c7fe3b00602bee55068d61f5",
+  "phase": "browser-trust",
+  "cleanup_errors": [],
+  "matrix_passed": false,
+  "matrix_review_sha256": "c3d3a2e2a098062625d7422bbc1af18d5ec1eb39b246cbfe80ca4fdc44823356",
+  "package_receipt": {
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    },
+    "binaries": {
+      "openems-agent.exe": {
+        "sha256": "86912192656706f39a406a466acb525ba472978083c8230f9dd31efe2ef55905",
+        "bytes": 6103552
+      },
+      "openems-session.exe": {
+        "sha256": "5feb21d0274dfb31b957e925be9a1be49d66c0a110ca1f8db5eb3ae2a5abab1f",
+        "bytes": 1078272
+      }
+    }
+  },
+  "guest_stopped": true,
+  "owned_cleanup_verified": true,
+  "msi_removal_exit_code": 0,
+  "date": "2026-12-21",
+  "real_runtime": true,
+  "exact_final_thumbprints": true,
+  "installation_exit_code": 0,
+  "host_restoration": {
+    "original_total": 55,
+    "differences": 0,
+    "owned_stopped": 3,
+    "proof_sha256": "6c381bc9c3cccecac5d765d76a8ff0058702ad7e5f83f7c52cc366f8b834f458"
+  },
+  "browser_results": [
+    {
+      "browser": "chrome",
+      "version": "Chrome/156.0.8078.80",
+      "cases": [
+        {
+          "case": "blocked",
+          "target_url": "https://www.example.net/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        },
+        {
+          "case": "monitored",
+          "target_url": "https://www.example.org/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        },
+        {
+          "case": "allowed",
+          "target_url": "https://www.ietf.org/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        }
+      ],
+      "event_checks": [
+        {
+          "domain": "www.example.net",
+          "expected_event": "blocked",
+          "passed": true
+        },
+        {
+          "domain": "www.example.org",
+          "expected_event": "monitored",
+          "passed": true
+        },
+        {
+          "domain": "www.ietf.org",
+          "expected_event": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "version": "158.0.1",
+      "cases": [
+        {
+          "case": "blocked",
+          "target_url": "https://www.example.net/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        },
+        {
+          "case": "monitored",
+          "target_url": "https://www.example.org/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        },
+        {
+          "case": "allowed",
+          "target_url": "https://www.ietf.org/",
+          "status": 200,
+          "passed": true,
+          "is_secure_context": true
+        }
+      ],
+      "event_checks": [
+        {
+          "domain": "www.example.net",
+          "expected_event": "blocked",
+          "passed": true
+        },
+        {
+          "domain": "www.example.org",
+          "expected_event": "monitored",
+          "passed": true
+        },
+        {
+          "domain": "www.ietf.org",
+          "expected_event": null,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

@@ -13,8 +13,9 @@
 | Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
-| Chrome, Firefox, raízes e TLS | [Quarta tentativa](validation/windows-v1-rc2-web-attempt4-2026-12-21.json) com 2/3 no Chrome e falha de resolução na página monitorada. Remoção 0 e raízes restauradas |
-| Ações web, recuperação e regras ordenadas | SERVFAIL no [monitoramento](validation/windows-v1-rc2-web-attempt2-2026-12-21.json) e na [precedência](validation/windows-v1-rc2-web-attempt3-2026-12-21.json) em rodadas diferentes. Aceite pendente |
+| Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
+| Ações web | A [quinta tentativa](validation/windows-v1-rc2-web-attempt5-2026-12-21.json) registrou SERVFAIL na consulta permitida de `www.ietf.org`. Matriz reprovada |
+| Recuperação web e regras ordenadas | Aceites pendentes |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
 | Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
 | Publicação | Aguardando os critérios operacionais |
