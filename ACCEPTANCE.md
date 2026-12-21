@@ -2,7 +2,7 @@
 
 ## Estado vigente — 21/12/2026: candidato v1.0
 
-Servidor, painel e agente estão alinhados em **1.0.0**. O novo MSI e a imagem foram congelados em `f0092687e415f573b580d992fc905866a05bfcea`. O lock recebeu depois somente o patch da dependência opcional cookie, ausente dos grafos padrão; a [revisão de alcance](validation/cookie-rustsec-2026-0594-review-2026-11-25.json) preserva a identidade dos artefatos. Consulte a [identidade dos pacotes](validation/windows-v1-candidate-2026-11-23.json), o [checkpoint de validação](validation/windows-v1-progress-2026-11-25.json) e o [plano autorizado](windows-v1-release.md).
+Servidor, painel e agente estão alinhados em **1.0.0**. O MSI e a imagem do RC1 foram congelados em `f0092687e415f573b580d992fc905866a05bfcea`. O lock recebeu depois somente o patch da dependência opcional cookie, ausente dos grafos padrão; a [revisão de alcance](validation/cookie-rustsec-2026-0594-review-2026-11-25.json) preserva a identidade dos artefatos. Consulte a [identidade dos pacotes](validation/windows-v1-candidate-2026-11-23.json), o [checkpoint de validação](validation/windows-v1-progress-2026-11-25.json) e o [plano autorizado](windows-v1-release.md).
 
 Os aceites abaixo de ec50572 são históricos e não aprovam os bytes da v1.0. Testes automatizados, preparação de mídia e scan da imagem não substituem a execução operacional. A versão oficial ainda não foi publicada.
 
@@ -10,8 +10,8 @@ Os aceites abaixo de ec50572 são históricos e não aprovam os bytes da v1.0. T
 | --- | --- |
 | Catálogo, aplicativos e USB físico | Pendentes nos novos bytes |
 | Sessão, upgrade, reboot e locais | Pendentes nos novos bytes |
-| Chrome/Firefox, raízes e TLS normal | [Rodada anterior](validation/windows-web-v1-attempt4-2026-11-25.json) com 6/6 navegações e falha na restauração das raízes. Novo aceite pendente |
-| API/painel/stores reais, ações web e recuperação | 11/11 cenários DNS observados. Remoção e recuperação pendentes |
+| Chrome/Firefox, raízes e TLS normal | [Rodada anterior](validation/windows-web-v1-attempt4-2026-11-25.json) com 6/6 navegações e falha na restauração das raízes. [Quinta tentativa](validation/windows-web-v1-attempt5-2026-12-21.json) com remoção 0 e raízes restauradas, interrompida no DNS antes dos navegadores |
+| API/painel/stores reais, ações web e recuperação | Rodada quatro com 11/11 no DNS. Rodada cinco com SERVFAIL na exceção. Recuperação pendente |
 | Regras ordenadas, SafeSearch e antiburla | Preparados; aceites reais e observações visuais pendentes |
 | Piloto físico e recuperação | Backup protegido completo; ensaio de recuperação e piloto ainda pendentes |
 | CI, Security e CodeQL | Aprovados para `2c55073`, com 97,28% de cobertura combinada; [recibo](validation/windows-ci-2c55073-review-2026-11-25.json) |
