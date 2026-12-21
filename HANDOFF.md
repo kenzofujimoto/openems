@@ -14,10 +14,12 @@ O [aceite de locais](validation/windows-v1-rc2-locations-2026-12-21.json) passou
 
 A [primeira preparação web](validation/windows-v1-rc2-web-preflight-2026-12-21.json) iniciou a API, o painel e as migrações 001 a 008. Nenhuma das 29 leituras de memória atingiu os 3.072 MiB necessários. O máximo foi 2.971 MiB. O Sandbox não iniciou. Os 43 contêineres originais foram restaurados sem diferenças, os três do laboratório ficaram parados e não há recuperação de contêiner pendente.
 
-1. Trabalhar em `.venv/windows-v1-20261221/rc2` no checkout operacional. Preservar `web/` e o checkpoint de 43 contêineres. A pasta privada `RETOMADA.md` contém os hashes e comandos da próxima tentativa.
-2. Manter Docker e WSL ativos. Verificar a memória livre, a ausência de convidados e o inventário de 46 contêineres. A preparação `web2/` passou na conferência independente de 369 arquivos e 44 fontes. O supervisor em `web-supervision-2/` mantém os projetos existentes em execução. Não usar o lançador da primeira tentativa.
-3. Executar uma fase por vez. A matriz exige os cenários DNS, Chrome e Firefox, igualdade exata de raízes, remoção MSI e limpeza. Depois verificar recuperação e regras ordenadas. Preservar resultados e revisar falhas antes de outra execução.
-4. As mídias de catálogo, aplicativos e USB passaram por duas conferências. Os roteiros de SafeSearch, antiburla e recuperação estão preparados. Faltam os aceites reais. A observação visual do Edge é obrigatória.
+A [segunda tentativa](validation/windows-v1-rc2-web-attempt2-2026-12-21.json) teve ACK e evento monitorado persistido, mas `www.example.org` respondeu SERVFAIL. A causa permanece em investigação. Remoção 0, igualdade de todas as impressões digitais após a remoção e 46 contêineres restaurados. A sequência de confiança ficou incompleta, pois faltaram as duas navegações de navegador.
+
+1. Trabalhar em `.venv/windows-v1-20261221/rc2` no checkout operacional. A terceira tentativa usa `web3/` e `web-supervision-3/`, com 49 contêineres de referência. Preservar os diretórios anteriores. Os comandos web em `RETOMADA.md` da segunda tentativa já foram usados.
+2. Verificar `web-supervision-3/web-supervisor-rc2.log`, código de saída, estado do checkpoint e relatório de restauração. Manter Docker e WSL ativos e apenas um convidado por vez. O pré-teste da terceira tentativa mediu os seis domínios antes da instalação e limpou o cache. Todos responderam entre 156 e 201 ms.
+3. A matriz exige os cenários DNS, Chrome e Firefox, igualdade exata de raízes, remoção MSI e limpeza. Verificar separadamente recuperação e regras ordenadas. Preservar resultados e revisar falhas antes de outra execução.
+4. As mídias de catálogo, aplicativos e USB passaram por duas conferências. O PENMACK de 4 GB foi reconhecido. Os roteiros de SafeSearch, antiburla e recuperação estão preparados. A observação visual do Edge é obrigatória.
 
 O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do RC2 e a comprovação de recuperação do piloto, conforme o [plano autorizado](windows-v1-release.md). A VM de homologação usa desbloqueio local. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
 

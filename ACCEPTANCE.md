@@ -13,8 +13,8 @@
 | Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
-| Chrome, Firefox, raízes e TLS | [Primeira tentativa](validation/windows-v1-rc2-web-preflight-2026-12-21.json) interrompida por memória antes da abertura do Sandbox |
-| Ações web, recuperação e regras ordenadas | API e painel iniciados e encerrados com restauração dos 43 contêineres. Aceite pendente |
+| Chrome, Firefox, raízes e TLS | [Segunda tentativa](validation/windows-v1-rc2-web-attempt2-2026-12-21.json) com 21 → 22 → 21 raízes e remoção 0. DNS interrompeu a rodada antes das navegações |
+| Ações web, recuperação e regras ordenadas | A política recebeu ACK e o evento foi registrado. A consulta de monitoramento retornou SERVFAIL. Aceite pendente |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |
 | Recuperação e piloto físico | Backup anterior completo. Ensaio e piloto pendentes |
 | Publicação | Aguardando os critérios operacionais |
