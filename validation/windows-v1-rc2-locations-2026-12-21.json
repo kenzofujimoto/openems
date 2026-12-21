@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "phase": "locations",
+  "status": "passed",
+  "passed": true,
+  "package_receipt": {
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    }
+  },
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "staging_manifest_sha256": "9cb06a1243c14f341c9e1a2856b6533250493d8e4663c8762000bca3e0b437a0",
+  "phase_manifest_sha256": "bb0903ec194c78162c2c1d971ed0a9c5d41ed15af242b7934ecf139c0530ea38",
+  "controller_sha256": "1bda71e597e1faf717378f7879483900a38a65c9463f270d3ee9102a787bf56c",
+  "real_runtime": true,
+  "checks_passed": 8,
+  "checks_required": 8,
+  "checks": [
+    "outside policy blocks through system DNS after production installation",
+    "real CIDR and gateway MAC select the inside policy and permit the domain",
+    "ACK identifies the inside policy and location; the session notice announces entry",
+    "same CIDR with a different gateway MAC selects outside within one synchronization cycle",
+    "ACK identifies the outside policy and an empty location; the session notice announces departure",
+    "offline service restart preserves the outside policy and cached definitions",
+    "matching definitions select inside again and offline restart still uses local signals",
+    "removal restores hosts and unrelated NRPT rules and leaves working upstream DNS"
+  ],
+  "transitions": [
+    {
+      "direction": "inside",
+      "elapsed_seconds": 14.398,
+      "limit_seconds": 25,
+      "within_limit": true
+    },
+    {
+      "direction": "outside",
+      "elapsed_seconds": 15.487,
+      "limit_seconds": 25,
+      "within_limit": true
+    }
+  ],
+  "acknowledgments": {
+    "rows_verified": 4,
+    "all_successful": true,
+    "policy_version_and_digest_match": true,
+    "location_selection_matches": true,
+    "entry_and_departure_observed": true,
+    "scope": "The final offline reselection check uses cached definitions and DNS behavior. It does not require a new online acknowledgment."
+  },
+  "installer": {
+    "production_version": "1.0.0",
+    "upgrade_fixture_executed": false,
+    "install_exit_code": 0,
+    "removal_exit_code": 0,
+    "duration_seconds": {
+      "install": 124,
+      "removal": 20
+    },
+    "evidence": "Two Windows Installer logs identify the production version and show zero engine return codes.",
+    "log_sha256": {
+      "install": "78700b7b4ab0585d49f19f02e5eb10180bac79d8a800276f5ab39cb95f696e9e",
+      "removal": "43aecfb2b95bc5348353479587fac03e1ac9dff9c21067bb4baf6fb204bf9a4a"
+    }
+  },
+  "cleanup_errors": [],
+  "cleanup": {
+    "agent_service_absent": true,
+    "agent_processes": 0,
+    "session_processes": 0,
+    "managed_nrpt": 0,
+    "unrelated_nrpt_rule_names_restored": true,
+    "upstream_dns_working": true,
+    "owned_tasks": 0,
+    "owned_machine_roots": 0,
+    "hosts_sha256_restored": true,
+    "guest_stopped": true
+  },
+  "independent_review": {
+    "passed": true,
+    "method": "Offline comparison of the pinned candidate, staged inputs, harness, controller, report, guest snapshots, policy acknowledgments and installer logs.",
+    "result_files_rehashed": 7,
+    "result_hash_mismatches": 0,
+    "state_sha256": "569c055aace8b337e74cafd52f523ab5cff54d4a328a0577cb3b05c9b530f1ca",
+    "report_sha256": "c910c25dc5cf76c9af74ff441315463a8409828c074cf6077e245d7f331678ff",
+    "environment_snapshot_sha256": {
+      "before": "f6a8354e7e5de0a35e32b392db3e07ef7e771392441fdf29f774ad46384adcac",
+      "after": "36c47ca0c7737ae22da1440c3b700187b63abc98ba7d3c7997ac1a70bfd61762"
+    },
+    "guest_stop_evidence": "The pinned controller records a successful stop only after checking that the owned guest is absent from the Sandbox inventory. No separate inventory transcript was retained."
+  },
+  "scope": "Location selection, DNS enforcement, session notices, offline service restarts and production package removal in Windows Sandbox. This receipt does not establish the other release criteria."
+}
