@@ -11,7 +11,8 @@
 | CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
 | Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
-| Sessão, atualização, reinício e locais | Arquivos conferidos. Aceite pendente |
+| Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
+| Locais | Arquivos conferidos. Aceite pendente |
 | Chrome, Firefox, raízes e TLS | [Primeira tentativa](validation/windows-v1-rc2-web-preflight-2026-12-21.json) interrompida por memória antes da abertura do Sandbox |
 | Ações web, recuperação e regras ordenadas | API e painel iniciados e encerrados com restauração dos 43 contêineres. Aceite pendente |
 | SafeSearch e antiburla | Aguardam testes e observação no Edge |

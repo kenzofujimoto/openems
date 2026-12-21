@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "phase": "session",
+  "status": "passed",
+  "passed": true,
+  "package_receipt": {
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    }
+  },
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "staging_manifest_sha256": "9cb06a1243c14f341c9e1a2856b6533250493d8e4663c8762000bca3e0b437a0",
+  "phase_manifest_sha256": "5fb1896c0c6a1870a92ce8d19e0647f609c25376a1d7ff9bed6532544ea90d1d",
+  "controller_sha256": "1bda71e597e1faf717378f7879483900a38a65c9463f270d3ee9102a787bf56c",
+  "real_runtime": true,
+  "checks_passed": 8,
+  "checks_required": 8,
+  "checks": {
+    "before_reboot": [
+      "after install the session component runs in the user session",
+      "a killed component is opened again by the service",
+      "a closed application reaches the session board as a notice",
+      "upgrade with the component open needs no reboot and reopens it",
+      "the service is disabled in the registry and stopped before the reboot"
+    ],
+    "after_reboot": [
+      "after reboot the scheduled watchdog restores automatic start, starts the service and reports it",
+      "after reboot the session component runs in the user session again",
+      "removal closes the component and deletes its executable"
+    ]
+  },
+  "installer": {
+    "production_version": "1.0.0",
+    "upgrade_fixture_version": "1.0.1",
+    "upgrade_fixture_internal_only": true,
+    "install_exit_code": 0,
+    "upgrade_exit_code": 0,
+    "removal_exit_code": 0,
+    "duration_seconds": {
+      "install": 123,
+      "upgrade": 124,
+      "remove_upgrade_fixture": 3
+    },
+    "evidence": "Three distinct installer logs contain zero engine return codes. Removal targets the upgraded fixture.",
+    "log_sha256": {
+      "install": "09db74fa71b5979443d7c1cec3979fb87eb598096ca9ea5d3d88eee8171d8403",
+      "upgrade": "581009b2b1d916ccaac47efed44cbaa2030e4262092f7875de4e79a5b29f0d0f",
+      "remove_upgrade_fixture": "79a5ae2d8d8d11f3b27aee6ad8949d6b657b2dcbcee59c4a5f0fe73f9638e618"
+    }
+  },
+  "reboot": {
+    "later_boot_observed": true,
+    "phase_marker_sha256_preserved": true,
+    "interactive_session_observed": true,
+    "watchdog_event_recorded": true,
+    "service_recovered": true,
+    "session_reopened": true
+  },
+  "cleanup_errors": [],
+  "cleanup": {
+    "agent_service_absent": true,
+    "agent_processes": 0,
+    "session_processes": 0,
+    "managed_nrpt": 0,
+    "owned_tasks": 0,
+    "owned_machine_roots": 0,
+    "hosts_sha256_restored": true,
+    "guest_stopped": true
+  },
+  "independent_review": {
+    "passed": true,
+    "method": "Offline comparison against the pinned candidate, staging manifest, session harness, controller, both reports, four guest snapshots and installer diagnostics.",
+    "result_files_rehashed": 14,
+    "result_hash_mismatches": 0,
+    "state_sha256": "718ec64bfdca4189911bbd2e0c9f32cc051ce44e8f3d2cb4eb4ca3021860ef4d",
+    "phase1_report_sha256": "701c9a23ba04e0af24efc309d13abbdea54ca343bd5e8e7315d662362ea55e14",
+    "phase2_report_sha256": "2c4b3a0f5454816b51b69a84a251338bb426d9eddd40243ac7886aff61c767f9",
+    "environment_snapshot_sha256": {
+      "before": "567acfb08c5b118938dde2eacb54849e0b34406cac71185a90e00a4a50c50cba",
+      "before-reboot": "7d1a5a132b72015cc07f1d17ea3082f91b265de5256ad878a4deb418abe0ebba",
+      "reboot": "9c2909d12b221f48c7e08b2a8a9d3368101ded771484048e75ace8988240dbb1",
+      "after": "396ce72c3d7b2c1da60192aa2e233efb394a3464211180d62f763347fd4b4f0a"
+    },
+    "guest_stop_evidence": "The pinned controller records a successful stop only after checking that the owned guest is absent from the Sandbox inventory. No separate inventory transcript was retained.",
+    "unicode_warning": {
+      "reported": true,
+      "raw_transcript_retained": false,
+      "affected_stream": "undetermined",
+      "assessment": "A reader thread reported a UTF-8 decoding error around reboot. Some terminal diagnostics may be missing. The independently decoded reports, boot snapshots, preserved marker, watchdog record and three installer logs support all eight checks. No required evidence was found missing or corrupted."
+    }
+  },
+  "scope": "Windows Sandbox session, upgrade, watchdog recovery and removal only. This receipt does not establish the remaining release criteria."
+}

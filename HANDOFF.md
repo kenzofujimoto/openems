@@ -6,6 +6,8 @@
 
 A nova rodada de segurança exigiu atualizar dependências Rust, dependências do painel e a base Debian da imagem. O teste de catálogo com data fixa excedeu a retenção real da API. A reprodução retornou 422. A correção usa o horário atual do gerador sem alterar a retenção. [CI, Security e CodeQL](validation/windows-ci-bf380b2-review-2026-12-21.json) passaram nos 16 trabalhos, com 97,28% de cobertura combinada.
 
+A [sessão do RC2](validation/windows-v1-rc2-session-2026-12-21.json) passou nas oito verificações, incluindo atualização, reinício real, recuperação pelo watchdog e remoção. A revisão independente conferiu 14 arquivos e três logs MSI com saída 0. A leitura do terminal registrou erro de codificação durante o reinício. Todos os recibos obrigatórios ficaram íntegros. O Sandbox de sessão foi encerrado.
+
 ### Próxima execução
 
 A [primeira preparação web](validation/windows-v1-rc2-web-preflight-2026-12-21.json) iniciou a API, o painel e as migrações 001 a 008. Nenhuma das 29 leituras de memória atingiu os 3.072 MiB necessários. O máximo foi 2.971 MiB. O Sandbox não iniciou. Os 43 contêineres originais foram restaurados sem diferenças, os três do laboratório ficaram parados e não há recuperação de contêiner pendente.
@@ -13,7 +15,7 @@ A [primeira preparação web](validation/windows-v1-rc2-web-preflight-2026-12-21
 1. Trabalhar em `.venv/windows-v1-20261221/rc2` no checkout operacional. Preservar `web/` e o checkpoint de 43 contêineres. A pasta privada `RETOMADA.md` contém os hashes e comandos da próxima tentativa.
 2. Manter Docker e WSL ativos. Verificar a memória livre, a ausência de convidados e o inventário de 46 contêineres. A preparação `web2/` passou na conferência independente de 369 arquivos e 44 fontes. O supervisor em `web-supervision-2/` mantém os projetos existentes em execução. Não usar o lançador da primeira tentativa.
 3. Executar uma fase por vez. A matriz exige os cenários DNS, Chrome e Firefox, igualdade exata de raízes, remoção MSI e limpeza. Depois verificar recuperação e regras ordenadas. Preservar resultados e revisar falhas antes de outra execução.
-4. As mídias de catálogo, aplicativos e USB passaram por duas conferências. Os roteiros de sessão, locais, SafeSearch, antiburla e recuperação estão preparados. Faltam os aceites reais. A observação visual do Edge é obrigatória.
+4. As mídias de catálogo, aplicativos e USB passaram por duas conferências. Os roteiros de locais, SafeSearch, antiburla e recuperação estão preparados. Faltam os aceites reais. A observação visual do Edge é obrigatória.
 
 O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do RC2 e a comprovação de recuperação do piloto, conforme o [plano autorizado](windows-v1-release.md). A VM de homologação usa desbloqueio local. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
 
