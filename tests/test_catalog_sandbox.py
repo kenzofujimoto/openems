@@ -8,7 +8,6 @@ or request the harness's read-only plan. The harness top-level never runs here.
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import UTC, datetime
 import hashlib
 import importlib.util
 import json
@@ -29,7 +28,6 @@ BUILDER = ROOT / "tools/build_catalog_acceptance.py"
 POWERSHELL = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
 REVISION = "a" * 40
 RUN_ID = "0123456789abcdef0123456789abcdef"
-NOW = datetime(2026, 11, 2, 16, 0, tzinfo=UTC)
 CASES = ("allow", "absent", "network", "network_release", "present", "later", "release")
 CHECKS = ("absent", "network", "process", "wdac", "all_absent", "hourly", "release", "cleanup")
 WINDOWS = [pytest.mark.windows_only, pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell 5.1 contracts")]
@@ -249,7 +247,8 @@ def package(builder, source_package, tmp_path):
     output = tmp_path / "catalog-input"
 
     def prepare():
-        manifest = builder.build(source_package, output, run_id=RUN_ID, now=NOW)
+        # The real inventory API validates collection time against its live retention window.
+        manifest = builder.build(source_package, output, run_id=RUN_ID)
         return output, manifest
 
     return prepare
@@ -276,7 +275,7 @@ def test_builder_uses_real_api_and_expander_for_the_delivered_policies(builder, 
 
     monkeypatch.setattr(TestClient, "request", observed_request)
     monkeypatch.setattr(app.api, "expand_catalog", observed_expand)
-    manifest = builder.build(source_package, tmp_path / "catalog-input", run_id=RUN_ID, now=NOW)
+    manifest = builder.build(source_package, tmp_path / "catalog-input", run_id=RUN_ID)
     assert any(method == "POST" and "/fct/api/public/v1/inventory/" in path for method, path in calls)
     assert any(method == "POST" and "/api/v1/profiles/" in path for method, path in calls)
     assert expansions, "the actual API must call the actual catalog expansion implementation"
@@ -338,7 +337,7 @@ def test_package_binds_fixture_bytes_catalog_scope_and_every_delivered_file(buil
 def test_builder_refuses_unsafe_run_ids_before_creating_output(builder, source_package, tmp_path, invalid):
     output = tmp_path / "must-not-exist"
     with pytest.raises((ValueError, RuntimeError)):
-        builder.build(source_package, output, run_id=invalid, now=NOW)
+        builder.build(source_package, output, run_id=invalid)
     assert not output.exists()
 
 
@@ -358,7 +357,7 @@ def test_builder_refuses_stale_or_changed_source_packages(builder, source_packag
     manifest_path.write_text(json.dumps(receipt), encoding="utf-8")
     output = tmp_path / "must-not-exist"
     with pytest.raises((ValueError, RuntimeError, OSError)):
-        builder.build(source_package, output, run_id=RUN_ID, now=NOW)
+        builder.build(source_package, output, run_id=RUN_ID)
     assert not output.exists()
 
 
@@ -399,7 +398,7 @@ def test_catalog_frozen_candidate_preserves_original_identity_after_tooling_head
     before = {path.name: path.read_bytes() for path in frozen.iterdir()}
     output = tmp_path / "frozen-catalog"
     manifest = builder.build(
-        source_package, output, run_id=RUN_ID, now=NOW,
+        source_package, output, run_id=RUN_ID,
         packages_from=frozen, manifest_sha256=digest,
     )
     assert manifest["source_revision"] == candidate["source_revision"] == REVISION
@@ -443,7 +442,7 @@ def test_catalog_frozen_candidate_rejects_changed_receipts_and_artifacts_before_
     monkeypatch.setattr(builder.module, "revision", lambda: receipt["source_revision"])
     output = tmp_path / "must-not-exist"
     with pytest.raises((ValueError, OSError)):
-        builder.build(source_package, output, run_id=RUN_ID, now=NOW,
+        builder.build(source_package, output, run_id=RUN_ID,
                       packages_from=frozen, manifest_sha256=digest)
     assert not output.exists()
 
@@ -457,7 +456,7 @@ def test_catalog_build_requires_paired_frozen_candidate_options(
     arguments.pop("packages_from" if missing == "directory" else "manifest_sha256")
     output = tmp_path / "must-not-exist"
     with pytest.raises(ValueError, match="together"):
-        builder.build(source_package, output, run_id=RUN_ID, now=NOW, **arguments)
+        builder.build(source_package, output, run_id=RUN_ID, **arguments)
     assert not output.exists()
 
 
