@@ -11,7 +11,7 @@
 | CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
 | Catálogo de aplicativos | [8/8 verificações](validation/windows-v1-rc2-catalog-2026-12-22.json). Revalidação em 1h00min13s sem mudança de política, sete confirmações e remoção MSI 0 |
-| Aplicativos | [3/10 na quarta rodada](validation/windows-v1-rc2-applications-attempt4-2026-12-22.json). A política de rede foi confirmada. O teste excedeu o prazo enquanto o Wi-Fi do host estava desconectado. Remoção MSI 0, com erro na limpeza do aplicativo de teste |
+| Aplicativos | [10/10 na quinta rodada](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json). Bloqueio seletivo de rede, regras por hash e por editor, liberação e remoção MSI 0 |
 | USB físico | Mídia conferida. Pendente em VM limpa com o pendrive de teste |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
@@ -25,7 +25,9 @@
 
 A [primeira rodada de aplicativos](validation/windows-v1-rc2-applications-attempt1-2026-12-22.json) parou no inventário (0/10). A [segunda](validation/windows-v1-rc2-applications-attempt2-2026-12-22.json) parou no HTTPS inicial (2/10). Na [terceira rodada](validation/windows-v1-rc2-applications-attempt3-2026-12-22.json), o relatório final registrou as três confirmações corretas, mas o teste não reconheceu a segunda dentro de 90 segundos. O servidor recebeu a segunda confirmação 91,158 s após a terceira verificação. O início exato da espera não foi registrado. Faltou verificar o bloqueio seletivo, a liberação da rede e as regras de execução.
 
-Na quarta rodada, os dois aplicativos acessaram o site antes do bloqueio. Após a confirmação da política, o primeiro excedeu os 15 segundos de espera. O teste parou antes de verificar o segundo aplicativo. A saída do primeiro foi confirmada depois de um erro de limpeza. A queda do Wi-Fi coincidiu com a tentativa e não foi possível confirmar o bloqueio seletivo.
+Na [quarta rodada](validation/windows-v1-rc2-applications-attempt4-2026-12-22.json) (3/10), os dois aplicativos acessaram o site antes do bloqueio. Após a confirmação da política, o primeiro excedeu os 15 segundos de espera. O teste parou antes de verificar o segundo aplicativo. A saída do primeiro foi confirmada depois de um erro de limpeza. A queda do Wi-Fi coincidiu com a tentativa e não foi possível confirmar o bloqueio seletivo.
+
+Na quinta rodada, o exportador saiu com código 1 após cinco verificações. O processo na VM concluiu as dez. A revisão confirmou o hash do relatório recuperado, as cinco verificações anteriores e as sete sondas do último registro interno. As oito confirmações corresponderam às políticas esperadas. A remoção retornou 0 e restaurou o estado anterior. A tarefa auxiliar do teste permaneceu registrada em `Ready`. A causa da interrupção do exportador continua em aberto.
 
 O monitor do catálogo interrompeu a exportação após oito falhas de leitura. O relatório interno recuperado em 22/12 coincide com o SHA-256 registrado no diagnóstico e com os cinco resultados parciais. O validador do host confirmou os oito cenários, a remoção do agente e a preservação das regras de firewall. A causa da falha de leitura permanece em aberto.
 

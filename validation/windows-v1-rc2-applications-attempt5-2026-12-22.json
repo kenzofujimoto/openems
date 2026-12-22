@@ -1,0 +1,237 @@
+{
+  "kind": "Applications",
+  "attempt": 5,
+  "status": "passed",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "manifest_sha256": "3960619b5d63de75c8f36e26287ae2df658a1fe2f758c7d9d3ec7f720dc8afc0",
+  "started_utc": "2026-12-22T17:23:32.3373069Z",
+  "finished_utc": "2026-12-22T17:31:21.0871744Z",
+  "preflight_stable_seconds": 65,
+  "completed_checks": 10,
+  "expected_checks": 10,
+  "checks": [
+    {
+      "status": "passed",
+      "name": "production MSI installed and an authenticated inventory was uploaded",
+      "at": "2026-12-22T17:25:14.9855645Z"
+    },
+    {
+      "status": "passed",
+      "name": "the application inventory includes the running fixture with its path and SHA-256",
+      "at": "2026-12-22T17:25:15.0507291Z"
+    },
+    {
+      "status": "passed",
+      "name": "both independent fixture paths start and reach the external network before policy",
+      "at": "2026-12-22T17:25:18.7841786Z"
+    },
+    {
+      "status": "passed",
+      "name": "network block kept the selected app runnable while its connection failed and the control copy connected",
+      "at": "2026-12-22T17:26:23.9750250Z"
+    },
+    {
+      "status": "passed",
+      "name": "network policy release restored the selected app connection",
+      "at": "2026-12-22T17:27:25.3960881Z"
+    },
+    {
+      "status": "passed",
+      "name": "WDAC denied the original hash and renamed copy before their first instruction wrote a sentinel",
+      "at": "2026-12-22T17:28:05.2260360Z"
+    },
+    {
+      "status": "passed",
+      "name": "WDAC denied only the dedicated test publisher including a renamed signed copy",
+      "at": "2026-12-22T17:29:33.0386852Z"
+    },
+    {
+      "status": "passed",
+      "name": "publisher policy release restored execution",
+      "at": "2026-12-22T17:29:58.9977532Z"
+    },
+    {
+      "status": "passed",
+      "name": "Code Integrity policy ownership restored after removal",
+      "at": "2026-12-22T17:31:04.9663476Z"
+    },
+    {
+      "status": "passed",
+      "name": "MSI removal restored owned controls and preserved unrelated firewall, HID and hosts state",
+      "at": "2026-12-22T17:31:18.8904266Z"
+    }
+  ],
+  "report_sha256": "4f7113603980531797051ab78218844ca0a75b2c90bfec84073af4b6b691ac7e",
+  "export": {
+    "automatic_completed": false,
+    "harness_exit": 1,
+    "last_status": "running",
+    "last_check_count": 5,
+    "task_state": "Ready",
+    "cause_confirmed": false,
+    "terminal_report_recovered": true,
+    "reviewed_utc": "2026-12-22T17:55:29.4199211Z",
+    "matched_initial_checks": 5,
+    "matched_checkpoint_probes": 7
+  },
+  "successful_policy_versions": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "policy_digests_verified": true,
+  "ack_deadline_seconds": 90,
+  "fixture_wait_ms": 15000,
+  "selective_block_verified": true,
+  "fixture_probes": [
+    {
+      "sequence": 1,
+      "phase": "network_baseline_selected",
+      "fixture_basename": "OpenemsFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 2,
+      "phase": "network_baseline_control",
+      "fixture_basename": "RenamedFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 3,
+      "phase": "network_block_selected",
+      "fixture_basename": "OpenemsFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 31,
+      "timed_out": false
+    },
+    {
+      "sequence": 4,
+      "phase": "network_block_control",
+      "fixture_basename": "RenamedFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 5,
+      "phase": "network_release_selected",
+      "fixture_basename": "OpenemsFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 6,
+      "phase": "execution",
+      "fixture_basename": "OpenemsFixture.exe",
+      "started": false,
+      "native_error": 4551,
+      "exit": null,
+      "timed_out": false
+    },
+    {
+      "sequence": 7,
+      "phase": "execution",
+      "fixture_basename": "RenamedFixture.exe",
+      "started": false,
+      "native_error": 4551,
+      "exit": null,
+      "timed_out": false
+    },
+    {
+      "sequence": 8,
+      "phase": "execution",
+      "fixture_basename": "OpenemsFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 9,
+      "phase": "execution",
+      "fixture_basename": "PublisherFixture.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "sequence": 10,
+      "phase": "execution",
+      "fixture_basename": "PublisherFixture.exe",
+      "started": false,
+      "native_error": 4551,
+      "exit": null,
+      "timed_out": false
+    },
+    {
+      "sequence": 11,
+      "phase": "execution",
+      "fixture_basename": "PublisherRenamed.exe",
+      "started": false,
+      "native_error": 4551,
+      "exit": null,
+      "timed_out": false
+    },
+    {
+      "sequence": 12,
+      "phase": "execution",
+      "fixture_basename": "PublisherRenamed.exe",
+      "started": true,
+      "native_error": 0,
+      "exit": 0,
+      "timed_out": false
+    }
+  ],
+  "backend": {
+    "stages": [
+      "starting",
+      "ready",
+      "stopped"
+    ],
+    "total_events": 119,
+    "authenticated_ack_http_200": 8,
+    "unclassified_404": 2,
+    "response_write_failures": 0,
+    "worker_error_log_present": false
+  },
+  "cleanup": {
+    "msi_exit": 0,
+    "errors": [],
+    "final_release_acknowledged": true,
+    "service_absent": true,
+    "watchdog_absent": true,
+    "agent_process_absent": true,
+    "application_journal_absent": true,
+    "managed_nrpt_count": 0,
+    "managed_firewall_count": 0,
+    "fixture_certificates_remaining": 0,
+    "hosts_preserved": true
+  },
+  "evidence_sha256": {
+    "initial-preflight": "77c67195f9ffd469613f9eda642f8e3526ed91d779a22f1591e3770d2ee83d60",
+    "initial-result": "d985b24c69263a0d10f24e0fd6a429a2544d5dbcbedc1e80a3b398fcd87b71b2",
+    "initial-worker-checkpoint": "903acbc5d6dc254823df912bb6cd3b308dace3538bb8b485acc0b219ea17eb6a",
+    "initial-supplement": "163122c500af481d415e7aa9dd845e9bc5fcb492f2aeb092534208407f44780b",
+    "applications-result.json": "4f7113603980531797051ab78218844ca0a75b2c90bfec84073af4b6b691ac7e",
+    "review.json": "e40b0585ba576d723814c58b624e7c66ebe0e174380a08a11b3eaecf49c21efa",
+    "backend-events.log": "70569e176a23b5f6c44b3251cd4a85698e56125e2fc1f2984701b6f8346b3e1d",
+    "backend-lifecycle.log": "c1160e78ba28efc8f698cba653f4655d425ed4aaea32eb00539f78c3dd0d0010"
+  }
+}
