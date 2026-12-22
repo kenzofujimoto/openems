@@ -1,0 +1,90 @@
+{
+  "kind": "Applications",
+  "attempt": 3,
+  "status": "failed",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "manifest_sha256": "3960619b5d63de75c8f36e26287ae2df658a1fe2f758c7d9d3ec7f720dc8afc0",
+  "started_utc": "2026-12-22T15:10:18.2526957Z",
+  "finished_utc": "2026-12-22T15:18:02.9257632Z",
+  "preflight_stable_seconds": 74,
+  "completed_checks": 3,
+  "expected_checks": 10,
+  "inventory_deadline_seconds": 90,
+  "harness_exit": 1,
+  "harness_error": "The service did not successfully apply and ACK this control policy. Inspect agent.log; reboot or an unsupported capability is not a pass.",
+  "root_cause_confirmed": false,
+  "successful_policy_versions": [
+    1,
+    2,
+    3
+  ],
+  "backend_stages": [
+    "starting",
+    "ready",
+    "stopped"
+  ],
+  "backend_worker_error_count": 0,
+  "cleanup": {
+    "msi_exit": 0,
+    "errors": [],
+    "final_release_acknowledged": true,
+    "service_absent": true,
+    "watchdog_absent": true,
+    "agent_process_absent": true,
+    "application_journal_absent": true,
+    "managed_nrpt_count": 0,
+    "managed_firewall_count": 0,
+    "hosts_preserved": true
+  },
+  "evidence_sha256": {
+    "preflight": "9555bced020f0295f9d4262426e5e85e98d1375214d2d2ad7fcd84dd916ecfe5",
+    "result": "d965f45fb0da9fc1053cead27805f87b4a69fd4a1c0c43f27cd6f400ff03458b",
+    "worker-checkpoint": "d965f45fb0da9fc1053cead27805f87b4a69fd4a1c0c43f27cd6f400ff03458b",
+    "supplement": "5d362b7cee55a76ccf2384d06c200eb53d3d8da0e5e25a87cac16558dad8d37e"
+  },
+  "network_baseline": [
+    {
+      "phase": "network_baseline_selected",
+      "started": true,
+      "managed_phase": "after_response",
+      "elapsed_ms": 3906,
+      "exit": 0,
+      "timed_out": false,
+      "exit_confirmed": true
+    },
+    {
+      "phase": "network_baseline_control",
+      "started": true,
+      "managed_phase": "after_response",
+      "elapsed_ms": 2401,
+      "exit": 0,
+      "timed_out": false,
+      "exit_confirmed": true
+    }
+  ],
+  "web_request_timeout_ms": 8000,
+  "fixture_wait_ms": 15000,
+  "blocking_policy_reached": true,
+  "policy_digests_verified": true,
+  "ack_deadline_seconds": 90,
+  "selective_block_tested": false,
+  "checks": [
+    {
+      "status": "passed",
+      "name": "production MSI installed and an authenticated inventory was uploaded",
+      "at": "2026-12-22T15:12:56.9338709Z"
+    },
+    {
+      "status": "passed",
+      "name": "the application inventory includes the running fixture with its path and SHA-256",
+      "at": "2026-12-22T15:12:57.1553854Z"
+    },
+    {
+      "status": "passed",
+      "name": "both independent fixture paths start and reach the external network before policy",
+      "at": "2026-12-22T15:13:04.0823132Z"
+    }
+  ],
+  "preflight_started_utc": "2026-12-22T15:09:45.8880678Z"
+}
