@@ -1,0 +1,95 @@
+{
+  "kind": "Applications",
+  "attempt": 2,
+  "status": "failed",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "manifest_sha256": "3960619b5d63de75c8f36e26287ae2df658a1fe2f758c7d9d3ec7f720dc8afc0",
+  "started_utc": "2026-12-22T14:07:08.9688827Z",
+  "finished_utc": "2026-12-22T14:11:54.8669527Z",
+  "preflight_stable_seconds": 86,
+  "completed_checks": 2,
+  "expected_checks": 10,
+  "inventory_deadline_seconds": 90,
+  "harness_exit": 1,
+  "harness_error": "Fixture process timed out.",
+  "root_cause_confirmed": false,
+  "successful_policy_versions": [
+    1,
+    2
+  ],
+  "backend_stages": [
+    "starting",
+    "ready",
+    "stopped"
+  ],
+  "backend_worker_error_count": 0,
+  "cleanup": {
+    "msi_exit": 0,
+    "errors": [],
+    "final_release_acknowledged": true,
+    "service_absent": true,
+    "watchdog_absent": true,
+    "agent_process_absent": true,
+    "application_journal_absent": true,
+    "managed_nrpt_count": 0,
+    "managed_firewall_count": 0,
+    "hosts_preserved": true
+  },
+  "evidence_sha256": {
+    "preflight": "355e0788231ed352e86fba0f25821daf519faf252b06258e6ea90c2be7d8828c",
+    "result": "6be40b29dd2ef405d264277c4df7bf9581993ddc6f5511616cb8415f773c198f",
+    "worker-checkpoint": "6be40b29dd2ef405d264277c4df7bf9581993ddc6f5511616cb8415f773c198f",
+    "supplement": "d7028407e1564558eb67aad0bb23e9ffe2912ac80509043c6957d2491e20f3c2"
+  },
+  "network_baseline": [
+    {
+      "phase": "network_baseline_selected",
+      "started": true,
+      "managed_phase": "before_network",
+      "elapsed_ms": 13759,
+      "exit": 31,
+      "timed_out": false,
+      "exit_confirmed": true,
+      "stage_timings_ms": {
+        "process_start": 57,
+        "wait_for_exit": 13591,
+        "kill": null,
+        "marker_read": 10,
+        "dispose": 0
+      }
+    },
+    {
+      "phase": "network_baseline_control",
+      "started": true,
+      "managed_phase": "before_network",
+      "elapsed_ms": 15197,
+      "exit": null,
+      "timed_out": true,
+      "exit_confirmed": true,
+      "stage_timings_ms": {
+        "process_start": 113,
+        "wait_for_exit": 15010,
+        "kill": 2,
+        "marker_read": 2,
+        "dispose": 1
+      }
+    }
+  ],
+  "web_request_timeout_ms": 8000,
+  "fixture_wait_ms": 15000,
+  "blocking_policy_reached": false,
+  "checks": [
+    {
+      "status": "passed",
+      "name": "production MSI installed and an authenticated inventory was uploaded",
+      "at": "2026-12-22T14:10:40.8584470Z"
+    },
+    {
+      "status": "passed",
+      "name": "the application inventory includes the running fixture with its path and SHA-256",
+      "at": "2026-12-22T14:10:41.1306870Z"
+    }
+  ],
+  "preflight_started_utc": "2026-12-22T13:45:50.5773123Z"
+}
