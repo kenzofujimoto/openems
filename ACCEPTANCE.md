@@ -11,7 +11,8 @@
 | CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
 | Catálogo de aplicativos | [8/8 verificações](validation/windows-v1-rc2-catalog-2026-12-22.json). Revalidação em 1h00min13s sem mudança de política, sete confirmações e remoção MSI 0 |
-| Aplicativos e USB | Mídias conferidas. Faltam as duas execuções em VM limpa com o RC2 |
+| Aplicativos | [Primeira tentativa](validation/windows-v1-rc2-applications-attempt1-2026-12-22.json) interrompida no inventário inicial, 0/10 verificações concluídas. Duas políticas confirmadas e remoção MSI 0. Falta nova execução em VM limpa |
+| USB físico | Mídia conferida. Pendente em VM limpa com o pendrive de teste |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
