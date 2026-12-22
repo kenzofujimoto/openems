@@ -2,9 +2,13 @@
 
 ## Retomada — 22/12/2026
 
+**[USB físico do RC2](validation/windows-v1-rc2-usb-attempt1-2026-12-22.json) em 0/8 na primeira tentativa.** O dispositivo autorizado passou pelas duas verificações de estabilidade, de 360 e 79 segundos. A espera pelo inventário expirou antes da primeira política de bloqueio. O servidor local registrou 47 requisições, nenhuma de inventário. Nos 90 segundos após a confirmação inicial, 24 outras chamadas autenticadas retornaram HTTP 200. A causa da ausência do inventário permanece em aberto.
+
+A revisão confirmou as políticas inicial e de liberação, a igualdade dos relatórios interno e exportado, a remoção MSI 0 e o estado original de `hosts`. O serviço, o watchdog, o processo do agente e o diário USB estavam ausentes. Não restaram regras gerenciadas de firewall ou NRPT. O teste criou, leu e excluiu um arquivo no pendrive após a remoção. Os seis registros foram preservados fora do compartilhamento. Uma nova tentativa exige outro estado limpo, a mesma mídia e uma pasta de resultados vazia.
+
 **A [quinta rodada de aplicativos](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) passou em 10/10, com remoção MSI 0.** O bloqueio de rede atingiu apenas o aplicativo escolhido. As regras por hash e por editor bloquearam também as cópias renomeadas. Após a liberação, a execução voltou ao normal. A revisão confirmou os oito hashes de política, o arquivo `hosts` original e a ausência de serviço, watchdog, processos de teste, certificados temporários, diário e regras gerenciadas de DNS e firewall.
 
-O exportador saiu com código 1 em 5/10. O relatório final da VM terminou às 14h31 de Brasília. O hash conferiu com a leitura feita na VM. Das 119 requisições, as oito confirmações autenticadas retornaram HTTP 200 e duas rotas sem identificação retornaram 404. A tarefa auxiliar do laboratório ficou em `Ready`. Os quatro arquivos parciais e os quatro finais foram preservados fora da pasta compartilhada. A próxima etapa é o USB físico em estado limpo.
+O exportador saiu com código 1 em 5/10. O relatório final da VM terminou às 14h31 de Brasília. O hash conferiu com a leitura feita na VM. Das 119 requisições, as oito confirmações autenticadas retornaram HTTP 200 e duas rotas sem identificação retornaram 404. A tarefa auxiliar do laboratório ficou em `Ready`. Os quatro arquivos parciais e os quatro finais foram preservados fora da pasta compartilhada.
 
 A [quarta tentativa de aplicativos](validation/windows-v1-rc2-applications-attempt4-2026-12-22.json) passou em 3/10 verificações. As duas conexões HTTPS iniciais funcionaram. O agente confirmou a política de bloqueio. A tentativa seguinte, às 13h04min58s de Brasília, ocorreu entre a desconexão do Wi-Fi do host às 13h03min39s e a reconexão às 13h14min24s. O aplicativo selecionado iniciou e chegou à etapa de rede, mas excedeu a espera de 15 segundos. O roteiro não executou a cópia de controle sob a mesma política. A causa do timeout permanece em aberto.
 

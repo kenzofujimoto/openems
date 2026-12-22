@@ -12,7 +12,7 @@
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
 | Catálogo de aplicativos | [8/8 verificações](validation/windows-v1-rc2-catalog-2026-12-22.json). Revalidação em 1h00min13s sem mudança de política, sete confirmações e remoção MSI 0 |
 | Aplicativos | [10/10 na quinta rodada](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json). Bloqueio seletivo de rede, regras por hash e por editor, liberação e remoção MSI 0 |
-| USB físico | Mídia conferida. Pendente em VM limpa com o pendrive de teste |
+| USB físico | [0/8 na primeira rodada](validation/windows-v1-rc2-usb-attempt1-2026-12-22.json). O inventário não chegou em 90 segundos. Remoção MSI 0 e acesso ao pendrive confirmado depois da remoção. Políticas USB pendentes |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
@@ -28,6 +28,8 @@ A [primeira rodada de aplicativos](validation/windows-v1-rc2-applications-attemp
 Na [quarta rodada](validation/windows-v1-rc2-applications-attempt4-2026-12-22.json) (3/10), os dois aplicativos acessaram o site antes do bloqueio. Após a confirmação da política, o primeiro excedeu os 15 segundos de espera. O teste parou antes de verificar o segundo aplicativo. A saída do primeiro foi confirmada depois de um erro de limpeza. A queda do Wi-Fi coincidiu com a tentativa e não foi possível confirmar o bloqueio seletivo.
 
 Na quinta rodada, o exportador saiu com código 1 após cinco verificações. O processo na VM concluiu as dez. A revisão confirmou o hash do relatório recuperado, as cinco verificações anteriores e as sete sondas do último registro interno. As oito confirmações corresponderam às políticas esperadas. A remoção retornou 0 e restaurou o estado anterior. A tarefa auxiliar do teste permaneceu registrada em `Ready`. A causa da interrupção do exportador continua em aberto.
+
+O teste USB parou antes de aplicar o bloqueio. O servidor recebeu 47 requisições, nenhuma de inventário. Nos 90 segundos após a primeira confirmação, 24 outras requisições autenticadas retornaram HTTP 200. As duas confirmações corresponderam à política inicial e à liberação. A gravação, leitura e exclusão após a remoção confirmaram o acesso ao dispositivo. Os testes de exceção, bloqueio e somente leitura continuam pendentes.
 
 O monitor do catálogo interrompeu a exportação após oito falhas de leitura. O relatório interno recuperado em 22/12 coincide com o SHA-256 registrado no diagnóstico e com os cinco resultados parciais. O validador do host confirmou os oito cenários, a remoção do agente e a preservação das regras de firewall. A causa da falha de leitura permanece em aberto.
 
