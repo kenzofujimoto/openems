@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "phase": "catalog",
+  "status": "passed",
+  "passed": true,
+  "real_runtime": true,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "run_id": "13849d95eff34c26987dfc1fd108e977",
+  "package_receipt": {
+    "manifest_sha256": "549de29e20b5eaf5414cd7d82255aaf7527fe82e303ae6be32c8572dcc536960",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    },
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247"
+  },
+  "started_utc": "2026-12-21T21:08:05.9885621Z",
+  "finished_utc": "2026-12-21T22:26:13.1868707Z",
+  "report_sha256": "a2733e6933859d9d1f125de05cc2c5b799952208ef20c209515d00da99ac97d1",
+  "host_review": {
+    "passed": true,
+    "errors": [],
+    "local_enforcement_failures": []
+  },
+  "checks": [
+    "absent",
+    "network",
+    "process",
+    "wdac",
+    "all_absent",
+    "hourly",
+    "release",
+    "cleanup"
+  ],
+  "checks_passed": 8,
+  "checks_required": 8,
+  "positive_ack_observations": 7,
+  "preflight": {
+    "sha256": "fb08bfb85e44e6c749b27a4a6b01027085ba125f18e7b3d4cd6bea09e6b99c6d",
+    "status": "passed",
+    "elapsed_seconds": 5537,
+    "stable_seconds": 338,
+    "firewall_rules": 482,
+    "watched_packages": 5
+  },
+  "hourly": {
+    "started_utc": "2026-12-21T21:16:54.7113269Z",
+    "finished_utc": "2026-12-21T22:17:07.8195325Z",
+    "elapsed_seconds": 3613.0191818999997,
+    "wall_seconds": 3613.108206,
+    "observations": 63,
+    "unchanged_assignment": true
+  },
+  "cleanup": {
+    "collection_status": "complete",
+    "msi_exit": 0,
+    "service_present": false,
+    "watchdog_present": false,
+    "nrpt_count": 0,
+    "owned_firewall_rules": 0,
+    "own_policy_present": false,
+    "fixture_registry_present": false,
+    "firewall_preserved": true,
+    "foreign_code_integrity_policies_preserved": true
+  },
+  "export": {
+    "automatic_completed": false,
+    "partial_report_sha256": "b3c7ca2bce1d95e7bc5e4e3c996e228076714528cf5b495ab8b082a067b070bf",
+    "partial_checks": 5,
+    "consecutive_read_failures": 8,
+    "retrieved_from_guest": true,
+    "partial_checks_match_final": true,
+    "diagnostic_sha256": "4a2478da098140c2c118a737aa8734cfa1a35ba1ed9e04f7e5148f467bbc1a5a",
+    "diagnostic_status": "passed",
+    "diagnostic_report_hash_matched": true,
+    "collection_complete": true,
+    "rejected_lines": 0,
+    "read_errors": 0,
+    "enforcement_failures": 0,
+    "test_task_removal_verified": false
+  },
+  "power_observation": {
+    "vmware_log_sha256": "c4dea7f743d48cfc3236cfa149a4ec1926363482693429db738b3045b3543931",
+    "saved_suspend_utc": "2026-12-22T01:52:17.054Z",
+    "suspension_observed_during_test": false,
+    "cause_of_export_failure": "undetermined"
+  }
+}

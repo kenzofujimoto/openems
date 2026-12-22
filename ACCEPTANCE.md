@@ -1,6 +1,6 @@
 # Aceite final do roadmap desktop
 
-## Estado vigente — 21/12/2026
+## Estado vigente — 22/12/2026
 
 **OpenEMS 1.0.0 está em homologação com o RC2.** A revisão `bf380b2` gerou o agente Windows, o painel e a imagem do servidor. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
 
@@ -10,7 +10,8 @@
 | --- | --- |
 | CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
 | Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
-| Catálogo, aplicativos e USB | Mídias conferidas. Testes na VM pendentes |
+| Catálogo de aplicativos | [8/8 verificações](validation/windows-v1-rc2-catalog-2026-12-22.json). Revalidação em 1h00min13s sem mudança de política, sete confirmações e remoção MSI 0 |
+| Aplicativos e USB | Mídias conferidas. Faltam as duas execuções em VM limpa com o RC2 |
 | Sessão, atualização e reinício | [8/8 verificações](validation/windows-v1-rc2-session-2026-12-21.json) com recuperação do serviço. Instalação, atualização e remoção retornaram 0 |
 | Locais | [8/8 verificações](validation/windows-v1-rc2-locations-2026-12-21.json) com duas transições abaixo de 25 segundos, dois reinícios do serviço offline e remoção 0 |
 | Chrome, Firefox, raízes e TLS | [6/6 navegações aprovadas](validation/windows-v1-rc2-browser-trust-2026-12-21.json). Raízes 21 → 22 → 21 em cada repositório, impressões digitais finais idênticas e remoção MSI 0 |
@@ -20,6 +21,8 @@
 | SafeSearch e antiburla | [Execuções incompletas](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json). SafeSearch 2/5 e antiburla 5/9 antes do prazo de confirmação no Edge. Faltam a resposta do operador, os testes seguintes e a prova de remoção |
 | Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
+
+O monitor do catálogo interrompeu a exportação após oito falhas de leitura. O relatório interno recuperado em 22/12 coincide com o SHA-256 registrado no diagnóstico e com os cinco resultados parciais. O validador do host confirmou os oito cenários, a remoção do agente e a preservação das regras de firewall. A causa da falha de leitura permanece em aberto.
 
 O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio isolado confirmou a reinstalação com o binário preservado, a configuração sintética e as permissões originais. O piloto ainda precisa de um backup atualizado da máquina física.
 
