@@ -41,7 +41,8 @@
     "preflight": "9555bced020f0295f9d4262426e5e85e98d1375214d2d2ad7fcd84dd916ecfe5",
     "result": "d965f45fb0da9fc1053cead27805f87b4a69fd4a1c0c43f27cd6f400ff03458b",
     "worker-checkpoint": "d965f45fb0da9fc1053cead27805f87b4a69fd4a1c0c43f27cd6f400ff03458b",
-    "supplement": "5d362b7cee55a76ccf2384d06c200eb53d3d8da0e5e25a87cac16558dad8d37e"
+    "supplement": "5d362b7cee55a76ccf2384d06c200eb53d3d8da0e5e25a87cac16558dad8d37e",
+    "events": "e5f7d33b00f29d05ab82d9493427eb34980473f255eacd8694b60c17e22e2ea9"
   },
   "network_baseline": [
     {
@@ -86,5 +87,19 @@
       "at": "2026-12-22T15:13:04.0823132Z"
     }
   ],
-  "preflight_started_utc": "2026-12-22T15:09:45.8880678Z"
+  "preflight_started_utc": "2026-12-22T15:09:45.8880678Z",
+  "backend_timing": {
+    "events": 87,
+    "probe_count": 1,
+    "trace_write_failures": 0,
+    "successful_ack_requests_utc": [
+      "2026-12-22T15:11:41.0230623Z",
+      "2026-12-22T15:14:35.2406665Z",
+      "2026-12-22T15:17:51.0869282Z"
+    ],
+    "successful_policy_reads_between_check3_and_ack2": 5,
+    "seconds_from_check3_to_ack2_request": 91.158,
+    "exact_wait_start_recorded": false
+  },
+  "backend_timing_note": "The request timestamp is relative to the preceding successful check. Policy publication and the start of the 90-second wait came later. The exact deadline overrun is unknown."
 }

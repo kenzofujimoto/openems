@@ -23,7 +23,7 @@
 | Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
 
-A [primeira rodada de aplicativos](validation/windows-v1-rc2-applications-attempt1-2026-12-22.json) parou no inventário (0/10). A [segunda](validation/windows-v1-rc2-applications-attempt2-2026-12-22.json) parou no HTTPS inicial (2/10). Na terceira, o relatório final registrou as três confirmações corretas, mas o teste não reconheceu a segunda dentro de 90 segundos. Faltou verificar o bloqueio seletivo, a liberação da rede e as regras de execução.
+A [primeira rodada de aplicativos](validation/windows-v1-rc2-applications-attempt1-2026-12-22.json) parou no inventário (0/10). A [segunda](validation/windows-v1-rc2-applications-attempt2-2026-12-22.json) parou no HTTPS inicial (2/10). Na terceira, o relatório final registrou as três confirmações corretas, mas o teste não reconheceu a segunda dentro de 90 segundos. O servidor recebeu a segunda confirmação 91,158 s após a terceira verificação. O início exato da espera não foi registrado. Faltou verificar o bloqueio seletivo, a liberação da rede e as regras de execução.
 
 O monitor do catálogo interrompeu a exportação após oito falhas de leitura. O relatório interno recuperado em 22/12 coincide com o SHA-256 registrado no diagnóstico e com os cinco resultados parciais. O validador do host confirmou os oito cenários, a remoção do agente e a preservação das regras de firewall. A causa da falha de leitura permanece em aberto.
 
