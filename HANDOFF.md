@@ -2,6 +2,10 @@
 
 ## Retomada — 22/12/2026
 
+**[USB físico do RC2 em 0/8 na segunda rodada](validation/windows-v1-rc2-usb-attempt2-2026-12-22.json).** O servidor local registrou 52 requisições. O único inventário autenticado retornou HTTP 200, 125,537 s após a primeira confirmação de política. Os horários consultados pelo operador na VM mostram que o arquivo do inventário foi gravado 17,586 s depois da política de liberação v2. O inventário continha duas entradas presentes com o mesmo VID e PID. A contagem não identifica quantos dispositivos físicos estavam conectados. A consulta ao log do agente não encontrou as mensagens de erro pesquisadas.
+
+A espera de 90 s terminou antes das verificações de controle do pendrive. Não há registro do início exato da espera nem da duração de cada etapa da coleta. A causa da demora continua em aberto. A revisão dos seis arquivos confirmou as duas políticas de liberação, a remoção MSI 0, a limpeza dos controles e o acesso de leitura, escrita e exclusão após a remoção. Repetir em estado limpo com a mídia verificada, uma pasta vazia e os mesmos prazos. Registrar também a memória livre no host.
+
 **[USB físico do RC2](validation/windows-v1-rc2-usb-attempt1-2026-12-22.json) em 0/8 na primeira tentativa.** O dispositivo autorizado passou pelas duas verificações de estabilidade, de 360 e 79 segundos. A espera pelo inventário expirou antes da primeira política de bloqueio. O servidor local registrou 47 requisições, nenhuma de inventário. Nos 90 segundos após a confirmação inicial, 24 outras chamadas autenticadas retornaram HTTP 200. A causa da ausência do inventário permanece em aberto.
 
 A revisão confirmou as políticas inicial e de liberação, a igualdade dos relatórios interno e exportado, a remoção MSI 0 e o estado original de `hosts`. O serviço, o watchdog, o processo do agente e o diário USB estavam ausentes. Não restaram regras gerenciadas de firewall ou NRPT. O teste criou, leu e excluiu um arquivo no pendrive após a remoção. Os seis registros foram preservados fora do compartilhamento. Uma nova tentativa exige outro estado limpo, a mesma mídia e uma pasta de resultados vazia.

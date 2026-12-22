@@ -1,0 +1,77 @@
+{
+  "kind": "USB",
+  "attempt": 2,
+  "status": "failed",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "manifest_sha256": "f0c4287dd5a475540f30f6b1024da4d6ff99e30a8354fb40898d9c3fea970943",
+  "iso_sha256": "2ccf4e508c9dd73528789c37ab2d7056ef6fc458abde0737f3ae9fc8f7457ac5",
+  "preflight_started_utc": "2026-12-22T19:20:17.6464848Z",
+  "preparation_stable_seconds": 302,
+  "preflight_stable_seconds": 100,
+  "physical_target_verified": true,
+  "started_utc": "2026-12-22T19:28:46.2643701Z",
+  "finished_utc": "2026-12-22T19:33:19.5312662Z",
+  "completed_checks": 0,
+  "expected_checks": 8,
+  "physical_acceptance_pending": true,
+  "usb_policy_applied": false,
+  "inventory_deadline_seconds": 90,
+  "harness_exit": 1,
+  "harness_error": "The service did not upload an inventory.",
+  "root_cause_confirmed": false,
+  "terminal_identity_verified": true,
+  "successful_policy_versions": [
+    1,
+    2
+  ],
+  "policy_digests_verified": true,
+  "backend": {
+    "stages": [
+      "starting",
+      "ready",
+      "stopped"
+    ],
+    "total_events": 52,
+    "inventory_requests": 1,
+    "authenticated_200_after_initial_ack_within_90s": 21,
+    "ack_spacing_seconds": 137.840086,
+    "unclassified_404": 2,
+    "trace_write_failures": 0,
+    "response_write_failures": 0,
+    "worker_error_count": 0,
+    "inventory_http_status": 200,
+    "inventory_request_utc": "2026-12-22T19:32:51.3622981Z",
+    "inventory_request_after_first_ack_seconds": 125.537034
+  },
+  "cleanup": {
+    "msi_exit": 0,
+    "errors": [],
+    "final_release_acknowledged": true,
+    "service_absent": true,
+    "watchdog_absent": true,
+    "agent_process_absent": true,
+    "usb_journal_absent": true,
+    "managed_nrpt_count": 0,
+    "managed_firewall_count": 0,
+    "hosts_preserved": true,
+    "post_removal_usb_read_write_delete_verified": true
+  },
+  "evidence_sha256": {
+    "stability": "79c9e17a7082868a40f94a22d7db6b60412cd45ea70d504e05efb3454005c6f9",
+    "preflight": "d937dfb6d34279c8cb2a77c12260e9d98e2d13aa356d9fd3aaf821ab99d79ae0",
+    "result": "980624a8a5b1d52d9504bd28d857b3ae5028a67806f0904ca1b2ad46cac86d1d",
+    "worker-checkpoint": "980624a8a5b1d52d9504bd28d857b3ae5028a67806f0904ca1b2ad46cac86d1d",
+    "supplement": "528a8da5e159c8dcf202dec8aa555246dad6accb2c0ab8512922230ac64973f9",
+    "events": "87660ab8cf9f81a8b9165490674dfe7b1df4f47e6bd88ec3a77d283564c3236a"
+  },
+  "operator_observations": {
+    "release_policy_version": 2,
+    "policy_last_write_utc": "2026-12-22T19:32:33.8606003Z",
+    "inventory_last_write_utc": "2026-12-22T19:32:51.4463732Z",
+    "matching_present_usb_entries": 2,
+    "inventory_error_matches": 0
+  },
+  "inventory_wait_start_recorded": false,
+  "inventory_write_after_release_policy_seconds": 17.5857729
+}
