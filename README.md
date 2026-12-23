@@ -20,9 +20,23 @@
 
 ## Comece pelo painel
 
+### Bloquear um site por grupo
+
+1. Abra **Políticas → Filtro web** e confira o grupo no canto superior direito.
+2. Em **Domínios**, clique em **Bloquear site**, digite o domínio sem `https://` e escolha **Adicionar ao rascunho**. Use **Regra avançada** para definir exceções, monitoramento ou curingas.
+3. Clique em **Publicar política** para revisar os dispositivos e as alterações. Se o painel apontar incompatibilidade, ajuste o rascunho antes de continuar.
+4. Escolha **Confirmar publicação**. Acompanhe a versão e as confirmações dos dispositivos no topo. Um dispositivo offline pode confirmar quando voltar a se conectar.
+
+<details>
+<summary>Ver o filtro web em modo escuro</summary>
+
+![Filtro web com seleção de grupo, confirmação por dispositivo e regras de domínio em uma simulação](docs/assets/panel-web-demo.png)
+
+</details>
+
 ### Demonstração local
 
-Com Node.js 24 e npm, rode o painel com a API simulada. Abra o endereço exibido pelo Vite em `/panel/`. Na tela de login, use `labadmin` e `mock-demo-password`.
+Com Node.js 24 e npm, rode o painel com a API simulada. Abra o endereço exibido pelo Vite em `/panel/` e confira a indicação **Simulação local**. A demonstração usa dados fictícios e uma sessão de administrador simulada.
 
 ```bash
 cd web
