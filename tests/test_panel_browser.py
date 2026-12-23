@@ -163,6 +163,7 @@ def test_real_rule_editor_roundtrips_condition_types(page, server):
     ]}
     client.post("/api/v1/assignment_rules", json=rule).raise_for_status()
     login(page, origin, path="/panel/groups")
+    page.get_by_role("button", name="Regras automáticas", exact=True).click(timeout=5000)
     page.get_by_role("button", name="Editar regra mixed-rule", exact=True).click()
     expect(page.get_by_role("textbox", name="Valor da condição 1", exact=True)).to_have_value("win32\nlinux")
     page.get_by_role("textbox", name="Valor da condição 2", exact=True).fill("Changed")
