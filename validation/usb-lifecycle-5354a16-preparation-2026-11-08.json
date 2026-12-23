@@ -130,7 +130,7 @@
         "bytes": 8667136
       }
     },
-    "iso_path": "C:\\Users\\kenzo.fujimoto\\Documents\\OpenEMS-Lab\\OpenEMS-USB-5354a16-1daac332.iso",
+    "iso_path": "%USERPROFILE%\\Documents\\OpenEMS-Lab\\OpenEMS-USB-5354a16-1daac332.iso",
     "iso": {
       "verified": true,
       "files_verified": 7,
@@ -142,7 +142,7 @@
     "guest_result_subdirectory": "usb-1daac332",
     "guest_execution_started": false,
     "verification_history": "Initial builder exited 1 after extraction; original cause not retained. Two fresh full extraction verifications passed. All three extraction directories now match every staged file.",
-    "shortcut": "C:\\Users\\kenzo.fujimoto\\Documents\\OpenEMS-Lab\\Results\\26 - Physical USB acceptance as administrator.lnk",
+    "shortcut": "%USERPROFILE%\\Documents\\OpenEMS-Lab\\Results\\26 - Physical USB acceptance as administrator.lnk",
     "shortcut_sha256": "e9d58a81332e1cd23f2918a3b93e410560a7fa21376889fbad00890dce67bc28",
     "shortcut_arguments_length": 676
   },

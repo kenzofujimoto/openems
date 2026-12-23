@@ -41,7 +41,7 @@
     }
   ],
   "iso": {
-    "path": "C:\\Users\\kenzo.fujimoto\\Documents\\OpenEMS-Lab\\OpenEMS-Catalog-1bf393a-7820bffa.iso",
+    "path": "%USERPROFILE%\\Documents\\OpenEMS-Lab\\OpenEMS-Catalog-1bf393a-7820bffa.iso",
     "sha256": "97de260138a842c59d54495b78e22feb9a1a242261da5b25a8bd428d24d9890b",
     "bytes": 17438720,
     "verification": {

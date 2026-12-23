@@ -91,7 +91,7 @@ Na [primeira rodada do Edge](validation/windows-v1-rc2-edge-attempt1-2026-12-21.
 
 O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do Edge e da VM e a conclusão do piloto físico, conforme o [plano autorizado](windows-v1-release.md). O VMware abriu a VM sem solicitar senha. O snapshot de preservação `preserve-before-RC2-20261221` foi criado com a VM desligada. O ponto de partida dos testes é `clean-preflight-before-controls`. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
 
-Continua vigente a autorização para concluir a v1.0, executar o piloto nesta máquina e integrar/publicar após os critérios reais do [plano](windows-v1-release.md). O checkout operacional é `C:/Users/kenzo.fujimoto/Desktop/codigo/projetos/openems-server`; não usar por engano o worktree aberto no aplicativo.
+Continua vigente a autorização para concluir a v1.0, executar o piloto nesta máquina e integrar/publicar após os critérios reais do [plano](windows-v1-release.md). O checkout operacional é `%USERPROFILE%/Desktop/codigo/projetos/openems-server`; não usar por engano o worktree aberto no aplicativo.
 
 ## Histórico do RC1
 
@@ -131,7 +131,7 @@ O novo lane `rc1/web/` está sendo preparado, sem iniciar Docker/guest, para mat
 
 ## Histórico da retomada — 22/11/2026
 
-O checkout operacional está em `C:/Users/kenzo.fujimoto/Desktop/codigo/projetos/openems-server`, branch `feature/catalog-vm-acceptance`. O diretório aberto no aplicativo pode ser outro worktree; use esse caminho ao retomar os roteiros locais.
+O checkout operacional está em `%USERPROFILE%/Desktop/codigo/projetos/openems-server`, branch `feature/catalog-vm-acceptance`. O diretório aberto no aplicativo pode ser outro worktree; use esse caminho ao retomar os roteiros locais.
 
 A solução está em homologação Windows. O piloto físico foi preparado e ainda não foi executado. A [matriz de aceite](ACCEPTANCE.md) registra os resultados por pacote.
 
