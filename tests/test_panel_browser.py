@@ -68,7 +68,7 @@ def test_real_cookie_login_error_and_csrf_logout(page, server):
 
 
 def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, server):
-    _, origin, client, _ = server
+    service, origin, client, endpoint = server
     login(page, origin, path="/panel/policies/web")
     expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("old.example")
     page.get_by_role("button", name="Editar old.example", exact=True).click()
@@ -102,6 +102,11 @@ def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, se
         ["new.example", "wildcard", "block"], ["watch.example", "simple", "monitor"],
     ]
     publish = page.get_by_role("button", name="Publicar política", exact=True)
+    publish.click()
+    expect(page.get_by_role("alert")).to_contain_text("web-filter:dns")
+    assert service.get_profile("Default").version == 1
+    endpoint.host_tags = ["web-filter:actions", "web-filter:domain-rules:v1", "web-filter:monitor", "web-filter:dns"]
+    service._store.upsert(endpoint)
     publish.click()
     review = page.get_by_role("dialog")
     expect(review).to_contain_text("Default")

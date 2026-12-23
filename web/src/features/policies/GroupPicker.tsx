@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { ChevronDown, Folder } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS } from "@/features/locations/LocationDialog";
 
@@ -9,13 +10,19 @@ const MAX_NAME = 128;
 export function storedGroup(): string {
   try { return window.sessionStorage.getItem(STORAGE_KEY) || "Default"; } catch { return "Default"; }
 }
-function rememberGroup(vdom: string) {
+export function rememberGroup(vdom: string) {
   try { window.sessionStorage.setItem(STORAGE_KEY, vdom); } catch { /* Without storage the choice still applies to this page. */ }
 }
 
 interface Group { vdom: string; version: number | null }
 
 export function GroupPicker({ published, value, onChange, readonly }: { published: Array<{ vdom: string; version: number }>; value: string; onChange: (vdom: string) => void; readonly: boolean }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setOpen(false); setQuery(""); setError(""); setName(""); setCreating(false);
+    trigger.current?.focus();
+  };
   const [drafts, setDrafts] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
@@ -26,7 +33,7 @@ export function GroupPicker({ published, value, onChange, readonly }: { publishe
     .sort((a, b) => a.vdom.localeCompare(b.vdom, "pt-BR", { sensitivity: "base" }));
   const filter = query.trim().toLocaleLowerCase("pt-BR");
   const visible = groups.filter((group) => group.vdom.toLocaleLowerCase("pt-BR").includes(filter));
-  const select = (vdom: string) => { rememberGroup(vdom); onChange(vdom); };
+  const select = (vdom: string) => { close(); onChange(vdom); };
   const create = () => {
     const candidate = name.trim();
     const existing = groups.find((group) => group.vdom.localeCompare(candidate, "pt-BR", { sensitivity: "base" }) === 0);
@@ -38,24 +45,37 @@ export function GroupPicker({ published, value, onChange, readonly }: { publishe
     select(candidate);
   };
   const selected = groups.find((group) => group.vdom === value);
-  return <div className="space-y-3">
+  return <div className="relative max-w-full" onKeyDown={event => {
+    if (event.key === "Escape" && open) { event.preventDefault(); close(); }
+  }} onBlur={event => {
+    if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }}>
+    <button ref={trigger} type="button" aria-label={`Grupo da política: ${value}`} aria-expanded={open} onClick={() => open ? close() : setOpen(true)}
+      className="flex h-9 max-w-full items-center gap-2 rounded-sm border border-control bg-surface px-3 text-sm hover:border-accent">
+      <Folder size={16} className="shrink-0 text-ink-muted" />Grupo
+      <span className="max-w-48 truncate font-semibold">{value}</span><ChevronDown size={15} />
+    </button>
+    {open ? <>
+    <div aria-hidden className="fixed inset-0 z-20" onClick={close} />
+    <div className="absolute right-0 z-30 mt-1 w-[min(23rem,90vw)] space-y-3 rounded-sm border border-control bg-surface p-3 shadow-lg">
     <div className="flex flex-wrap items-end gap-3">
-      <label className="block w-full max-w-xs text-sm text-ink-soft">Buscar grupo<input className={`mt-1 ${FIELD_CLASS}`} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+      <label className="block min-w-36 flex-1 text-sm text-ink-soft">Buscar grupo<input className={`mt-1 ${FIELD_CLASS}`} value={query} onChange={(event) => setQuery(event.target.value)} /></label>
       {!readonly && !creating ? <Button onClick={() => setCreating(true)}>Novo grupo</Button> : null}
     </div>
     {creating ? <div className="flex flex-wrap items-end gap-3">
-      <label className="block w-full max-w-xs text-sm text-ink-soft">Nome do novo grupo<input className={`mt-1 ${FIELD_CLASS}`} value={name} maxLength={MAX_NAME + 1} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); create(); } }} /></label>
+      <label className="block min-w-36 flex-1 text-sm text-ink-soft">Nome do novo grupo<input className={`mt-1 ${FIELD_CLASS}`} value={name} maxLength={MAX_NAME + 1} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); create(); } }} /></label>
       <Button variant="primary" onClick={create}>Criar grupo</Button>
       <Button onClick={() => { setCreating(false); setName(""); setError(""); }}>Cancelar</Button>
     </div> : null}
     {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-    <div role="radiogroup" aria-label="Grupo da política" className="flex flex-wrap gap-2">
-      {visible.map((group) => <label key={group.vdom} className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${group.vdom === value ? "border-rsm-blue bg-rsm-blue-soft text-rsm-blue" : "border-line text-ink"}`}>
+    <div role="radiogroup" aria-label="Grupo da política" className="max-h-56 overflow-y-auto">
+      {visible.map((group) => <label key={group.vdom} className={`flex cursor-pointer items-center justify-between gap-2 border-l-2 px-3 py-2 text-sm wrap-anywhere hover:bg-canvas focus-within:outline ${group.vdom === value ? "border-rsm-blue bg-rsm-blue-soft text-rsm-blue" : "border-transparent text-ink"}`}>
         <input type="radio" name="policy-group" className="sr-only" aria-label={group.vdom} checked={group.vdom === value} onChange={() => select(group.vdom)} />
         <span>{group.vdom}</span><span className="text-xs text-ink-soft">{group.version === null ? "novo" : `v${group.version}`}</span>
       </label>)}
       {!visible.length ? <p className="text-sm text-ink-soft">Nenhum grupo encontrado.</p> : null}
     </div>
-    {selected?.version === null ? <p className="text-sm text-ink-soft">Grupo {selected.vdom} ainda não publicado: publique uma política para criar o primeiro perfil.</p> : null}
+    </div></> : null}
+    {selected?.version === null ? <p className="mt-1 text-xs text-ink-soft">Grupo ainda não publicado.</p> : null}
   </div>;
 }

@@ -1,15 +1,26 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { ErrorNotice, InfoNotice, PageHeader } from "@/components/PageHeader";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useBlocker } from "@tanstack/react-router";
+import { Send, Undo2 } from "lucide-react";
+import { ErrorNotice } from "@/components/PageHeader";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader } from "@/components/ui/Card";
 import { ApiError } from "@/lib/api";
 import { useProfiles, usePublishProfile, type PolicyBody, type Profile } from "@/lib/management";
+import { groupMembers, incompatibleMembers } from "@/lib/policyCompatibility";
 import { useEndpoints, useIsAdmin } from "@/lib/queries";
 import { FIELD_CLASS } from "@/features/locations/LocationDialog";
-import { GroupPicker, storedGroup } from "./GroupPicker";
+import { GroupPicker, rememberGroup, storedGroup } from "./GroupPicker";
+import { PolicySummary } from "./PolicySummary";
+import { PublicationReview } from "./PublicationReview";
 
 export { FIELD_CLASS };
-const ReloadContext = createContext(() => {});
+type Publication = NonNullable<ReturnType<typeof usePublishProfile>["data"]>;
+interface EditorProps { profile: Profile | undefined; vdom: string; readonly: boolean }
+interface WorkspaceActions {
+  reload: (publication?: Publication) => void;
+  guard: (check: () => boolean) => void;
+}
+const Workspace = createContext<WorkspaceActions>({ reload: () => {}, guard: () => {} });
+
 export function lines(value: string): string[] { return [...new Set(value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean))]; }
 export function record(value: unknown): Record<string, unknown> { return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {}; }
 export function strings(value: unknown): string[] { return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []; }
@@ -20,46 +31,133 @@ export function Field({ label, value, onChange, type = "text" }: { label: string
   return <label className="block text-sm text-ink-soft">{label}<input className={`mt-1 ${FIELD_CLASS}`} type={type} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-export function PolicyWorkspace({ title, description, children }: { title: string; description: string; children: (props: { profile: Profile | undefined; vdom: string; readonly: boolean }) => ReactNode }) {
+
+function Editor({ initial, children, vdom, readonly }: Omit<EditorProps, "profile"> & { initial?: Profile; children: (props: EditorProps) => ReactNode }) {
+  // The editor must keep the digest it actually loaded, even if a background fetch sees a newer revision.
+  const [profile] = useState(initial);
+  return children({ profile, vdom, readonly });
+}
+
+export function PolicyWorkspace({ title, description, children }: { title: string; description: string; children: (props: EditorProps) => ReactNode }) {
   const profiles = useProfiles();
   const [vdom, setVdom] = useState(storedGroup);
   const [revision, setRevision] = useState(0);
+  const [published, setPublished] = useState<Publication>();
+  const check = useRef<() => boolean>(() => true);
   const readonly = !useIsAdmin();
-  const selected = profiles.data?.find((profile) => profile.vdom === vdom);
-  return <div className="space-y-6">
-    <PageHeader title={title} description={description} />
-    <InfoNotice>Publicar cria uma nova versão. O estado só muda para aplicada quando cada agente confirmar. As outras seções do perfil são preservadas.</InfoNotice>
+  const selected = profiles.data?.find(profile => profile.vdom === vdom);
+  const reload = (result?: Publication) => {
+    setPublished(result);
+    setRevision(current => current + 1);
+  };
+  const select = (next: string) => {
+    if (next === vdom || !check.current()) return;
+    rememberGroup(next);
+    setVdom(next);
+    reload();
+  };
+  const devices = useEndpoints();
+  const members = groupMembers(devices.data ?? [], vdom);
+  const complete = published && members.length > 0 && !devices.isError && members.every(member =>
+    !member.last_error && member.last_applied && member.applied_vdom === published.vdom && member.config_version === published.version
+    && member.applied_digest === published.digest && member.desired_profile?.digest === published.digest
+    && member.desired_profile.version === published.version && member.desired_profile.vdom === published.vdom);
+  return <div className="min-w-0 space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>
+      <p className="sr-only">{description}</p>
+      {profiles.data ? <GroupPicker published={profiles.data} value={vdom} onChange={select} readonly={readonly} /> : null}
+    </div>
     {profiles.isError ? <ErrorNotice message="Não foi possível carregar as políticas." onRetry={() => void profiles.refetch()} /> : null}
-    <Card><CardHeader title="Política por grupo" description={selected ? `Versão publicada: v${selected.version}` : "Um grupo novo recebe seu primeiro perfil ao publicar."} />
-      <div className="p-5">{profiles.isSuccess ? <GroupPicker published={profiles.data} value={vdom} onChange={setVdom} readonly={readonly} /> : <p className="text-sm text-ink-soft">Carregando grupos…</p>}</div>
-    </Card>
     {profiles.isPending ? <p role="status">Carregando políticas…</p> : null}
-    {profiles.isSuccess ? <ReloadContext.Provider value={() => setRevision((current) => current + 1)}><div key={`${vdom}:${revision}`}>{children({ profile: selected, vdom, readonly })}</div></ReloadContext.Provider> : null}
+    {published ? <div role="status" className="rounded-sm border border-line bg-surface px-3 py-2 text-sm">
+      Perfil {published.vdom} v{published.version} publicado · {complete ? "aplicação confirmada" : devices.isSuccess && !members.length ? "sem dispositivos no grupo" : "aguardando confirmação dos agentes"}.
+      {published.warnings.length ? <ul className="text-warning">{published.warnings.map(warning => <li key={warning.devid}>{warning.devid}: {warning.missing.join(", ")}</li>)}</ul> : null}
+    </div> : null}
+    {profiles.data ? <Workspace.Provider value={{ reload, guard: callback => { check.current = callback; } }}>
+      <Editor initial={selected} key={revision} vdom={vdom} readonly={readonly}>{children}</Editor>
+    </Workspace.Provider> : null}
   </div>;
 }
 
-export function PolicyForm({ profile, vdom, section, readonly, build, extend, children }: { profile: Profile | undefined; vdom: string; section: string; readonly: boolean; build: () => Record<string, unknown>; extend?: (body: PolicyBody) => PolicyBody; children: ReactNode }) {
+function prepare(profile: Profile | undefined, section: string, build: () => Record<string, unknown>, extend?: (body: PolicyBody) => PolicyBody) {
+  try {
+    const built: PolicyBody = { ...profile?.body, [section]: build() };
+    return { body: extend ? extend(built) : built, error: "" };
+  } catch (error) {
+    return { body: null, error: error instanceof Error ? error.message : "Confira os valores da política." };
+  }
+}
+
+export function PolicyForm({ profile, vdom, section, readonly, build, extend, children }: EditorProps & {
+  section: string; build: () => Record<string, unknown>; extend?: (body: PolicyBody) => PolicyBody; children: ReactNode;
+}) {
   const publish = usePublishProfile();
   const profiles = useProfiles();
   const endpoints = useEndpoints();
+  const { reload, guard } = useContext(Workspace);
+  const [review, setReview] = useState<PolicyBody>();
+  const [checking, setChecking] = useState(false);
   const [validation, setValidation] = useState("");
-  const reload = useContext(ReloadContext);
+  const candidate = prepare(profile, section, build, extend);
+  const [baseline] = useState(() => JSON.stringify(candidate.body));
+  const dirty = !readonly && JSON.stringify(candidate.body) !== baseline;
+  const busy = checking || publish.isPending;
   const conflict = publish.error instanceof ApiError && [409, 412].includes(publish.error.status);
-  const unsupported = endpoints.data?.filter((endpoint) => endpoint.effective_vdom === vdom && endpoint.missing_capabilities.length) ?? [];
-  return <form className="space-y-5" onSubmit={(event) => {
-    event.preventDefault(); setValidation("");
-    try {
-      if (!vdom.trim() || vdom !== vdom.trim()) throw new Error("Informe um grupo sem espaços no início ou no fim.");
-      const built: PolicyBody = { ...profile?.body, [section]: build() };
-      const body = extend ? extend(built) : built;
-      publish.mutate({ vdom, body, digest: profile?.digest });
-    } catch (error) { setValidation(error instanceof Error ? error.message : "Confira os valores da política."); }
+  const members = groupMembers(endpoints.data ?? [], vdom);
+  const dnsCount = members.filter(member => member.host_tags.includes("web-filter:dns")).length;
+  const mode = !members.length ? "" : !dnsCount ? "Sem DNS local" : dnsCount === members.length ? "DNS local" : "Modos mistos";
+  const canLeave = () => !busy && (!dirty || window.confirm("Descartar as alterações não publicadas deste grupo?"));
+  useBlocker({ shouldBlockFn: () => !canLeave(), enableBeforeUnload: busy || dirty });
+  useEffect(() => { guard(canLeave); });
+
+  async function verify(body: PolicyBody, confirmed = false) {
+    if (busy || readonly) return;
+    setValidation("");
+    setChecking(true);
+    const result = await endpoints.refetch();
+    setChecking(false);
+    setReview(undefined);
+    if (!result.isSuccess) return;
+    const fresh = groupMembers(result.data, vdom);
+    const incompatible = incompatibleMembers(fresh, body);
+    if (incompatible.length) {
+      const missingDns = incompatible.some(item => item.missing.includes("web-filter:dns"));
+      setValidation([
+        "Publicação bloqueada. Há dispositivos sem suporte às regras.",
+        missingDns ? "Use bloqueios simples ou configure o DNS local nos agentes." : "Revise as regras ou atualize os agentes.",
+        ...incompatible.map(item => `${item.hostname || item.devid} (${item.missing.join(", ")})`),
+      ].join(" "));
+      return;
+    }
+    if (!confirmed) { setReview(body); return; }
+    publish.mutate({ vdom, body, digest: profile?.digest }, { onSuccess: data => reload(data) });
+  }
+
+  return <form className="min-w-0 space-y-3" onSubmit={event => {
+    event.preventDefault();
+    if (readonly || busy || review || !vdom.trim()) return;
+    if (!candidate.body) { setValidation(candidate.error); return; }
+    void verify(candidate.body);
   }}>
-    <fieldset disabled={readonly || publish.isPending} className="space-y-5">{children}</fieldset>
-    {unsupported.length ? <InfoNotice>Há agentes sem suporte a parte da política: {unsupported.map((endpoint) => endpoint.devid).join(", ")}. Confira os avisos antes de publicar.</InfoNotice> : null}
-    {validation || publish.isError ? <div role="alert" className="rounded-xl bg-danger-soft p-4 text-sm text-danger">{validation || (conflict ? "A política foi alterada por outro administrador. Recarregue antes de publicar." : "Não foi possível publicar a política. Confira os valores e tente de novo.")}{conflict ? <Button className="ml-3" onClick={() => { void profiles.refetch().then(() => reload()); }}>Recarregar política</Button> : null}</div> : null}
-    {publish.data ? <div role="status" className="rounded-xl bg-rsm-green-soft p-4 text-sm text-rsm-green">Perfil {publish.data.vdom} v{publish.data.version} publicado; aguardando confirmação dos agentes.{publish.data.warnings.length ? <ul>{publish.data.warnings.map((warning) => <li key={warning.devid}>{warning.devid}: {warning.missing.join(", ")}</li>)}</ul> : null}</div> : null}
-    {!readonly ? <Button type="submit" variant="primary" disabled={publish.isPending || !vdom.trim()}>{publish.isPending ? "Publicando…" : "Publicar política"}</Button> : null}
+    <PolicySummary profile={profile} section={section} members={members} verified={endpoints.isSuccess} />
+    {endpoints.isError ? <ErrorNotice message="Não foi possível verificar os dispositivos do grupo." onRetry={() => void endpoints.refetch()} /> : null}
+    <fieldset disabled={busy} className="min-w-0 space-y-3">{children}</fieldset>
+    {!readonly ? <div className="sticky bottom-0 z-10 space-y-2 border-t border-line bg-canvas py-2">
+      {validation || publish.isError ? <div role="alert" className="max-h-32 overflow-y-auto rounded-sm bg-danger-soft p-3 text-sm wrap-anywhere text-danger">
+        {validation || (conflict ? "A política foi alterada por outro administrador. Recarregue antes de publicar." : "Não foi possível publicar a política. Confira os valores e tente de novo.")}
+        {conflict ? <Button className="ml-3" onClick={async () => { if ((await profiles.refetch()).isSuccess) reload(); }}>Recarregar política</Button> : null}
+      </div> : null}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto text-xs text-ink-soft">{section === "web_filter" && mode ? `${mode} · ` : ""}{dirty ? "Alterações não publicadas" : "Revise antes de publicar"}</span>
+        <Button disabled={busy} onClick={() => reload()}><Undo2 aria-hidden size={15} />Descartar alterações</Button>
+        <Button type="submit" variant="primary" disabled={busy || !vdom.trim() || !endpoints.isSuccess || profiles.isError || conflict}>
+          <Send aria-hidden size={15} />{publish.isPending ? "Publicando…" : "Publicar política"}
+        </Button>
+      </div>
+    </div> : null}
+    {review && !readonly ? <PublicationReview profile={profile} vdom={vdom} draft={review} members={members} pending={busy}
+      cancel={() => setReview(undefined)} submit={() => void verify(review, true)} /> : null}
   </form>;
 }
 

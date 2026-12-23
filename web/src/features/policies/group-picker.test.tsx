@@ -152,7 +152,9 @@ describe("policy publication safeguards", () => {
 
   it("distinguishes a new version with identical digest and clears pending only on exact confirmation", async () => {
     backend();
-    const { vdom, version, digest } = profiles[0]!;
+    const profile = profiles[0];
+    if (!profile) throw new Error("Missing Default fixture");
+    const { vdom, version, digest } = profile;
     const member = { ...endpoints[0], desired_profile: { vdom, version, digest }, applied_digest: digest, config_version: 1 };
     server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([member])));
     const { queryClient } = renderApp("/policies/web");

@@ -2,7 +2,7 @@ import { endpoints } from "@/mocks/data";
 import type { Endpoint } from "./schemas";
 import { requiredTags, incompatibleMembers, groupMembers } from "./policyCompatibility";
 
-const host: Endpoint = { ...endpoints[0]!, location: "", location_name: "", host_tags: [], missing_capabilities: ["obsolete"] };
+const host: Endpoint = { ...endpoints[0] as Endpoint, location: "", location_name: "", host_tags: [], missing_capabilities: ["obsolete"] };
 const dns = "web-filter:dns";
 const actions = "web-filter:actions";
 const v2 = "web-filter:v2";
