@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "scope": "Physical pilot after the first reboot and before controlled removal.",
+  "passed": false,
+  "status": "awaiting_controlled_removal",
+  "reboot_verified": true,
+  "watchdog_verified": true,
+  "verified_backup_files": 11,
+  "postboot": {
+    "boot_utc": "2026-12-23T11:22:01.5000000Z",
+    "service_automatic_running": true,
+    "installed_version": "1.0.0",
+    "both_binary_hashes_match": true,
+    "session_running": true,
+    "watchdog_enabled": true,
+    "watchdog_action_matches": true,
+    "watchdog_last_run_after_boot": true,
+    "watchdog_last_result": 0,
+    "original_registration_preserved": true,
+    "inventory_utc": "2026-12-23T13:12:11.364053Z",
+    "ack_version": 3,
+    "ack_utc": "2026-12-23T11:30:05.560250Z",
+    "policy_digest_unchanged": true,
+    "web_mode": "hosts",
+    "web_batches": 0,
+    "local_blocks": 2,
+    "trusted_https_pages": 2,
+    "block_page_status": 200,
+    "tls": "1.3",
+    "managed_root_verified": true,
+    "roots_per_store": 61,
+    "root_differences": {
+      "current_user": 0,
+      "local_machine": 0
+    }
+  },
+  "controlled_removal_verified": false,
+  "removal_exit": null,
+  "reinstall_exit": null,
+  "notes": [
+    "The first backup did not emit a snapshot. A separate copy passed verification after synchronizing with the agent.",
+    "Windows reported elevation cancellation before Windows Installer started. The cause is unknown."
+  ]
+}

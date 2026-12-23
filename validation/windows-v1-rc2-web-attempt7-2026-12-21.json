@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "scope": "Resilience and ordered domains only. No browser matrix or release approval.",
+  "reviewed_utc": "2026-12-21T15:46:29.997985+00:00",
+  "lane": "web7",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "37a60e56b27cafb3bf292691b9b885f0d111d7d1e8aa824c2a7913efe4139d98",
+  "phase_gate_sha256": "2b3eb43f0b6e1c9b1eb3d6230a105b36dc70ea17f7cdb99afe570823397e1c9b",
+  "reviewer_sha256": "25bfef9997f2db70f12c80b6f83e492fc9e99191ffc331aa65bb04e3b3b12ab0",
+  "inputs": {
+    "verified_input_files": 29,
+    "source_checks": 44,
+    "input_receipt_sha256": "a6d15c82d198671764e03f5872a6890a7c41d9cd4b26c7892fc7b59903acbff1",
+    "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+  },
+  "phases": {
+    "resilience": {
+      "summary_sha256": "d110b1c962a8aad04df00ff149a1732c3adf1295334eb6575ca5acb454113112",
+      "archive_sha256": "70312c75a15af5dbcf96cdf722be6196f03143a28ce45c3a785276c2e2b018c9",
+      "log_sha256": "4d58fe5ce1ece760cf2fb5b9dfb167b1e29a39709f740a545a56cccfbb3ed8e8",
+      "checks": {
+        "files_verified": 46,
+        "phase_gate_sha256": "240870be1eac099d66e78a7b0de5f852938981d06ae6c3e6439913dbc17cdc5c",
+        "installation": true,
+        "panel": true,
+        "prewarm_and_initial_roots": {
+          "baseline": {
+            "LocalMachine": 21,
+            "CurrentUser": 21
+          },
+          "ready": {
+            "LocalMachine": 22,
+            "CurrentUser": 22
+          }
+        },
+        "cases": 5,
+        "removal_zero_cleanup_and_stop": true,
+        "terminal": true
+      },
+      "runner_passed": true,
+      "guest_stopped": true,
+      "rows_reported": 5,
+      "passed": true,
+      "status": "passed",
+      "failed_sections": {}
+    },
+    "ordered": {
+      "summary_sha256": "24c75d9632b741f4ec9f274db24fe2bdb11a741548c2205ac5ff773032968d14",
+      "archive_sha256": "6b1d75c911ce48ad8a82ab445114a2c64caa0c364d0dab6441aafde20f9e157a",
+      "log_sha256": "d85228b4b807de68976612e306ad229db1d6b018f01015288d4719d3c164e3fd",
+      "checks": {
+        "files_verified": 4
+      },
+      "runner_passed": false,
+      "guest_stopped": true,
+      "rows_reported": 0,
+      "passed": false,
+      "status": "blocked_before_setup_interactive_login",
+      "installation_observed": false
+    }
+  },
+  "passed": false,
+  "host": {
+    "restored": true,
+    "original_total": 61,
+    "owned_stopped": 3,
+    "before_sha256": "28a8a956c52d87114db9a43b07d5683333be3b3e054d77d717ccf1d2383018e6",
+    "restoration_sha256": "b17050dd7845ad0df6c22549d1c8ebf9a5774d62a17ae68ecd44fb3d2aab638a",
+    "state_sha256": "147470a1ee49c8cfbccc6942af59c01e731baa12e4b5d6748a6bd3e2b8b4c3f9"
+  },
+  "supervisor_exit": 1
+}

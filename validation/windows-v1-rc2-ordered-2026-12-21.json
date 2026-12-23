@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "scope": "Ordered domains only. Includes guest cleanup and host restoration. No other phase or release approval.",
+  "reviewed_utc": "2026-12-21T16:46:37.593678+00:00",
+  "lane": "web9",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "392cd7a01b1316c7f8414d35a9167ef5bd6c5ad5871f31b235459dfa3a8f798e",
+  "phase_gate_sha256": "d56ee06eb69986c0da1119e0f71e45ddd0d471983a383a68b573e0af3f738a5c",
+  "reviewer_sha256": "a9905f84fee0410680dc4d42d75913c4d7e5e1becd30bab2fe336d401fdcd267",
+  "inputs": {
+    "verified_input_files": 29,
+    "source_checks": 44,
+    "input_receipt_sha256": "cfb5af4f0dabbfce7a97f69f3eed1b8c939d4d3caaa0fd113940c18f885b3533",
+    "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+  },
+  "phases": {
+    "ordered": {
+      "summary_sha256": "8c1479f76f80ff8c67c7c65eeee7a26dde7719b6f77ddcf97c2b23a4a20bca84",
+      "archive_sha256": "2e753889d762f861027cea12894891661951aae96709988d56c31ecd71b7e2d9",
+      "log_sha256": "d5163afa29293c355f0a39df3ab8b57db10e066ecfd028efac79d28ef98a0ea7",
+      "checks": {
+        "files_verified": 36,
+        "phase_gate_sha256": "b311c5f9baaca08e4bc6f25b2be08a80a17f8c011d7b23e53185203aa9a448f1",
+        "admission": true,
+        "installation": true,
+        "panel": true,
+        "prewarm_and_initial_roots": {
+          "baseline": {
+            "LocalMachine": 21,
+            "CurrentUser": 21
+          },
+          "ready": {
+            "LocalMachine": 22,
+            "CurrentUser": 22
+          }
+        },
+        "cases": 8,
+        "upstream_baseline": true,
+        "removal_zero_cleanup_and_stop": true,
+        "terminal": true
+      },
+      "runner_passed": true,
+      "guest_stopped": true,
+      "rows_reported": 8,
+      "passed": true,
+      "status": "passed",
+      "failed_sections": {}
+    }
+  },
+  "passed": true,
+  "admission": {
+    "admission_window": "preferred",
+    "sample": 1,
+    "free_mib": 4273,
+    "minimum_free_mib": 3072,
+    "preferred_free_mib": 4096
+  },
+  "memory_sha256": "f26ca8aa9559eddb93375ec6e4fe8ec37c773066862fee7f600cf3bc19d56b0f",
+  "supervisor_sha256": "eeef3177ad5d2ac7853ed97a9898a2c58ca416a8b77f290934401fb2e214154f",
+  "launcher_sha256": "f37efd62c276445bf5ef49f70f36767f64cb658d7831ba959c677d0d49cd7e7f",
+  "host": {
+    "restored": true,
+    "original_total": 67,
+    "owned_stopped": 3,
+    "before_sha256": "f7172f2bad436c783b9c8da4b1223d4f3ffc7892c1ceec17ad99b3de63d74b89",
+    "restoration_sha256": "f085fd5db0a3958f1af49f8d35e77a051a714b62ad85930fd5934b1c846403ee",
+    "state_sha256": "9c762748a56f5100c219efe20ba71310d1bc958c944ecb9bee2e12078287056a"
+  },
+  "supervisor_exit": 0
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "phase": "matrix",
+  "lane": "web10",
+  "supervisor_exit": 0,
+  "controls": {
+    "phase_gate.py": "1c3209119f9cc721253ce04e27363b04280a8640492652169124e26fedb57fdd",
+    "run-web-with-checkpoint.ps1": "315afd2676ba4b5228ffe5ad1885f67bc5171aa97e0340fa6aaf6193b80def2d",
+    "run-persisted-web-job.ps1": "2011c1c7dd29ece86487cb56cac48c79a7f2e7987d2383418beb5d0850a10a61"
+  },
+  "admission_sha256": "f154c35ee5e185cab07dd393db9c3cd4b83ebc3a2d6d192aaeb96599aa04364b",
+  "dns_progress": {
+    "recorded": 11,
+    "reported_passed": 11,
+    "failed_case": null
+  },
+  "blocked_interactive_login": false,
+  "guest_stopped": true,
+  "reviewer": "Independent test engineering review",
+  "scope": "Web10 real matrix including guest cleanup and host restoration. Excludes other phases and release approval.",
+  "reviewed_utc": "2026-12-21T17:23:43.291929+00:00",
+  "passed": true,
+  "status": "passed",
+  "checks": {
+    "pins": {
+      "inputs_and_runtimes": 369,
+      "source_checks": 44,
+      "input_receipt_sha256": "1c9483a5193308d13bcc98fa93b5bd89e65dd6b700c9bb0b428f12667404c576",
+      "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+    },
+    "supervisor": "a07f1b50737095ffafba093e6c70509d5612d6fa269b0f1cd2cd28750ae0eafd",
+    "host_restored": {
+      "restored": true,
+      "original_total": 70,
+      "owned_stopped": 3,
+      "before_sha256": "2190d47de118b02fca2a6c54278bde44512b4443c49edfaa1f4855b158b92b81",
+      "restoration_sha256": "ad470c54d1eb32003f514b474e98db9c3fce09e0bbf4eb07d06a4169703756d8",
+      "state_sha256": "9c8a3f32a1eeb457c14b8c4a0ac878f0946b8e91daf2d2da0d60f1e559e0030b"
+    },
+    "admission": true,
+    "upstream": true,
+    "browser_policy": true,
+    "result_hashes": 63,
+    "panel": true,
+    "prewarm": true,
+    "installation": true,
+    "dns_cases": 11,
+    "browser_first": true,
+    "browser_dns_boundary": true,
+    "browser_cases": 6,
+    "trust_counts": {
+      "baseline": {
+        "LocalMachine": 21,
+        "CurrentUser": 21
+      },
+      "ready": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_chrome": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_firefox": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "before_removal": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      },
+      "after_removal": {
+        "LocalMachine": 21,
+        "CurrentUser": 21
+      }
+    },
+    "msi_removal_zero_cleanup_and_stop": true,
+    "terminal": true
+  },
+  "errors": {},
+  "summary_sha256": "ba750e4f1e5bb6c9be619da659dc9d04aeea95d325c24e5b17cdc214d11263ea",
+  "input_receipt_sha256": "1c9483a5193308d13bcc98fa93b5bd89e65dd6b700c9bb0b428f12667404c576",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "147721420f9249e8ca06e3cd71ebf81ded6368ea319857bd96380d8708e88c3f",
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "result_inventory_sha256": "78efa5f2aeb9fc943231770dda97c83270646c8907edb0e93dd9c2ffe883716e",
+  "orchestrator_sha256": "c9e8805d3fc5a7e3eae6a249ead71d9886647170ac3675b7a9140ac0b090c09a",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "reviewer_sha256": "2b12192f5993bf8bab7365862fbc9ab8fb3740aa467b96b7018bab0b652a7afc"
+}

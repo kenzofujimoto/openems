@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "scope": "Single phase only. Host restoration and combined acceptance excluded.",
+  "reviewed_utc": "2026-12-21T15:44:53.883831+00:00",
+  "lane": "web7",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "37a60e56b27cafb3bf292691b9b885f0d111d7d1e8aa824c2a7913efe4139d98",
+  "phase_gate_sha256": "2b3eb43f0b6e1c9b1eb3d6230a105b36dc70ea17f7cdb99afe570823397e1c9b",
+  "reviewer_sha256": "25bfef9997f2db70f12c80b6f83e492fc9e99191ffc331aa65bb04e3b3b12ab0",
+  "inputs": {
+    "verified_input_files": 29,
+    "source_checks": 44,
+    "input_receipt_sha256": "a6d15c82d198671764e03f5872a6890a7c41d9cd4b26c7892fc7b59903acbff1",
+    "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+  },
+  "phases": {
+    "resilience": {
+      "summary_sha256": "d110b1c962a8aad04df00ff149a1732c3adf1295334eb6575ca5acb454113112",
+      "archive_sha256": "70312c75a15af5dbcf96cdf722be6196f03143a28ce45c3a785276c2e2b018c9",
+      "log_sha256": "4d58fe5ce1ece760cf2fb5b9dfb167b1e29a39709f740a545a56cccfbb3ed8e8",
+      "checks": {
+        "files_verified": 46,
+        "phase_gate_sha256": "240870be1eac099d66e78a7b0de5f852938981d06ae6c3e6439913dbc17cdc5c",
+        "installation": true,
+        "panel": true,
+        "prewarm_and_initial_roots": {
+          "baseline": {
+            "LocalMachine": 21,
+            "CurrentUser": 21
+          },
+          "ready": {
+            "LocalMachine": 22,
+            "CurrentUser": 22
+          }
+        },
+        "cases": 5,
+        "removal_zero_cleanup_and_stop": true,
+        "terminal": true
+      },
+      "runner_passed": true,
+      "guest_stopped": true,
+      "rows_reported": 5,
+      "passed": true,
+      "status": "passed",
+      "failed_sections": {}
+    }
+  },
+  "passed": true
+}

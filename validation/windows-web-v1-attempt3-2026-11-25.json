@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "status": "failed_environment_shutdown",
+  "passed": false,
+  "package_receipt": {
+    "source_revision": "f0092687e415f573b580d992fc905866a05bfcea",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "b23752ae1d344f38d07bc91aa9b109b97643a81ece0cfba91f286191e1712d3a",
+        "bytes": 8667136
+      },
+      "openems-agent-next.msi": {
+        "sha256": "6bf1a65b442f34b35eeab3c555e421d75fd64445339ff00126589dbcc20ab032",
+        "bytes": 8667136
+      }
+    }
+  },
+  "server_image_id": "sha256:08abc4194dcfe5382bfc1179578462c81f3ac929370300d02e74a4a2b51497f2",
+  "project": "openems-v1-web-da4b6d2d",
+  "phase": "matrix",
+  "results": {
+    "dns_scenarios_passed": 9,
+    "dns_scenarios_required": 11,
+    "browser_cases_executed": 0,
+    "browser_cases_required": 6,
+    "production_msi_install_exit": 0,
+    "installed_binary_hashes_verified": true,
+    "panel_publication_and_reload_passed": true,
+    "normal_tls_preparation_passed": true
+  },
+  "failure": {
+    "class": "docker_engine_unavailable",
+    "observed_error": "connection refused, WinError 10061",
+    "backend_environment_shutdown_confirmed": true,
+    "product_defect_established": false
+  },
+  "cleanup": {
+    "msi_removal_exit": null,
+    "msi_removal_verified": false,
+    "guest_stopped": true,
+    "owned_guest_controls_cleanup_verified": false,
+    "host_baseline_restored": true,
+    "baseline_containers_restored": 34,
+    "restoration_errors": []
+  },
+  "raw_artifacts": {
+    "summary.json": {
+      "sha256": "145d585f611c877b8adee04bf0af9adf11a8cd8eb274fc1bddd88473aa51b377",
+      "bytes": 57958
+    },
+    "orchestrator.jsonl": {
+      "sha256": "0bb02ded3e861cb5dbdab99980a9105196241d71155622cef09650a5211d44ac",
+      "bytes": 6865
+    },
+    "results/guest-setup.json": {
+      "sha256": "ed8cf5e2cd1de49eafdd9b877009f9b308d2d8206929b15cedcbb295b18bc434",
+      "bytes": 2592
+    },
+    "results/trust-timeline.json": {
+      "sha256": "182f104d84c5a49bd93a42dd21db03382af23a0d6e6ace04faa99ddb23f34c83",
+      "bytes": 117304
+    },
+    "results/cleanup-proof.json": {
+      "sha256": "1d551637d6a3fca644e83d80d9c7ce6f6bef8ff1b7b89108d0112da353288702",
+      "bytes": 438
+    },
+    "results/panel-policy-publication.json": {
+      "sha256": "71059850ac511192bbbf899a75644f0b9aa7b54f9216de3a7e6b871db910fd67",
+      "bytes": 728
+    }
+  },
+  "host_recovery_sha256": "87a58bd4a1e480d03699c9b01aa4b2ced60d1a20123eb3fe4850565a263fdaaa",
+  "limits": [
+    "This failed attempt does not accept the candidate.",
+    "Interrupted browser and cleanup observations remain pending; guest disposal is not MSI removal proof.",
+    "Private credentials, authority keys and machine identities are excluded."
+  ],
+  "next_attempt": {
+    "project": "openems-v1-web-58e84a5a",
+    "host_baseline_containers": 37,
+    "state": "fresh identity started"
+  }
+}

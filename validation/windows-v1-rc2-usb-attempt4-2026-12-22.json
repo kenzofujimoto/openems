@@ -1,0 +1,129 @@
+{
+  "kind": "USB",
+  "attempt": 4,
+  "status": "passed",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "production_msi_sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+  "manifest_sha256": "f0c4287dd5a475540f30f6b1024da4d6ff99e30a8354fb40898d9c3fea970943",
+  "iso_sha256": "2ccf4e508c9dd73528789c37ab2d7056ef6fc458abde0737f3ae9fc8f7457ac5",
+  "prior_preflight": {
+    "attempt": 3,
+    "acceptance_started": false,
+    "reason": "pending_reboot",
+    "stable_seconds": 303,
+    "finished_utc": "2026-12-22T20:09:03.9372096Z",
+    "report_sha256": "7c403b835c93bb78f0a4c637762e2d8dc9797d3f691129a579bc4950671d25cf"
+  },
+  "preflight_started_utc": "2026-12-22T20:23:37.5362012Z",
+  "preparation_stable_seconds": 347,
+  "preflight_stable_seconds": 76,
+  "physical_target_verified": true,
+  "started_utc": "2026-12-22T20:31:36.1512473Z",
+  "finished_utc": "2026-12-22T20:43:16.6634541Z",
+  "completed_checks": 8,
+  "expected_checks": 8,
+  "checks": [
+    {
+      "status": "passed",
+      "name": "production MSI installed and an authenticated inventory was uploaded",
+      "at": "2026-12-22T20:32:58.7441307Z"
+    },
+    {
+      "status": "passed",
+      "name": "storage block applied without disabling healthy keyboard, mouse or HID devices",
+      "at": "2026-12-22T20:34:00.2274554Z"
+    },
+    {
+      "status": "passed",
+      "name": "offline restart retained the storage policy and healthy HID devices",
+      "at": "2026-12-22T20:34:43.2588396Z"
+    },
+    {
+      "status": "passed",
+      "name": "physical USB allowed by matching VID, PID and serial",
+      "at": "2026-12-22T20:37:52.7825874Z"
+    },
+    {
+      "status": "passed",
+      "name": "physical USB instance block prevented access",
+      "at": "2026-12-22T20:38:54.5156988Z"
+    },
+    {
+      "status": "passed",
+      "name": "physical read-only policy allowed reading and refused writing",
+      "at": "2026-12-22T20:40:48.0465545Z"
+    },
+    {
+      "status": "passed",
+      "name": "physical USB control event reached the server",
+      "at": "2026-12-22T20:40:48.2714894Z"
+    },
+    {
+      "status": "passed",
+      "name": "MSI removal restored owned controls and preserved unrelated firewall, HID and hosts state",
+      "at": "2026-12-22T20:43:10.3268902Z"
+    }
+  ],
+  "physical_acceptance_pending": false,
+  "usb_policy_applied": true,
+  "inventory_deadline_seconds": 90,
+  "harness_exit": 0,
+  "terminal_identity_verified": true,
+  "successful_policy_versions": [
+    1,
+    2,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "final_policy_version": 9,
+  "recomputed_policy_digest_versions": [
+    1,
+    2,
+    3,
+    6,
+    8,
+    9
+  ],
+  "device_specific_ack_versions": [
+    4,
+    5,
+    7
+  ],
+  "backend": {
+    "stages": [
+      "starting",
+      "ready",
+      "stopped",
+      "starting",
+      "ready",
+      "stopped"
+    ],
+    "worker_error_count": 0
+  },
+  "cleanup": {
+    "msi_exit": 0,
+    "errors": [],
+    "final_release_acknowledged": true,
+    "service_absent": true,
+    "watchdog_absent": true,
+    "agent_process_absent": true,
+    "usb_journal_absent": true,
+    "managed_nrpt_count": 0,
+    "managed_firewall_count": 0,
+    "hosts_preserved": true,
+    "post_removal_usb_read_write_delete_verified": true
+  },
+  "evidence_sha256": {
+    "stability": "abaf86f95decd1b631583cf2f1cec81b784fa58613a572eed65e56ada3404e8e",
+    "preflight": "3cc545714108de5c07cc9d57c03439c62ffa0df6f91acb4de419237c4d68234e",
+    "result": "05e532de56ea79c879ffe715ab4a2cd05d1069df80948b4aa53b68cf62d4d9a8",
+    "worker-checkpoint": "05e532de56ea79c879ffe715ab4a2cd05d1069df80948b4aa53b68cf62d4d9a8",
+    "supplement": "d18a202da4ca1b16c3fb3c4b13007552b56a75be194e2782c578ad42617f8c57"
+  }
+}

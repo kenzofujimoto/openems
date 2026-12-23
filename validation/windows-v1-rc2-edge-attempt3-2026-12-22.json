@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "scope": "Windows Sandbox, Edge, native production MSI. Private captures reviewed separately.",
+  "reports": {
+    "antibypass": {
+      "passed": true,
+      "completed_utc": "2026-12-23T02:56:11.3351472Z",
+      "checked_scenarios": [
+        "production install with ANTIBYPASS keeps system DNS working through the agent",
+        "direct DNS from other programs to the adapter resolver is blocked",
+        "DoT and DoH by address are blocked while ordinary HTTPS works",
+        "DoH service names get NXDOMAIN from the local resolver",
+        "browser DoH policies are written to HKLM",
+        "Edge shows secure DNS managed off and the block page, confirmed by the operator",
+        "killed process keeps the filters and service recovery restores resolution",
+        "graceful stop removes filters and the NRPT rule; start restores them",
+        "removal restores filters, NRPT, browser policies, trust and hosts"
+      ],
+      "total_scenarios": 9,
+      "operator_confirmation": true,
+      "private_observation_sha256": {
+        "block": "303adde263fec6ca0dcd8740755b0ed16dca6a8e74b1091e1bc87fbba56bb33d",
+        "organization": "20d61a51166ca4e2a505801524c697cb6bebe93ed9f3ab33eade0dea4b7de59b"
+      },
+      "msi_exit_codes": [
+        0,
+        0
+      ],
+      "msi_removal_verified": true,
+      "terminal_cleanup_verified": true,
+      "guest_stopped": true,
+      "native_result_sha256": "b5b20cc30566b3259a6e7a84b19b34f0aff127516f6660c66213e21143637c6d",
+      "proof_sha256": "eb3ac3580400903772b2c423bb3ce027e1ac3eff89d824417cefece53f28806f",
+      "error": null,
+      "post_removal": {
+        "machine_roots_unchanged": 18,
+        "user_roots_unchanged": 18,
+        "nrpt_adapter_dns_hosts_unchanged": true,
+        "agent_service_present": false,
+        "agent_authority_present": false,
+        "data_directory_present": true
+      }
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "status": "failed_dns_exception",
+  "passed": false,
+  "source_revision": "f0092687e415f573b580d992fc905866a05bfcea",
+  "packages": {
+    "openems-agent.msi": {
+      "sha256": "b23752ae1d344f38d07bc91aa9b109b97643a81ece0cfba91f286191e1712d3a",
+      "bytes": 8667136
+    },
+    "openems-agent-next.msi": {
+      "sha256": "6bf1a65b442f34b35eeab3c555e421d75fd64445339ff00126589dbcc20ab032",
+      "bytes": 8667136
+    }
+  },
+  "server_image_id": "sha256:08abc4194dcfe5382bfc1179578462c81f3ac929370300d02e74a4a2b51497f2",
+  "installation_exit": 0,
+  "panel_verified": true,
+  "dns_scenarios": [
+    {
+      "name": "allow_no_event",
+      "passed": true
+    },
+    {
+      "name": "block",
+      "passed": true
+    },
+    {
+      "name": "monitor",
+      "passed": true
+    },
+    {
+      "name": "monitor_all",
+      "passed": true
+    },
+    {
+      "name": "exception",
+      "passed": false
+    }
+  ],
+  "failure": {
+    "scenario": "exception",
+    "domain": "www.iana.org",
+    "actual": "DNS server failure",
+    "expected": "forwarded",
+    "acknowledged": true,
+    "canary_received": true,
+    "root_cause": "undetermined"
+  },
+  "browser_policy_cases_completed": 0,
+  "trust": {
+    "baseline_per_store": 21,
+    "ready_per_store": 22,
+    "final_per_store": 21,
+    "exact_final_thumbprints": true,
+    "complete": false,
+    "missing": [
+      "after_chrome",
+      "after_firefox"
+    ]
+  },
+  "cleanup": {
+    "msi_exit_code": 0,
+    "owned_cleanup_verified": true,
+    "guest_stopped": true,
+    "original_containers_restored": 40,
+    "lab_containers_stopped": 3,
+    "differences": 0
+  },
+  "evidence": {
+    "summary.json": {
+      "sha256": "218cf02daafb7f70c8d16e4d8085da53dcebc35f11e446e2bc81638a1a948927",
+      "bytes": 36790
+    },
+    "probe-s05.json": {
+      "sha256": "cbbf75088ff58d6ee99203c2334a1a06d64d0b5e22b323134d9cadb58b2c477b",
+      "bytes": 2163
+    },
+    "probe-removal.json": {
+      "sha256": "46fe2aa0a99920f096eaf00f6e4e40f19c2ee917303b50b70ead4819803611d3",
+      "bytes": 934
+    },
+    "cleanup-proof.json": {
+      "sha256": "c19d6eb2f37073657f209314399a9dcdeda2301a4c0bfcdf0b975cff3af5a189",
+      "bytes": 440
+    },
+    "roots-after_removal.json": {
+      "sha256": "0cb3118ac754613c66d85fcb434a12f1f112753c778a4870948e21c369729257",
+      "bytes": 23386
+    },
+    "review-218cf02daafb-0c42c694862e.json": {
+      "sha256": "c1c699f69930fd96de483072c43caefb445dc1d92304c023db8ad4dadaf129d2",
+      "bytes": 1219
+    },
+    "host-containers-restoration.json": {
+      "sha256": "4d6a0373de7de5526dc4c0f1a0f4cf6abb0845153321b2a812467d4248e09a7e",
+      "bytes": 1735
+    }
+  },
+  "limits": [
+    "The incomplete timeline does not establish browser trust acceptance.",
+    "RC1 receipts cannot approve RC2."
+  ]
+}

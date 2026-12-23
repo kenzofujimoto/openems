@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scope": "Ordered domains only. Includes guest cleanup and host restoration. No other phase or release approval.",
+  "reviewed_utc": "2026-12-21T16:29:01.823838+00:00",
+  "lane": "web8",
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "preparation_sha256": "8b88296a8e084edf5579b4208b649fcb6e442a766a7d03be2034da5d4d967f49",
+  "phase_gate_sha256": "79e1d9f421bc414ada4ff172039f4571907f3a55bdfea5abdfe288a48b473d93",
+  "reviewer_sha256": "a9905f84fee0410680dc4d42d75913c4d7e5e1becd30bab2fe336d401fdcd267",
+  "inputs": {
+    "verified_input_files": 29,
+    "source_checks": 44,
+    "input_receipt_sha256": "08b519038c186aec8dfb2368e920246041d6a9456c4e4ed8c9e25ddd6180d92d",
+    "server_archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1"
+  },
+  "phases": {
+    "ordered": {
+      "passed": false,
+      "status": "blocked_before_guest_memory",
+      "rows_reported": 0,
+      "guest_started": false,
+      "installation_observed": false,
+      "samples": 29,
+      "peak_mib": 4090,
+      "last_mib": 2683,
+      "required_mib": 4096,
+      "transcript_sha256": "b91d5ebd6f1aec51ad59b6a289ca74d0140701b66939e1235fa77cc065e7c2e5"
+    }
+  },
+  "passed": false,
+  "memory_sha256": "a596ab36b18d0c34359364291a7cb5689b3495aa649f0e10bd571042d34b36df",
+  "supervisor_sha256": "45183ad41d8f301314d8f7f0e661f6416ec8a897dc94c4fef3dda79e5fe71085",
+  "launcher_sha256": "921f93889e80f037d2aac0019f823cd4d5dc0427423e9e64dd27738284f136e9",
+  "host": {
+    "restored": true,
+    "original_total": 64,
+    "owned_stopped": 3,
+    "before_sha256": "015ec2eb33718bfd92bb8b8ec460931b91f4887b64854a9629f5cbf9ccfdc8bf",
+    "restoration_sha256": "902ff43908fb5230de466365de5b4c15fba134b70a9bddfa32a618ff6483450d",
+    "state_sha256": "b0efcc3055094909570b82db3a9e059de688a4e6b93c6419ea8a3e47471e261b"
+  },
+  "supervisor_exit": 1
+}

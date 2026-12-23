@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "status": "candidate_built_acceptance_pending",
+  "candidate": {
+    "schema_version": 1,
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "version": "1.0.0",
+    "upgrade_fixture_version": "1.0.1",
+    "distribution_signature": "unsigned",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+        "bytes": 8704000
+      },
+      "openems-agent-next.msi": {
+        "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+        "bytes": 8704000
+      }
+    },
+    "binaries": {
+      "openems-agent.exe": {
+        "sha256": "86912192656706f39a406a466acb525ba472978083c8230f9dd31efe2ef55905",
+        "bytes": 6103552
+      },
+      "openems-session.exe": {
+        "sha256": "5feb21d0274dfb31b957e925be9a1be49d66c0a110ca1f8db5eb3ae2a5abab1f",
+        "bytes": 1078272
+      }
+    },
+    "msi_metadata": {
+      "openems-agent.msi": {
+        "product_version": "1.0.0",
+        "upgrade_code": "{0C684B18-7540-4865-9516-567A9E81AA61}",
+        "custom_actions": [
+          "CommitAgentRemoval",
+          "CommitAgentSetup",
+          "ConfigureRecovery",
+          "PrepareAgentRemoval",
+          "PrepareAgentSetup",
+          "RollbackAgentRemoval",
+          "RollbackAgentSetup",
+          "SetAntiBypassArguments",
+          "SetBlockPageArguments",
+          "SetDEVID",
+          "SetDnsFilterArguments",
+          "SetHOSTSFILE",
+          "SetHttpsBlockPageArguments"
+        ],
+        "properties": [
+          "ALLUSERS",
+          "Manufacturer",
+          "MsiHiddenProperties",
+          "ProductCode",
+          "ProductLanguage",
+          "ProductName",
+          "ProductVersion",
+          "SecureCustomProperties",
+          "UpgradeCode",
+          "VDOM"
+        ],
+        "agent_actions_sha256": "86912192656706f39a406a466acb525ba472978083c8230f9dd31efe2ef55905",
+        "signature_status": "NotSigned"
+      },
+      "openems-agent-next.msi": {
+        "product_version": "1.0.1",
+        "upgrade_code": "{0C684B18-7540-4865-9516-567A9E81AA61}",
+        "custom_actions": [
+          "CommitAgentRemoval",
+          "CommitAgentSetup",
+          "ConfigureRecovery",
+          "PrepareAgentRemoval",
+          "PrepareAgentSetup",
+          "RollbackAgentRemoval",
+          "RollbackAgentSetup",
+          "SetAntiBypassArguments",
+          "SetBlockPageArguments",
+          "SetDEVID",
+          "SetDnsFilterArguments",
+          "SetHOSTSFILE",
+          "SetHttpsBlockPageArguments"
+        ],
+        "properties": [
+          "ALLUSERS",
+          "Manufacturer",
+          "MsiHiddenProperties",
+          "ProductCode",
+          "ProductLanguage",
+          "ProductName",
+          "ProductVersion",
+          "SecureCustomProperties",
+          "UpgradeCode",
+          "VDOM"
+        ],
+        "agent_actions_sha256": "86912192656706f39a406a466acb525ba472978083c8230f9dd31efe2ef55905",
+        "signature_status": "NotSigned"
+      }
+    }
+  },
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "provenance": {
+    "run": 50803786576,
+    "job": 156784256541,
+    "security_run": 50803786615,
+    "merge": "1435732866efae8b95bc2a1840542cd206d6dee6",
+    "verified_tree": "12710ccb8673c9f1fe0551f892ca6b4910a0e551",
+    "artifact_id": 17440586196,
+    "zip_digest": "sha256:6c76e43e1fc23edbd548059cede07375294f320f11f7a5704b38e21d0ce3755f",
+    "zip_bytes": 8295406,
+    "job_log_sha256": "a4fd2fd5e850b223220129c43861afdd745635032be0701af04948c4018fadc2",
+    "inspection_mode": "read_only",
+    "wix_version": "5.0.2",
+    "production_rebuilt": false
+  },
+  "server": {
+    "schema_version": 1,
+    "version": "1.0.0",
+    "status": "image_built_runtime_acceptance_pending",
+    "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "local_tag": "openems-server:v1.0.0-rc2-bf380b2",
+    "image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+    "platform": "linux/amd64",
+    "file": "openems-server-1.0.0-linux-amd64.tar.gz",
+    "sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1",
+    "bytes": 73451357,
+    "inspection": {
+      "version": "1.0.0",
+      "panel_present": true,
+      "migration_008_present": true
+    }
+  },
+  "server_manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+  "scan": {
+    "passed": true,
+    "policy": "no-fixable-high-or-critical",
+    "manifest_sha256": "be267b7346b805657ed035602c3fd8b779a093127c6aa117662079b3d5e4b82f",
+    "image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+    "archive_sha256": "cf0885c95dd0051c76a4b1fb12b84a89fed4acde5a50db8063a45aee085ba9e1",
+    "linux_amd64_config": "sha256:56c93fd6231b345fe52a21bf6a1156728922a340819cdedacb3bd65589578861",
+    "scan_sha256": "18cc0ef8a2ee306ba8a1c1976f6493881e07eec03a81be2e439ff06880321918",
+    "fixable_high": 0,
+    "fixable_critical": 0,
+    "unfixed_findings_reported": 211
+  },
+  "acceptance": {
+    "catalog": "pending",
+    "usb": "pending",
+    "applications": "pending",
+    "session": "pending",
+    "locations": "pending",
+    "browser-trust": "pending",
+    "web-actions": "pending",
+    "ordered-domains": "pending",
+    "safesearch": "pending",
+    "antibypass": "pending",
+    "pilot": "pending"
+  },
+  "release_published": false,
+  "physical_pilot_executed": false,
+  "limits": [
+    "Status at freeze time. The 1.0.1 installer is an internal upgrade fixture only.",
+    "Historical acceptances from ec50572 and RC1 are not evidence for RC2.",
+    "The image scan covers the pinned archive. Real API, panel and guest validation remain separate."
+  ]
+}

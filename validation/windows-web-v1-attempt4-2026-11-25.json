@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "status": "failed_qa_removal_precondition",
+  "passed": false,
+  "package_receipt": {
+    "source_revision": "f0092687e415f573b580d992fc905866a05bfcea",
+    "packages": {
+      "openems-agent.msi": {
+        "sha256": "b23752ae1d344f38d07bc91aa9b109b97643a81ece0cfba91f286191e1712d3a",
+        "bytes": 8667136
+      },
+      "openems-agent-next.msi": {
+        "sha256": "6bf1a65b442f34b35eeab3c555e421d75fd64445339ff00126589dbcc20ab032",
+        "bytes": 8667136
+      }
+    }
+  },
+  "server_image_id": "sha256:08abc4194dcfe5382bfc1179578462c81f3ac929370300d02e74a4a2b51497f2",
+  "project": "openems-v1-web-58e84a5a",
+  "phase": "matrix",
+  "results": {
+    "dns_scenarios_passed": 11,
+    "dns_scenarios_required": 11,
+    "browser_cases_executed": 6,
+    "browser_cases_required": 6,
+    "production_msi_install_exit": 0,
+    "installed_binary_hashes_verified": true,
+    "panel_publication_and_reload_passed": true,
+    "normal_tls_preparation_passed": true,
+    "browser_cases_passed": 6,
+    "validated_trust_checkpoints": 5,
+    "required_trust_checkpoints": 6
+  },
+  "failure": {
+    "class": "qa_precondition_code_format_mismatch",
+    "server_code_issued": true,
+    "cause": "The guest probe required ten consecutive symbols. The API emits two groups of five separated by a hyphen. Validation failed before msiexec.",
+    "product_defect_established": false
+  },
+  "cleanup": {
+    "msi_removal_exit": null,
+    "msi_removal_verified": false,
+    "guest_stopped": true,
+    "owned_guest_controls_cleanup_verified": false,
+    "host_baseline_restored": true,
+    "baseline_containers_restored": 37,
+    "restoration_errors": [
+      "Power scope reset not confirmed by the original supervisor",
+      "Owned Docker inspection failed in Windows PowerShell"
+    ],
+    "owned_containers_stopped": 3,
+    "original_supervisor_report_passed": false,
+    "subsequent_read_only_inventory_exact": true,
+    "owned_root_still_present_in_guest": true
+  },
+  "raw_artifacts": {
+    "summary.json": {
+      "sha256": "4dfed6fd61a71c5aeea30d4c8500d370983741e4b4fea4cfc8781df273b3ec79",
+      "bytes": 77218
+    },
+    "results/guest-setup.json": {
+      "sha256": "0e533dffb27b54fdc80d338df7658650081e8adf11c3c798daedd8a9c0966064",
+      "bytes": 2592
+    },
+    "results/probe-removal.json": {
+      "sha256": "19cc7ccdbaac69b5ad3bd7b1baa442e20e884c71584e4d19e3774c55fea26ce7",
+      "bytes": 700
+    },
+    "results/cleanup-proof.json": {
+      "sha256": "d68d71791dfbee93f7508360b53e27d13a1cd7e8fb8f0e8b7bc58148d5e8ba29",
+      "bytes": 438
+    },
+    "results/panel-policy-publication.json": {
+      "sha256": "8b6527080bc723c32850d0f802617084312f22ed8c90b56782fe7f0f3b9bd6c8",
+      "bytes": 728
+    },
+    "results/roots-after_removal.json": {
+      "sha256": "e5a0883003613971e35f4c65f58e3ff82c8ad55426dd786516e7d45de9a311e8",
+      "bytes": 24433
+    },
+    "result-hashes.json": {
+      "sha256": "12dac20c011293c3d17c35cfb9a7d2df4a284c6045f888d8c1fd11c1b34a607d",
+      "bytes": 9671
+    }
+  },
+  "host_recovery_sha256": "5ee79717d0cf8a8175de5b1c607fc4834c279f30f57e41455437654172a2834d",
+  "limits": [
+    "Guest disposal cannot establish MSI removal or restore the two root baselines.",
+    "No acceptance is granted by this receipt."
+  ],
+  "trust": {
+    "baseline": {
+      "passed": true,
+      "counts": {
+        "LocalMachine": 21,
+        "CurrentUser": 21
+      }
+    },
+    "ready": {
+      "passed": true,
+      "counts": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      }
+    },
+    "after_chrome": {
+      "passed": true,
+      "counts": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      }
+    },
+    "after_firefox": {
+      "passed": true,
+      "counts": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      }
+    },
+    "before_removal": {
+      "passed": true,
+      "counts": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      }
+    },
+    "after_removal": {
+      "passed": false,
+      "counts": {
+        "LocalMachine": 22,
+        "CurrentUser": 22
+      }
+    }
+  },
+  "independent_review": {
+    "sha256": "b5f2f322edc5b802abec7f25b84d80526acdf2ec8fdf8d1d2a8e0d698996c3f3",
+    "bytes": 9090
+  }
+}

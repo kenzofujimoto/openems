@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "status": "failed_chrome_resolution",
+  "passed": false,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "packages": {
+    "openems-agent.msi": {
+      "sha256": "2361976b6de6587bf698983ee5ed5b567355ae17db8a9c943b596c3a9e7aa2c9",
+      "bytes": 8704000
+    },
+    "openems-agent-next.msi": {
+      "sha256": "4227b173b0fd8b89c0a2efde45bb2f44534cfb3da850fa5bec4e7d06b99aaf7f",
+      "bytes": 8704000
+    }
+  },
+  "server_image_id": "sha256:e500a8516c9e7aef22b2f5598ad47b92f54439dee3fcfc1d3ace5bfc9091872a",
+  "dns_scenarios": [],
+  "browser": "chrome",
+  "cases": [
+    {
+      "case": "blocked",
+      "target_url": "https://www.example.net/",
+      "status": 200,
+      "passed": true,
+      "is_secure_context": true,
+      "navigation_error": null
+    },
+    {
+      "case": "monitored",
+      "target_url": "https://www.example.org/",
+      "status": null,
+      "passed": false,
+      "is_secure_context": null,
+      "navigation_error": "net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "case": "allowed",
+      "target_url": "https://www.ietf.org/",
+      "status": 200,
+      "passed": true,
+      "is_secure_context": true,
+      "navigation_error": null
+    }
+  ],
+  "event_checks": [
+    {
+      "domain": "www.example.net",
+      "expected_event": "blocked",
+      "passed": true
+    },
+    {
+      "domain": "www.example.org",
+      "expected_event": "monitored",
+      "passed": true
+    },
+    {
+      "domain": "www.ietf.org",
+      "expected_event": null,
+      "passed": true
+    }
+  ],
+  "root_cause": "undetermined",
+  "pre_install_dns": [
+    {
+      "valid": true,
+      "domain": "www.ietf.org",
+      "failure": null,
+      "elapsed_ms": 85
+    },
+    {
+      "valid": true,
+      "domain": "www.iana.org",
+      "failure": null,
+      "elapsed_ms": 50
+    },
+    {
+      "valid": true,
+      "domain": "www.example.org",
+      "failure": null,
+      "elapsed_ms": 15
+    },
+    {
+      "valid": true,
+      "domain": "www.example.net",
+      "failure": null,
+      "elapsed_ms": 17
+    },
+    {
+      "valid": true,
+      "domain": "www.rfc-editor.org",
+      "failure": null,
+      "elapsed_ms": 106
+    },
+    {
+      "valid": true,
+      "domain": "www.icann.org",
+      "failure": null,
+      "elapsed_ms": 8
+    }
+  ],
+  "browser_policy_cases_passed": 2,
+  "trust": {
+    "baseline_per_store": 21,
+    "ready_per_store": 22,
+    "final_per_store": 21,
+    "exact_final_thumbprints": true,
+    "complete": false,
+    "missing": [
+      "after_firefox"
+    ]
+  },
+  "cleanup": {
+    "msi_exit_code": 0,
+    "owned_cleanup_verified": true,
+    "guest_stopped": true,
+    "original_containers_restored": 52,
+    "lab_containers_stopped": 3
+  },
+  "evidence_sha256": {
+    "summary.json": "7efa7beab698ea21a61a7bf68dc59681be48471e372fe85f1f99a8c932c444c2",
+    "result-hashes.json": "74e40c8bb90e56d5f6f963c8762e643f00ee2fb49af2bca1a8e375c020ac9076",
+    "review-7efa7beab698-e7041529121c.json": "d1e23fe4a0122db59e278d839a2159caa0301259ebb311be96e4b867ce25c6fb",
+    "host-containers-restoration.json": "36708a856e0bd86496792c44c9c46cfa456b73f063d44cfdce79aa77d5b47351",
+    "roots-baseline.json": "d5dac4e5707da50db6e3b24a9e7152c15e0cab9eb29e1e687a488b3b728c3a6f",
+    "roots-ready.json": "95cee3eb4d78aa1119389254b4a95e0c524c8de577e83dba3bc7f51dd63ba1fe",
+    "roots-after_removal.json": "cb86bdd2e07bc70a704739cdeb79c2ced80b4251a944dac0a7d98e02e338c9ab",
+    "roots-after_chrome.json": "0ad699ebdbaea69ca9f30d7bed1f126692b6f3a8b900029b48e844164d2ffdb7",
+    "probe-removal.json": "0f5eaf626a22ee30a42f4bc0124e71b8d25718d94d40675d0d4663cdaf844dea",
+    "cleanup-proof.json": "5d58ed7ce1651db73c015db8443cc0b2f28e17034829889f87e911527d612388"
+  },
+  "limits": [
+    "Chrome could not resolve the monitored domain. Firefox and the DNS matrix did not run."
+  ]
+}
