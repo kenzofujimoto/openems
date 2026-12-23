@@ -214,3 +214,61 @@ def test_auth_and_http_failures_never_echo_payload_or_retry(lab, sessions, monke
 
     run(handler=timeout, ok=False)
     run("not JSON: private", ok=False)
+
+
+def test_empty_ordered_list_remains_usable_in_hosts_mode(lab, monkeypatch):
+    run, service, _, _ = lab
+    service.set_profile("Default", {"web_filter": {"domain_rules": []}})
+    p = run()
+    assert p["field"] == "web_filter.blocked"
+    approve(monkeypatch, p)
+    run(p, "--apply")
+    assert service.get_profile("Default").body == {"web_filter": {"blocked": ["example.org"]}}
+
+
+def test_recheck_expiry_after_reading_and_report_stale_write(lab, monkeypatch):
+    run, service, _, requests = lab
+    p = run()
+    assert run(p, "--status")["state"] == "not_published"
+    approve(monkeypatch, p)
+    ticks = iter([p["issued_at"], p["expires_at"]])
+    monkeypatch.setattr(cli, "now", lambda: next(ticks))
+    assert run(p, "--apply", ok=False)["error"] == "approval_expired"
+    assert all(r.method == "GET" for r in requests)
+    monkeypatch.setattr(cli, "now", lambda: p["issued_at"])
+    original = service.set_profile
+
+    def race(group, body, expected_digest):
+        original(group, {"web_filter": {"blocked": ["concurrent.example"]}})
+        return original(group, body, expected_digest)
+
+    monkeypatch.setattr(service, "set_profile", race)
+    assert run(p, "--apply", ok=False)["error"] == "stale_profile"
+    assert service.get_profile("Default").body["web_filter"]["blocked"] == ["concurrent.example"]
+
+
+def test_ambiguous_json_and_size_limit_are_rejected_before_any_api_call(lab):
+    run, _, _, requests = lab
+    assert run('{"domain":"a.example","domain":"b.example"}', ok=False)["error"] == "duplicate_key"
+    assert run(" " * 8193, ok=False)["error"] == "input_too_large"
+    assert requests == []
+
+
+def test_loopback_only_http_and_idna_canonicalization():
+    ticket = cli.Ticket.model_validate({**TICKET, "domain": "BÜCHER.de"})
+    assert ticket.domain == "xn--bcher-kva.de"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("OPENEMS_BASE_URL", "http://127.0.0.1:8013/")
+        assert cli.api_origin(ticket) == "http://127.0.0.1:8013"
+
+
+def test_status_after_expiry_and_no_false_ack_when_one_agent_is_pending(lab, monkeypatch):
+    run, service, device, _ = lab
+    service.register(RegisterRequest(devid="another"))
+    p = run()
+    approve(monkeypatch, p)
+    run(p, "--apply")
+    service.ack_config(device.client_id, 2)
+    monkeypatch.setattr(cli, "now", lambda: p["expires_at"] + 100)
+    result = run(p, "--status")
+    assert result["acknowledged"] == 1 and result["members"] == 2 and result["state"] == "pending"
