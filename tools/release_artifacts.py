@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import subprocess
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -255,6 +257,81 @@ def _verify_server_report(server: Mapping[str, Any], manifest_sha256: str, repor
             raise ValueError(f"Server real runtime acceptance remains pending or failed: {phase}")
 
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+_PANEL_LOCK = b"web/package-lock.json"
+_REVIEW_DOCUMENTS = {
+    b"ACCEPTANCE.md", b"HANDOFF.md", b"README.md", b"docs/README.md", b"docs/local-windows-pilot.md",
+}
+_REQUIRED_INPUTS = {
+    b".cargo/config.toml", b"agent-rs/Cargo.toml", b"agent-rs/Cargo.lock", b"agent-rs/src/main.rs",
+    b"agent-rs/installer/openems-agent.wxs", b"app/__init__.py", b"contract/doh-endpoints.json",
+    b"deploy/agent-applications.ps1", b"deploy/agent-usb.ps1", b"tools/build-msi-fixtures.ps1", _PANEL_LOCK,
+}
+
+
+def _git_objects(*args: str) -> bytes:
+    """Inspect the release checkout, never caller-selected refs, worktree files or replacement objects."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    try:
+        return subprocess.run(  # noqa: S603 - fixed read-only subcommands and validated commit IDs
+            ["git", "--no-replace-objects", *args],  # noqa: S607 - Git from the build environment
+            cwd=SOURCE_ROOT, env=env, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=30,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("Cannot verify release commits or their ancestry.") from error
+
+
+def _source_tree(revision: str) -> dict[bytes, bytes]:
+    _source_revision(revision)
+    if _git_objects("cat-file", "-t", revision).strip() != b"commit":
+        raise ValueError("Source must identify a commit.")
+    tree = {}
+    for entry in _git_objects("ls-tree", "-rz", "--full-tree", revision).removesuffix(b"\0").split(b"\0"):
+        record, _, path = entry.partition(b"\t")
+        if not path or path in tree or not re.fullmatch(rb"100(?:644|755) blob [0-9a-f]{40}", record):
+            raise ValueError("Invalid or unsupported source tree entry.")
+        tree[path] = record
+    if not _REQUIRED_INPUTS.issubset(tree):
+        raise ValueError("Incomplete agent build inputs.")
+    return tree
+
+
+def source_equivalence(agent_revision: str, server_revision: str) -> dict[str, Any]:
+    """Prove a descendant changed only the panel lockfile and non-build review records."""
+    before = _source_tree(agent_revision)
+    after = _source_tree(server_revision)
+    _git_objects("merge-base", "--is-ancestor", agent_revision, server_revision)
+    changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
+    if _PANEL_LOCK not in changed:
+        raise ValueError("Expected a panel lockfile update.")
+    for path in changed:
+        review = re.fullmatch(rb"validation/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.json", path)
+        allowed = path in _REVIEW_DOCUMENTS or path == _PANEL_LOCK or (review and path not in before)
+        if not allowed or not after.get(path, b"").startswith(b"100644 ") or (
+            path in before and not before[path].startswith(b"100644 ")
+        ):
+            raise ValueError("Non-panel changes or unsafe file modes in release sources.")
+    # NUL-delimited Git records bind modes, blob identities and full paths, including new build inputs.
+    digest = hashlib.sha256()
+    for path, record in sorted(before.items()):
+        if path not in changed:
+            digest.update(record + b"\t" + path + b"\0")
+    return {
+        "agent_revision": agent_revision, "server_revision": server_revision,
+        "inputs_sha256": digest.hexdigest(), "changed_paths": [name.decode("ascii") for name in changed],
+    }
+
+
+def _server_revision(agent_revision: str, report: Mapping[str, Any]) -> str:
+    if "source_equivalence" not in report:
+        return agent_revision
+    proof = report["source_equivalence"]
+    if not isinstance(proof, dict) or proof != source_equivalence(agent_revision, proof.get("server_revision")):
+        raise ValueError("Source equivalence evidence does not match the release commits.")
+    return proof["server_revision"]
+
+
 def release_asset_names(
     manifest: Mapping[str, Any], reports: Mapping[str, Any], *, server_directory: Path | None = None,
     server_manifest_sha256: str | None = None, server_report: Mapping[str, Any] | None = None,
@@ -276,6 +353,9 @@ def release_asset_names(
             raise ValueError(f"Release acceptance remains pending or failed: {phase}")
     if server_directory is None or server_manifest_sha256 is None or server_report is None:
         raise ValueError("Server image manifest and independent acceptance receipt are required.")
-    server = read_server_candidate(server_directory, server_manifest_sha256, manifest.get("version"), manifest.get("source_revision"))
+    if not isinstance(server_report, dict):
+        raise ValueError("Server acceptance report required.")
+    revision = _server_revision(manifest.get("source_revision"), server_report)
+    server = read_server_candidate(server_directory, server_manifest_sha256, manifest.get("version"), revision)
     _verify_server_report(server, server_manifest_sha256, server_report)
     return ("openems-agent.msi", MANIFEST, server["file"], SERVER_MANIFEST, "SHA256SUMS")
