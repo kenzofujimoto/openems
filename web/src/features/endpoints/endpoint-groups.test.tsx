@@ -39,7 +39,7 @@ describe("endpoint group assignment", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Mover selecionados para o grupo" }), "BPO");
     await user.click(screen.getByRole("button", { name: "Mover selecionados" }));
     await waitFor(() => expect(rules).toEqual([move("NB-FINANCEIRO-01", "BPO"), move("NB-AUDITORIA-07", "BPO")]));
-    expect(await screen.findByRole("status")).toHaveTextContent("2 máquinas movidas para BPO");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2 máquinas movidas para BPO"));
   });
 
   it("picks the rule target group from a list in Groups and rules", async () => {
