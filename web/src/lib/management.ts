@@ -71,9 +71,16 @@ export function useAudit() { return useQuery({ queryKey: ["audit"], queryFn: () 
 export function downloadCsv(filename: string, rows: unknown[][]) {
   const csv = rows.map((row) => row.map((value) => {
     const text = String(value ?? "");
-    const safe = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
+    const safe = /^\s*[=+@\-\t\r\n＝＋－＠]/u.test(text) ? `'${text}` : text;
     return `"${safe.replaceAll('"', '""')}"`;
   }).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
