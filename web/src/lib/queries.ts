@@ -48,9 +48,15 @@ export function usePanelSession() {
 export function useSession() {
   return useQuery({
     queryKey: SESSION_KEY,
-    queryFn: async (): Promise<Session | null> => {
+    queryFn: async ({ client }): Promise<Session | null> => {
       try {
         const session = await apiFetch("/api/v1/auth/session", sessionSchema);
+        const previous = client.getQueryData<Session>(SESSION_KEY);
+        // Another tab can replace the session cookie while this tab still displays the old account.
+        if (previous && (previous.csrf_token !== session.csrf_token || previous.username !== session.username || previous.role !== session.role)) {
+          clearSession(client);
+          return null;
+        }
         setCsrfToken(session.csrf_token);
         return session;
       } catch (error) {
