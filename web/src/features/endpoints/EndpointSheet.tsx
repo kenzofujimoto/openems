@@ -8,8 +8,8 @@ import { EndpointInventory } from "./EndpointInventory";
 import { EndpointActions } from "./EndpointActions";
 import { EndpointSummary } from "./EndpointSummary";
 
-export function EndpointSheet({ endpoint, onClose }: { endpoint: Endpoint | null; onClose: () => void }) {
-  const isAdmin = useIsAdmin();
+export function EndpointSheet({ endpoint, onClose, readOnly }: { endpoint: Endpoint | null; onClose: () => void; readOnly: boolean }) {
+  const canManage = useIsAdmin() && !readOnly;
   return (
     <Dialog.Root open={endpoint !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       <Dialog.Portal>
@@ -30,9 +30,10 @@ export function EndpointSheet({ endpoint, onClose }: { endpoint: Endpoint | null
               <div className="flex-1 overflow-y-auto p-4">
                 <EndpointSummary endpoint={endpoint} />
                 <EndpointInventory key={`inventory:${endpoint.devid}`} devid={endpoint.devid} />
-                {isAdmin ? <EndpointActions key={`access:${endpoint.devid}`} devid={endpoint.devid} /> : null}
+                {readOnly ? <p role="alert" className="text-sm text-warning">Dados desatualizados. Atualize a lista para gerenciar este dispositivo.</p> : null}
+                {canManage ? <EndpointActions key={`access:${endpoint.devid}`} devid={endpoint.devid} /> : null}
                 {/* Keyed by machine: a code shown for one device never carries over to another. */}
-                {isAdmin ? <UninstallSection key={endpoint.devid} devid={endpoint.devid} /> : null}
+                {canManage ? <UninstallSection key={endpoint.devid} devid={endpoint.devid} /> : null}
               </div>
             </>
           ) : null}

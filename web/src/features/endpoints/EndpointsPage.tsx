@@ -5,15 +5,15 @@ import { ErrorNotice, PageHeader } from "@/components/PageHeader";
 import { ConnectionDot, PolicyBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { apiFailureMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { relativeTime } from "@/lib/format";
+import { formatNumber, relativeTime } from "@/lib/format";
 import { moveEndpointRule, useProfiles, useSaveAssignmentRule } from "@/lib/management";
 import { useEndpoints, useIsAdmin } from "@/lib/queries";
 import type { Endpoint } from "@/lib/schemas";
 import { connectionStatus, policyStatus } from "@/lib/status";
 import { directorySearch, groupCounts, matchesStatus, osFamily, platforms, type DirectorySearch } from "./directory";
 import { EndpointSheet } from "./EndpointSheet";
-import { GroupDirectory } from "./GroupDirectory";
 import { ReleaseDialog } from "./ReleaseDialog";
 
 const FILTERS: Array<{ id: DirectorySearch["status"]; label: string }> = [
@@ -47,6 +47,9 @@ export function EndpointsPage() {
   const devices = endpoints.data ?? [];
   const published = (profiles.data ?? []).map((profile) => profile.vdom).sort((a, b) => a.localeCompare(b));
   const groups = groupCounts(devices, published);
+  const unavailable = !endpoints.isSuccess || !profiles.isSuccess;
+  const blocked = unavailable || save.isPending;
+  if (group !== null && !groups.some(([name]) => name === group)) groups.push([group, 0]);
   const needle = query.trim().toLowerCase();
   const rows = devices.filter((endpoint) =>
     (group === null || endpoint.effective_vdom === group) &&
@@ -86,13 +89,12 @@ export function EndpointsPage() {
     <div className="space-y-3">
       <PageHeader title="Dispositivos"
         description={endpoints.data ? `${devices.length} ${devices.length === 1 ? "dispositivo cadastrado" : "dispositivos cadastrados"}` : undefined}
-        actions={isAdmin ? <ReleaseDialog groups={groups.filter(([, count]) => count > 0).map(([name]) => name)} /> : null}
+        actions={isAdmin && endpoints.isSuccess ? <ReleaseDialog groups={groups.filter(([name, count]) => name && count > 0).map(([name]) => name)} /> : null}
       />
-      {endpoints.isError ? <ErrorNotice message="Não foi possível carregar os endpoints." onRetry={() => void endpoints.refetch()} /> : null}
-      {profiles.isError ? <ErrorNotice message="Não foi possível carregar os grupos publicados." onRetry={() => void profiles.refetch()} /> : null}
+      {endpoints.isError ? <ErrorNotice message={`${apiFailureMessage(endpoints.error)} ${endpoints.data ? "Os dados dos dispositivos podem estar desatualizados." : "Não foi possível carregar os dispositivos."}`} onRetry={() => void endpoints.refetch()} /> : null}
+      {profiles.isError ? <ErrorNotice message={`${apiFailureMessage(profiles.error)} ${profiles.data ? "Os grupos publicados podem estar desatualizados." : "Não foi possível carregar os grupos publicados."}`} onRetry={() => void profiles.refetch()} /> : null}
       {endpoints.isPending ? <p role="status">Carregando dispositivos…</p> : null}
-      {endpoints.data ? <div className="grid items-start gap-3 lg:grid-cols-[190px_minmax(0,1fr)]">
-        <GroupDirectory groups={groups} total={devices.length} current={group} onSelect={(name) => filterBy({ status, platform }, name)} />
+      {endpoints.data ? (
         <Card className="min-w-0 overflow-hidden">
           <div role="group" aria-label="Filtrar dispositivos" className="flex flex-wrap gap-x-1 border-b border-line px-2">
             {FILTERS.map((item) => (
@@ -104,14 +106,20 @@ export function EndpointsPage() {
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2 bg-toolbar px-3 py-2">
-            <label className="relative min-w-40 flex-1 sm:max-w-xs">
+          <div role="group" aria-label="Busca e filtros" className="flex flex-wrap items-center gap-2 bg-toolbar px-3 py-2">
+            <label className="relative min-w-0 grow basis-60 sm:max-w-xs">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-muted" />
               <input type="search" aria-label="Buscar endpoints" placeholder="Buscar por nome, ID ou grupo" value={query}
                 onChange={(event) => filterBy({ status, platform }, group, event.target.value)}
                 className={cn(field, "w-full border-0 pl-8")} />
             </label>
-            <select aria-label="Sistema operacional" className={field} value={platform ?? ""}
+            <select aria-label="Filtrar por grupo" className={cn(field, "min-w-0 max-w-full sm:max-w-60")}
+              value={group === null ? "" : `group:${group}`}
+              onChange={(event) => filterBy({ status, platform }, event.target.value ? event.target.value.slice("group:".length) : null)}>
+              <option value="">Todos os grupos ({formatNumber(devices.length)})</option>
+              {groups.map(([name, count]) => <option key={name} value={`group:${name}`}>{name || "Sem grupo"} ({formatNumber(count)})</option>)}
+            </select>
+            <select aria-label="Sistema operacional" className={cn(field, "max-w-full")} value={platform ?? ""}
               onChange={(event) => filterBy(directorySearch.parse({ status, platform: event.target.value }))}>
               <option value="">Todos os sistemas</option>
               {platforms.map((name) => <option key={name}>{name}</option>)}
@@ -123,12 +131,12 @@ export function EndpointsPage() {
           </div>
           {isAdmin && targets.length ? <div className="flex flex-wrap items-center gap-3 border-b border-line bg-rsm-blue-soft px-3 py-2 text-sm">
             <span className="font-medium">{targets.length} selecionados</span>
-            <select aria-label="Mover selecionados para o grupo" className={field} value={bulkTarget} disabled={save.isPending}
+            <select aria-label="Mover selecionados para o grupo" className={cn(field, "max-w-full")} value={bulkTarget} disabled={blocked}
               onChange={(event) => setBulkTarget(event.target.value)}>
               <option value="" disabled>Escolha um grupo</option>
               {published.map((vdom) => <option key={vdom} value={vdom}>{vdom}</option>)}
             </select>
-            <Button size="sm" variant="primary" disabled={!published.includes(bulkTarget) || save.isPending}
+            <Button size="sm" variant="primary" disabled={!published.includes(bulkTarget) || blocked}
               onClick={() => void move(targets, bulkTarget)}>Mover selecionados</Button>
           </div> : null}
           {moved ? <p role="status" className="border-b border-line px-3 py-2 text-sm text-rsm-green">{moved}</p> : null}
@@ -147,16 +155,16 @@ export function EndpointsPage() {
                   <tr key={endpoint.devid} className="hover:bg-rsm-blue-soft/60 *:px-3 *:py-2">
                     {isAdmin ? <td>
                       <input type="checkbox" aria-label={`Selecionar ${label(endpoint)}`} className="size-3.5 accent-accent"
-                        disabled={!endpoint.hostname || save.isPending} checked={picked.includes(endpoint.devid)}
+                        disabled={!endpoint.hostname || blocked} checked={picked.includes(endpoint.devid)}
                         onChange={(event) => setPicked(event.target.checked ? [...picked, endpoint.devid] : picked.filter((id) => id !== endpoint.devid))} />
                     </td> : null}
                     <td>
                       <button type="button" aria-label={`Abrir ${endpoint.devid}`} onClick={() => setSelected(endpoint.devid)}
                         className="flex items-center gap-2 text-left hover:text-rsm-blue-dark">
                         <Monitor aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
-                        <span className="max-w-52">
-                          <span className="block truncate font-semibold">{label(endpoint)}</span>
-                          {endpoint.hostname ? <span className="block truncate text-xs text-ink-muted">{endpoint.devid}</span> : null}
+                        <span className="min-w-36 max-w-80 wrap-anywhere whitespace-normal">
+                          <span className="block font-semibold">{label(endpoint)}</span>
+                          {endpoint.hostname ? <span className="block text-xs text-ink-muted">{endpoint.devid}</span> : null}
                         </span>
                       </button>
                     </td>
@@ -169,11 +177,11 @@ export function EndpointsPage() {
                     </td>
                     <td>{isAdmin && endpoint.hostname ? (
                       <select aria-label={`Grupo de ${label(endpoint)}`} className={cn(field, "max-w-36")} value={endpoint.effective_vdom}
-                        disabled={save.isPending || !published.length} onChange={(event) => void move([endpoint], event.target.value)}>
-                        {!published.includes(endpoint.effective_vdom) ? <option>{endpoint.effective_vdom}</option> : null}
+                        disabled={blocked || !published.length} onChange={(event) => void move([endpoint], event.target.value)}>
+                        {!published.includes(endpoint.effective_vdom) ? <option value={endpoint.effective_vdom} disabled>{endpoint.effective_vdom || "Sem grupo"}</option> : null}
                         {published.map((vdom) => <option key={vdom} value={vdom}>{vdom}</option>)}
                       </select>
-                    ) : endpoint.effective_vdom}</td>
+                    ) : endpoint.effective_vdom || "Sem grupo"}</td>
                     <td className="text-ink-soft">{endpoint.os || "—"}<span className="block text-xs text-ink-muted">Agente {endpoint.fctver || "—"}</span></td>
                     <td className="text-ink-soft">{relativeTime(endpoint.last_seen)}</td>
                   </tr>
@@ -185,8 +193,8 @@ export function EndpointsPage() {
             </p> : null}
           </div>
         </Card>
-      </div> : null}
-      <EndpointSheet endpoint={selectedEndpoint} onClose={() => setSelected(null)} />
+      ) : null}
+      <EndpointSheet endpoint={selectedEndpoint} readOnly={endpoints.isError} onClose={() => setSelected(null)} />
     </div>
   );
 }
