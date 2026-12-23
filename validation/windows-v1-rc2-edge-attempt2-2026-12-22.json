@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "source_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+  "candidate_manifest_sha256": "3d37132e9379551be21d9360dbd193da9c0fc3ad35ebf366f6f92d03f54db31e",
+  "scope": "Windows Sandbox, Edge, native production MSI. Private captures reviewed separately.",
+  "reports": {
+    "safesearch": {
+      "passed": true,
+      "completed_utc": "2026-12-23T02:27:49.6311914Z",
+      "checked_scenarios": [
+        "open schedule window blocks through system DNS while a closed one does not",
+        "search engines resolve through a CNAME to their enforced SafeSearch host",
+        "Google search in Edge shows SafeSearch locked on, confirmed by the operator",
+        "policy change flushes cached answers without restarting the service",
+        "removal restores NRPT rules, trust and hosts"
+      ],
+      "total_scenarios": 5,
+      "operator_confirmation": true,
+      "private_observation_sha256": {
+        "locked": "92717c0e673bcbfb192aa728dbc42e1184f0723f3a6b14ba8e5b5fa9156ae2ad"
+      },
+      "msi_exit_codes": [
+        0,
+        0
+      ],
+      "msi_removal_verified": true,
+      "terminal_cleanup_verified": true,
+      "guest_stopped": true,
+      "native_result_sha256": "cdd738b772845a34368e832a20000a8920bb4403545a7e90b05a2006aa95ecf3",
+      "proof_sha256": "5bc5cdc891ce12a2188cdd8bb7edbf86256bb421f259af8ed7d09194d6789501",
+      "error": null,
+      "post_removal": {
+        "machine_roots_unchanged": 18,
+        "user_roots_unchanged": 18,
+        "nrpt_adapter_dns_hosts_unchanged": true,
+        "agent_service_present": false,
+        "agent_authority_present": false,
+        "data_directory_present": true
+      }
+    },
+    "antibypass": {
+      "passed": false,
+      "completed_utc": "2026-12-23T02:39:17.5568218Z",
+      "checked_scenarios": [
+        "production install with ANTIBYPASS keeps system DNS working through the agent",
+        "direct DNS from other programs to the adapter resolver is blocked",
+        "DoT and DoH by address are blocked while ordinary HTTPS works",
+        "DoH service names get NXDOMAIN from the local resolver",
+        "browser DoH policies are written to HKLM",
+        "Edge shows secure DNS managed off and the block page, confirmed by the operator",
+        "killed process keeps the filters and service recovery restores resolution"
+      ],
+      "total_scenarios": 9,
+      "operator_confirmation": true,
+      "private_observation_sha256": {
+        "block": "9e3a998300cb2c8844971f5ab0563b780a512d0fab458cff3f1ee19ee031dde3",
+        "organization": "4bf6aad0cae92045dd8c047770e95a8ff7a04f224bb4253b54e376664aaafd0b"
+      },
+      "msi_exit_codes": [
+        0
+      ],
+      "msi_removal_verified": false,
+      "terminal_cleanup_verified": false,
+      "guest_stopped": true,
+      "native_result_sha256": "dfbca932623a4f736ecad4c6011e3d51dcffa5dbd86c0a69bacc98acbc9d8bcd",
+      "proof_sha256": "c1dec3c8483480a5d286fbf08348cef9eaf950641ecd80f8083336d19c316f3d",
+      "error": "Graceful stop left the DNS filters.",
+      "terminal_capture_error": "Access denied",
+      "separate_diagnostic": {
+        "counts_toward_acceptance": false,
+        "service_restarted_utc": "2026-12-23T02:40:01.2217495Z",
+        "service_stopped": true,
+        "nrpt_rules": 0,
+        "provider_filter_found_after_second_stop": false,
+        "dns_replies": [
+          {
+            "ms": 270,
+            "rcode": 0
+          },
+          {
+            "ms": 2,
+            "rcode": 0
+          },
+          {
+            "ms": 1,
+            "rcode": 0
+          }
+        ],
+        "removal_exit": 0,
+        "original_failure_cause": "undetermined"
+      }
+    }
+  },
+  "passed": false
+}
