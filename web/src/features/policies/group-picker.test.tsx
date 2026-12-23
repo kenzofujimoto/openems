@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { endpoints } from "@/mocks/data";
 import { server } from "@/mocks/node";
 import { renderApp } from "@/test/render";
 
@@ -30,6 +31,7 @@ describe("policy group picker", () => {
     const writes = backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: Default" }));
     const groups = await screen.findByRole("radiogroup", { name: "Grupo da política" });
     expect(within(groups).getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual(["BPO", "Default", "TI"]);
     expect(within(groups).getByRole("radio", { name: "Default" })).toBeChecked();
@@ -38,6 +40,8 @@ describe("policy group picker", () => {
     expect(await screen.findByRole("button", { name: "Editar bpo.example" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Editar default.example" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    expect(writes).toEqual([]);
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toEqual([{ vdom: "BPO", match: "b".repeat(64) }]));
   });
 
@@ -45,14 +49,19 @@ describe("policy group picker", () => {
     const writes = backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: Default" }));
     await screen.findByRole("radiogroup", { name: "Grupo da política" });
     await user.click(screen.getByRole("button", { name: "Novo grupo" }));
     await user.type(screen.getByLabelText("Nome do novo grupo"), "Auditoria");
     await user.click(screen.getByRole("button", { name: "Criar grupo" }));
+    await user.click(screen.getByRole("button", { name: "Grupo da política: Auditoria" }));
     const created = screen.getByRole("radio", { name: "Auditoria" });
     expect(created).toBeChecked();
+    await user.keyboard("{Escape}");
     expect(screen.getByText(/ainda não publicado/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    expect(writes).toEqual([]);
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toEqual([{ vdom: "Auditoria", match: null }]));
   });
 
@@ -60,6 +69,7 @@ describe("policy group picker", () => {
     backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: Default" }));
     await screen.findByRole("radiogroup", { name: "Grupo da política" });
     await user.click(screen.getByRole("button", { name: "Novo grupo" }));
     await user.type(screen.getByLabelText("Nome do novo grupo"), "bpo");
@@ -76,6 +86,7 @@ describe("policy group picker", () => {
     backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: Default" }));
     const groups = await screen.findByRole("radiogroup", { name: "Grupo da política" });
     await user.type(screen.getByLabelText("Buscar grupo"), "t");
     expect(within(groups).getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual(["Default", "TI"]);
@@ -86,9 +97,71 @@ describe("policy group picker", () => {
     backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: Default" }));
     await user.click(await screen.findByRole("radio", { name: "TI" }));
     cleanup();
     renderApp("/policies/usb");
+    await user.click(await screen.findByRole("button", { name: "Grupo da política: TI" }));
     expect(await screen.findByRole("radio", { name: "TI" })).toBeChecked();
+  });
+});
+
+
+describe("policy publication safeguards", () => {
+  it("prevents an unsupported draft even if the last publication had no warnings", async () => {
+    const writes = backend();
+    const user = userEvent.setup();
+    server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([{ ...endpoints[0], host_tags: [] }])));
+    renderApp("/policies/usb");
+    await user.selectOptions(await screen.findByLabelText("Ação padrão para armazenamento"), "block");
+    await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("NB-FINANCEIRO-01");
+    expect(alert).toHaveTextContent("usb-control:v1");
+    expect(screen.queryByRole("button", { name: "Confirmar publicação" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Descartar alterações" }));
+    expect(await screen.findByLabelText("Ação padrão para armazenamento")).toHaveValue("allow");
+    expect(writes).toEqual([]);
+  });
+
+  it("reviews the target and checks membership again before writing", async () => {
+    const writes = backend();
+    const user = userEvent.setup();
+    let tags = ["usb-control:v1"];
+    server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([{ ...endpoints[0], host_tags: tags }])));
+    renderApp("/policies/usb");
+    await user.selectOptions(await screen.findByLabelText("Ação padrão para armazenamento"), "block");
+    await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    const review = await screen.findByRole("dialog");
+    expect(review).toHaveTextContent("Default");
+    expect(review).toHaveTextContent("1 dispositivo");
+    tags = [];
+    await user.click(within(review).getByRole("button", { name: "Confirmar publicação" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("usb-control:v1");
+    expect(writes).toEqual([]);
+  });
+
+  it("does not allow publication when the inventory cannot be checked", async () => {
+    const writes = backend();
+    server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.error()));
+    renderApp("/policies/web");
+    expect(await screen.findByRole("button", { name: "Publicar política" })).toBeDisabled();
+    expect(await screen.findByText(/Não foi possível verificar os dispositivos/)).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+
+  it("distinguishes a new version with identical digest and clears pending only on exact confirmation", async () => {
+    backend();
+    const { vdom, version, digest } = profiles[0]!;
+    const member = { ...endpoints[0], desired_profile: { vdom, version, digest }, applied_digest: digest, config_version: 1 };
+    server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([member])));
+    const { queryClient } = renderApp("/policies/web");
+    expect(await screen.findByText("Pendente")).toBeVisible();
+    member.config_version = version;
+    await queryClient.refetchQueries({ queryKey: ["endpoints"] });
+    expect(await screen.findByText("Aplicada")).toBeVisible();
+    member.last_error = "error";
+    await queryClient.refetchQueries({ queryKey: ["endpoints"] });
+    expect(await screen.findByText("Com erro")).toBeVisible();
   });
 });
