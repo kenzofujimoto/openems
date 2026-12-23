@@ -23,6 +23,16 @@ def test_equals_contains_in_operators() -> None:
     assert not match_condition(ep, Condition("os", "equals", "Linux"))
 
 
+def test_starts_with_matches_only_a_nonblank_hostname_prefix() -> None:
+    ep = _ep(hostname="FIN-07", os="Windows", host_tags=["FIN-"])
+    assert match_condition(ep, Condition("hostname", "starts_with", "fin-"))
+    assert not match_condition(ep, Condition("hostname", "starts_with", "07"))
+    assert not match_condition(ep, Condition("hostname", "starts_with", ""))
+    assert not match_condition(ep, Condition("hostname", "starts_with", ["FIN-"]))
+    assert not match_condition(ep, Condition("os", "starts_with", "Win"))
+    assert not match_condition(ep, Condition("host_tag", "starts_with", "FIN-"))
+
+
 def test_host_tag_operator() -> None:
     ep = _ep(host_tags=["compliant", "vpn"])
     assert match_condition(ep, Condition("host_tag", "has_tag", "compliant"))
