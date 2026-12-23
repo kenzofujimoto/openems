@@ -99,6 +99,125 @@ def server_fixture(tmp_path, manifest):
     }
 
 
+@pytest.fixture
+def release_history(tmp_path, monkeypatch):
+    tool = artifact_tools()
+    root = tmp_path / "checkout"
+    root.mkdir()
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+             "-c", "commit.gpgsign=false", "-C", str(root), *args], text=True,
+        ).strip()
+
+    git("init", "-q")
+    monkeypatch.setattr(tool, "SOURCE_ROOT", root, raising=False)
+    for name in (
+        ".cargo/config.toml", "agent-rs/Cargo.toml", "agent-rs/Cargo.lock", "agent-rs/src/main.rs",
+        "agent-rs/installer/openems-agent.wxs", "contract/doh-endpoints.json",
+        "deploy/agent-applications.ps1", "deploy/agent-usb.ps1", "web/package-lock.json", "README.md",
+        "app/__init__.py", "tools/build-msi-fixtures.ps1",
+    ):
+        path = root / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text("frozen", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "candidate")
+    agent = git("rev-parse", "HEAD")
+    (root / "web/package-lock.json").write_text("updated", encoding="utf-8")
+    (root / "README.md").write_text("reviewed", encoding="utf-8")
+    (root / "validation").mkdir()
+    (root / "validation/windows-v1-rc2-example.json").write_text("{}", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "panel")
+    return tool, root, git, agent, git("rev-parse", "HEAD")
+
+
+def test_release_recomputes_the_proof_and_keeps_both_artifact_gates(release_history, tmp_path):
+    tool, root, _, agent, server = release_history
+    manifest = tool.freeze_candidate(tmp_path, agent, "1.0.0", fixture_packages(tmp_path))
+    reports = native_reports(tool, manifest)
+    _, gate = server_fixture(tmp_path, {**manifest, "source_revision": server})
+    with pytest.raises(ValueError):
+        tool.release_asset_names(manifest, reports, **gate)
+    proof = tool.source_equivalence(agent, server)
+    assert proof["agent_revision"] == agent and proof["server_revision"] == server
+    assert len(proof["inputs_sha256"]) == 64
+    assert proof["changed_paths"] == ["README.md", "validation/windows-v1-rc2-example.json", "web/package-lock.json"]
+    gate["server_report"]["source_equivalence"] = proof
+    (root / "agent-rs/Cargo.lock").write_text("uncommitted", encoding="utf-8")
+    assert "openems-agent.msi" in tool.release_asset_names(manifest, reports, **gate)
+    for key, value in (("inputs_sha256", "0" * 64), ("agent_revision", server), ("server_revision", agent),
+                       ("changed_paths", []), ("extra", True)):
+        tampered = copy.deepcopy(gate)
+        tampered["server_report"]["source_equivalence"][key] = value
+        with pytest.raises(ValueError):
+            tool.release_asset_names(manifest, reports, **tampered)
+    stale = copy.deepcopy(gate)
+    stale["server_report"]["acceptance"]["panel"]["server_receipt"]["source_revision"] = agent
+    with pytest.raises(ValueError):
+        tool.release_asset_names(manifest, reports, **stale)
+    for section in ("independent_review", "scan", "acceptance"):
+        incomplete = copy.deepcopy(gate)
+        del incomplete["server_report"][section]
+        with pytest.raises(ValueError):
+            tool.release_asset_names(manifest, reports, **incomplete)
+    with pytest.raises(ValueError, match="pilot"):
+        tool.release_asset_names(manifest, {**reports, "pilot": {}}, **gate)
+    archive = gate["server_directory"] / "openems-server-1.0.0-linux-amd64.tar.gz"
+    archive.write_bytes(b"changed")
+    with pytest.raises(ValueError):
+        tool.release_asset_names(manifest, reports, **gate)
+
+
+@pytest.mark.parametrize("name", [
+    "agent-rs/src/main.rs", "agent-rs/installer/openems-agent.wxs", ".cargo/config.toml", "agent-rs/Cargo.lock",
+    "contract/doh-endpoints.json", "deploy/agent-applications.ps1", "web/package.json", "Dockerfile",
+    "agent-rs/README.md", "validation/run.py", "unknown-build-input",
+])
+def test_equivalence_rejects_every_unapproved_change(release_history, name):
+    tool, root, git, agent, _ = release_history
+    (root / name).write_text("changed", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "other change")
+    with pytest.raises(ValueError):
+        tool.source_equivalence(agent, git("rev-parse", "HEAD"))
+
+
+def test_equivalence_uses_real_commits_without_replacements_or_reverse_history(release_history):
+    tool, root, git, agent, server = release_history
+    for left, right in ((server, agent), (agent, agent), (agent, "b" * 40), (agent, "--help"),
+                        (agent, git("rev-parse", "HEAD^{tree}"))):
+        with pytest.raises(ValueError):
+            tool.source_equivalence(left, right)
+    (root / "deploy/agent-applications.ps1").unlink()
+    git("commit", "-qam", "remove embedded script")
+    broken = git("rev-parse", "HEAD")
+    git("replace", broken, server)
+    with pytest.raises(ValueError):
+        tool.source_equivalence(agent, broken)
+
+
+def test_equivalence_rejects_matching_but_incomplete_agent_trees(release_history):
+    tool, root, git, _, _ = release_history
+    (root / "agent-rs/Cargo.lock").unlink()
+    git("commit", "-qam", "missing lock")
+    incomplete = git("rev-parse", "HEAD")
+    (root / "web/package-lock.json").write_text("new lock", encoding="utf-8")
+    git("commit", "-qam", "panel update")
+    with pytest.raises(ValueError):
+        tool.source_equivalence(incomplete, git("rev-parse", "HEAD"))
+
+
+def test_equivalence_rejects_mode_changes_even_on_the_lockfile(release_history):
+    tool, _, git, agent, _ = release_history
+    git("update-index", "--chmod=+x", "web/package-lock.json")
+    git("commit", "-qm", "mode change")
+    with pytest.raises(ValueError):
+        tool.source_equivalence(agent, git("rev-parse", "HEAD"))
+
+
 def test_freeze_records_installer_payload_and_unsigned_distribution(tmp_path):
     tool, manifest, digest = freeze(tmp_path)
     assert manifest["version"] == "1.0.0"
