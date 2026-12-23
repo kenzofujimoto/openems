@@ -50,7 +50,7 @@ Consulte os [pacotes publicados](https://github.com/kenzofujimoto/openems-server
 
 ## Outros procedimentos
 
-- [Testar uma categoria por horário](categorias.md) ou [liberar o YouTube com streaming bloqueado](youtube.md).
+- [Testar uma categoria por horário](categorias.md) ou [bloquear o YouTube e testar exceções](youtube.md).
 - [Bloquear um aplicativo por hash](aplicativos.md) ou [testar um pendrive em modo de leitura](usb.md).
 - [Consultar a API e simular uma automação](api.md).
 

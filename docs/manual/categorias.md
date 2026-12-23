@@ -15,6 +15,35 @@ docker compose --profile categories ps
 
 Espere a primeira publicação. Confirme no painel que a categoria desejada aparece e que o agente recebeu a base. Se uma lista necessária estiver ausente ou inválida, investigue o ACK antes de continuar.
 
+## Exemplo verificado no Windows Sandbox
+
+Em 23/12/2026, o teste usou o MSI de produção 1.0.0 em um Windows descartável. Um servidor de teste forneceu três listas da mesma atualização UT1 do laboratório. O agente usou seu DNS local e a página de bloqueio HTTPS. A máquina física permaneceu no modo `hosts`.
+
+1. Em **Filtro web → Categorias**, escolha **Bloquear** para **Jogos**, **Compras** e **Áudio e vídeo**.
+2. Em **Domínios**, crie uma regra simples para **Permitir** `store.steampowered.com`. Confira as demais regras e a prioridade. Publique e aguarde confirmação.
+3. Teste os seguintes endereços. No laboratório, a consulta A bloqueada retornou `127.0.0.1`. Outros ambientes podem usar uma resposta diferente conforme o modo de bloqueio.
+
+| Endereço | O que o teste confirmou |
+| --- | --- |
+| `steamcommunity.com` | Bloqueio por Jogos e página HTTPS confiável |
+| `api.steampowered.com` | Bloqueio e evento de Jogos |
+| `www.ebay.com` | Bloqueio, página HTTPS confiável e evento de Compras |
+| `www.youtube.com` | Bloqueio, página HTTPS confiável e evento de Áudio e vídeo |
+| `www.googlevideo.com` | Bloqueio da consulta DNS |
+| `store.steampowered.com` | Resolução normal pela exceção |
+| `example.org` | Resolução normal como controle |
+
+```powershell
+Resolve-DnsName www.youtube.com -Type A -DnsOnly -NoHostsFile
+Resolve-DnsName store.steampowered.com -Type A -DnsOnly -NoHostsFile
+```
+
+Use o resolvedor do sistema. Em **Eventos**, confira a categoria e a máquina. A ausência de um evento isolado pode refletir o intervalo de envio. Para desfazer, restaure as decisões originais e retire somente a exceção de teste. Publique novamente e verifique os resultados.
+
+O ensaio automatizado concluiu 11 verificações, inclusive a integridade do cache de Jogos e a restauração de DNS, confiança e arquivo `hosts` na desinstalação. O Windows Installer retornou `0`. Não é necessário desinstalar o agente para retirar uma regra.
+
+As listas são da [Université Toulouse Capitole](https://dsi.ut-capitole.fr/blacklists/), sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A classificação pode mudar entre atualizações.
+
 ## Comparar as três ações
 
 1. Selecione `Piloto`. Anote a configuração atual. Use um perfil sem exceções para o domínio e mantenha **Monitorar todos os domínios observados pelo DNS** desligado.

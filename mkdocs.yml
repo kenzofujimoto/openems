@@ -56,7 +56,7 @@ nav:
   - Filtro web:
       - Bloquear um domínio: dominios.md
       - Testar categorias e horários: categorias.md
-      - Liberar o YouTube: youtube.md
+      - Bloquear ou liberar o YouTube: youtube.md
   - Controles do Windows:
       - Restringir aplicativos: aplicativos.md
       - Controlar armazenamento USB: usb.md
