@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight text-ink">{title}</h1>
-        {description ? <div className="mt-1 text-sm text-ink-muted">{description}</div> : null}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 wrap-anywhere">
+        <h1 className="text-[23px] leading-tight font-semibold tracking-[-0.4px] text-ink">{title}</h1>
+        {description ? <div className="mt-1 text-[13px] leading-relaxed text-ink-muted">{description}</div> : null}
       </div>
       {actions}
     </div>
@@ -13,12 +13,12 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export function InfoNotice({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl bg-rsm-blue-soft px-4 py-3 text-sm text-rsm-blue-dark">{children}</div>;
+  return <div className="border border-line border-l-[3px] border-l-accent bg-surface px-4 py-3 text-sm leading-relaxed text-ink">{children}</div>;
 }
 
 export function ErrorNotice({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-danger bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{message}</span>
       <button type="button" onClick={onRetry} className="font-medium underline underline-offset-2">Tentar de novo</button>
     </div>

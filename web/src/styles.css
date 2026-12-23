@@ -1,51 +1,61 @@
 @import "tailwindcss";
-@import "@fontsource/noto-sans/latin-300.css";
 @import "@fontsource/noto-sans/latin-400.css";
 @import "@fontsource/noto-sans/latin-500.css";
 @import "@fontsource/noto-sans/latin-600.css";
 
-/* RSM Brasil identity (rsm.global/brazil): Prelo is licensed; Noto Sans is the
-   same open fallback the RSM site declares. */
 @theme {
-  --font-sans: "Prelo", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-
-  --color-rsm-blue: #009cde;
-  --color-rsm-blue-dark: #006e9d;
-  --color-rsm-blue-soft: #e5f5fc;
-  --color-rsm-green: #3f9c35;
-  --color-rsm-green-soft: #ebf5ea;
-  --color-rsm-navy: #27455c;
-  --color-rsm-gray: #515356;
-  --color-rsm-gray-mid: #888b8d;
-
-  --color-canvas: #f6f7f9;
+  --font-sans: "Segoe UI", "Noto Sans", Arial, sans-serif;
+  --color-brand: #0c7769;
+  --color-accent: #087b69;
+  --color-accent-hover: #075f52;
+  --color-nav-active: #007e6c;
+  --color-toolbar: #4c575e;
+  --color-tile: #617480;
+  --color-control: #bcc8ce;
+  --color-canvas: #eef1f3;
   --color-surface: #ffffff;
-  --color-line: #e7e9ec;
-  --color-ink: #1f2428;
-  --color-ink-soft: #515356;
-  --color-ink-muted: #888b8d;
-  --color-danger: #d14343;
-  --color-danger-soft: #fdeeee;
-  --color-warning: #c27c0e;
-  --color-warning-soft: #fdf4e3;
+  --color-line: #d2dbe0;
+  --color-ink: #233647;
+  --color-ink-soft: #475d6a;
+  --color-ink-muted: #566975;
+  --color-danger: #af3c33;
+  --color-danger-soft: #fff0ee;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fff4df;
 
-  --radius-card: 14px;
+  /* Compatibility with the existing policy controls and charts. */
+  --color-rsm-blue: #087665;
+  --color-rsm-blue-dark: #096a5b;
+  --color-rsm-blue-soft: #e9f3f1;
+  --color-rsm-green: #08735f;
+  --color-rsm-green-soft: #e1f5ef;
+  --color-rsm-navy: #0e253a;
+  --color-rsm-gray: #475d6a;
+  --color-rsm-gray-mid: #758893;
+
+  --radius-card: 3px;
+  --radius-sm: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
 }
 
 @layer base {
   html[data-theme="dark"] {
     color-scheme: dark;
-    --color-canvas: #10171f;
-    --color-surface: #18222d;
-    --color-line: #334251;
+    --color-canvas: #101a20;
+    --color-surface: #19262f;
+    --color-line: #374951;
+    --color-control: #597079;
+    --color-toolbar: #34464f;
     --color-ink: #eef3f7;
-    --color-ink-soft: #c0ccd7;
-    --color-ink-muted: #9cabb9;
-    --color-rsm-blue-dark: #6fcefa;
-    --color-rsm-blue-soft: #14374a;
-    --color-rsm-green: #90d385;
-    --color-rsm-green-soft: #1b3926;
-    --color-danger: #ffaaaa;
+    --color-ink-soft: #c0cfd6;
+    --color-ink-muted: #a4b7bf;
+    --color-rsm-blue: #74dbc8;
+    --color-rsm-blue-dark: #91e2d4;
+    --color-rsm-blue-soft: #143d3b;
+    --color-rsm-green: #7ce1bd;
+    --color-rsm-green-soft: #153d35;
+    --color-danger: #ffaaa3;
     --color-danger-soft: #472627;
     --color-warning: #f3c773;
     --color-warning-soft: #40351f;
@@ -54,10 +64,32 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background: var(--color-canvas);
+    scroll-padding-top: 60px;
     -webkit-font-smoothing: antialiased;
   }
+  body {
+    font-size: 14px;
+  }
   :focus-visible {
-    outline: 2px solid var(--color-rsm-blue);
-    outline-offset: 2px;
+    outline: 3px solid #dd941c;
+    outline-offset: 1px;
+  }
+  button:enabled, select:enabled {
+    cursor: pointer;
+  }
+  progress {
+    appearance: none;
+    border: 0;
+    background: var(--color-canvas);
+    accent-color: var(--color-rsm-green);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--color-canvas);
+  }
+  progress::-webkit-progress-value {
+    background: var(--color-rsm-green);
+  }
+  progress::-moz-progress-bar {
+    background: var(--color-rsm-green);
   }
 }

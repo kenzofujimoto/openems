@@ -1,101 +1,138 @@
-import { Link } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState } from "react";
-import type { LucideIcon } from "lucide-react";
-import { Activity, AppWindow, Globe, LayoutDashboard, MapPin, Menu, Monitor, ScrollText, Settings, Usb, Users, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Activity, ChevronDown, LayoutDashboard, Menu, Monitor, ScrollText, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { summarize } from "@/lib/status";
+import { cn } from "@/lib/cn";
 import { useEndpoints } from "@/lib/queries";
+import { summarize } from "@/lib/status";
 
-interface NavItem {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-}
-
-const SECTIONS: Array<{ title: string; items: NavItem[] }> = [
-  {
-    title: "Geral",
-    items: [
-      { to: "/", label: "Visão geral", icon: LayoutDashboard },
-      { to: "/endpoints", label: "Endpoints", icon: Monitor },
-      { to: "/events", label: "Eventos", icon: Activity },
-    ],
-  },
-  {
-    title: "Políticas",
-    items: [
-      { to: "/policies/web", label: "Filtro web", icon: Globe },
-      { to: "/policies/apps", label: "Aplicativos", icon: AppWindow },
-      { to: "/policies/usb", label: "USB", icon: Usb },
-      { to: "/policies/locations", label: "Locais de rede", icon: MapPin },
-    ],
-  },
-  {
-    title: "Administração",
-    items: [
-      { to: "/groups", label: "Grupos e regras", icon: Users },
-      { to: "/audit", label: "Auditoria", icon: ScrollText },
-      { to: "/settings", label: "Configurações", icon: Settings },
-    ],
-  },
+const overview = [
+  { to: "/", label: "Visão geral", icon: LayoutDashboard },
+  { to: "/endpoints", label: "Dispositivos", icon: Monitor },
 ];
 
-function CoverageCard() {
-  const { data } = useEndpoints();
-  if (!data || data.length === 0) return null;
-  const summary = summarize(data);
-  const percent = Math.round((summary.applied / summary.total) * 100);
+const policies = [
+  { to: "/policies/web", label: "Filtro web" },
+  { to: "/policies/apps", label: "Aplicativos" },
+  { to: "/policies/usb", label: "USB" },
+  { to: "/policies/locations", label: "Locais de rede" },
+];
+
+const management = [
+  { to: "/groups", label: "Grupos", icon: Users },
+  { to: "/events", label: "Eventos", icon: Activity },
+  { to: "/audit", label: "Auditoria", icon: ScrollText },
+  { to: "/settings", label: "Configurações", icon: Settings },
+];
+
+const items = [...overview, ...management];
+
+export function Breadcrumb() {
+  const route = useRouterState({ select: (state): string => state.matches.at(-1)?.routeId ?? "" });
+  const policy = policies.find((item) => item.to === route);
+  const section = items.find((item) => item.to === route);
+  const path = route === "/endpoints/$devid" ? "Dispositivos / Ficha completa"
+    : policy ? `Políticas / ${policy.label}`
+    : section ? `Console / ${section.label}` : null;
+  return path ? <p className="mb-1.5 text-xs text-ink-muted">{path}</p> : null;
+}
+
+function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  const [expanded, setExpanded] = useState(true);
+  const policyId = useId();
+  const inPolicies = useRouterState({ select: (state): boolean => state.matches.at(-1)?.routeId.startsWith("/policies/") ?? false });
+  const row = "flex min-h-10 w-full items-center gap-3 px-4 hover:bg-rsm-blue-soft focus-visible:-outline-offset-2";
+  const link = cn(row, "aria-[current=page]:bg-nav-active aria-[current=page]:font-semibold aria-[current=page]:text-white");
+  function topLevel({ to, label, icon: Icon }: (typeof items)[number]) {
+    return (
+      <li key={to}>
+        <Link to={to} activeOptions={{ exact: to === "/", includeSearch: false }} onClick={onNavigate} className={cn(link, "font-medium")}>
+          <Icon aria-hidden="true" className="size-[17px]" />
+          {label}
+        </Link>
+      </li>
+    );
+  }
   return (
-    <div className="rounded-xl border border-line bg-surface p-3.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-ink-soft">Cobertura de política</span>
-        <span className="text-ink-muted">{percent}%</span>
+    <nav aria-label={onNavigate ? "Navegação móvel" : "Principal"} className="py-2 text-sm">
+      <ul>
+        {overview.map(topLevel)}
+        <li>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={policyId}
+            onClick={() => setExpanded(!expanded)}
+            className={cn(row, inPolicies ? "bg-rsm-blue-soft font-semibold text-rsm-blue-dark" : "font-medium")}
+          >
+            <ShieldCheck aria-hidden="true" className="size-[17px]" />
+            Políticas
+            <ChevronDown aria-hidden="true" className={cn("ml-auto size-4", !expanded && "-rotate-90")} />
+          </button>
+          <ul id={policyId} hidden={!expanded}>
+            {policies.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to} onClick={onNavigate} className={cn(link, "pl-[45px] text-[13px]")}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </li>
+        {management.map(topLevel)}
+      </ul>
+    </nav>
+  );
+}
+
+function Coverage() {
+  const { data } = useEndpoints();
+  if (!data?.length) return null;
+  const { applied, total } = summarize(data);
+  const percent = Math.round((applied / total) * 100);
+  return (
+    <footer className="mt-auto border-t border-line p-4 text-xs text-ink-muted">
+      <div className="flex items-center justify-between gap-1 font-medium text-ink-soft">
+        <span>Cobertura de política</span>
+        <span>{percent}%</span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
-        <div className="h-full rounded-full bg-rsm-green" style={{ width: `${percent}%` }} />
-      </div>
-      <p className="mt-2 text-xs text-ink-muted">{summary.applied} de {summary.total} confirmaram a política</p>
-    </div>
+      <progress aria-label="Cobertura de política" value={applied} max={total} className="my-2 block h-1 w-full" />
+      <p>{applied} de {total} confirmaram a política</p>
+    </footer>
   );
 }
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-      <div className="flex items-center gap-3 px-5 py-5">
-        <img src={`${import.meta.env.BASE_URL}brand/rsm-logo.png`} alt="RSM" className="h-8 w-auto" />
-        <span className="border-l border-line pl-3 text-xs leading-tight text-ink-muted">Endpoint<br />Management</span>
-      </div>
-      <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3">
-        {SECTIONS.map((section) => (
-          <div key={section.title} className="mb-5">
-            <p className="px-2 pb-1.5 text-[11px] font-medium tracking-wide text-ink-muted uppercase">{section.title}</p>
-            <ul className="space-y-0.5">
-              {section.items.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    activeOptions={{ exact: item.to === "/" }}
-                    className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-ink-soft hover:bg-canvas hover:text-ink data-[status=active]:bg-rsm-blue-soft data-[status=active]:font-medium data-[status=active]:text-rsm-blue-dark"
-                  >
-                    <item.icon aria-hidden="true" className="size-4" />
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-      <div className="p-3">
-        <CoverageCard />
-      </div>
+    <aside className="sticky top-[49px] hidden h-[calc(100dvh-49px)] w-[200px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface md:flex lg:w-[222px]">
+      <Navigation />
+      <Coverage />
     </aside>
   );
 }
 
 export function MobileNavigation() {
   const [open, setOpen] = useState(false);
-  return <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Trigger asChild><Button size="sm" variant="ghost" className="lg:hidden" aria-label="Abrir navegação"><Menu aria-hidden="true" className="size-5" /></Button></Dialog.Trigger><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-40 bg-rsm-navy/40" /><Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto border-r border-line bg-surface p-5 shadow-xl"><div className="mb-5 flex items-center justify-between"><Dialog.Title className="font-medium">Navegação</Dialog.Title><Dialog.Close asChild><Button size="sm" variant="ghost" aria-label="Fechar navegação"><X aria-hidden="true" className="size-5" /></Button></Dialog.Close></div><Dialog.Description className="sr-only">Selecione uma seção do painel.</Dialog.Description><nav aria-label="Navegação móvel">{SECTIONS.map((section) => <div key={section.title} className="mb-5"><p className="mb-2 text-xs text-ink-muted">{section.title}</p><ul className="space-y-1">{section.items.map((item) => <li key={item.to}><Link to={item.to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-canvas"><item.icon aria-hidden="true" className="size-4" />{item.label}</Link></li>)}</ul></div>)}</nav></Dialog.Content></Dialog.Portal></Dialog.Root>;
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>
+        <button type="button" className="grid size-9 place-items-center rounded-sm hover:bg-white/15 md:hidden" aria-label="Abrir navegação">
+          <Menu aria-hidden="true" className="size-5" />
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-rsm-navy/40" />
+        <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[90vw] overflow-y-auto border-r border-line bg-surface shadow-xl">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2">
+            <Dialog.Title className="font-semibold">Navegação</Dialog.Title>
+            <Dialog.Close asChild>
+              <Button size="sm" variant="ghost" aria-label="Fechar navegação"><X aria-hidden="true" className="size-5" /></Button>
+            </Dialog.Close>
+          </div>
+          <Dialog.Description className="sr-only">Selecione uma seção do painel.</Dialog.Description>
+          <Navigation onNavigate={() => setOpen(false)} />
+          <Coverage />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }

@@ -1,14 +1,50 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
+
+type Preference = { theme: "light" | "dark"; storageError: boolean };
+
+function readPreference(): Preference {
+  try {
+    return { theme: localStorage.getItem("openems-theme") === "dark" ? "dark" : "light", storageError: false };
+  } catch {
+    return { theme: "light", storageError: true };
+  }
+}
 
 export function ThemeToggle() {
-  const [{ theme, storageError }, setPreference] = useState<{ theme: "light" | "dark"; storageError: boolean }>(() => {
-    try { return { theme: localStorage.getItem("openems-theme") === "dark" ? "dark" : "light", storageError: false }; }
-    catch { return { theme: "light", storageError: true }; }
-  });
+  const [{ theme, storageError }, setPreference] = useState(readPreference);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
-  return <div className="flex items-center gap-2"><Button size="sm" variant="ghost" aria-label={theme === "light" ? "Ativar modo escuro" : "Ativar modo claro"} onClick={() => { const next = theme === "light" ? "dark" : "light"; try { localStorage.setItem("openems-theme", next); setPreference({ theme: next, storageError: false }); } catch { setPreference({ theme: next, storageError: true }); } }}>{theme === "light" ? <Moon aria-hidden="true" className="size-4" /> : <Sun aria-hidden="true" className="size-4" />}</Button>{storageError ? <span className="text-xs text-ink-muted">Preferência válida nesta sessão.</span> : null}</div>;
+
+  function toggle() {
+    const next = theme === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("openems-theme", next);
+      setPreference({ theme: next, storageError: false });
+    } catch {
+      setPreference({ theme: next, storageError: true });
+    }
+  }
+
+  const Icon = theme === "light" ? Moon : Sun;
+  const label = theme === "light" ? "Ativar modo escuro" : "Ativar modo claro";
+  return (
+    <>
+      <button
+        type="button"
+        className="grid size-9 place-items-center rounded-sm hover:bg-white/15"
+        aria-label={label}
+        title={label}
+        onClick={toggle}
+      >
+        <Icon aria-hidden="true" className="size-[17px]" />
+      </button>
+      {storageError && (
+        <span role="status" className="absolute top-full right-2 border border-line bg-surface p-2 text-xs text-ink shadow-sm">
+          Preferência válida nesta sessão.
+        </span>
+      )}
+    </>
+  );
 }

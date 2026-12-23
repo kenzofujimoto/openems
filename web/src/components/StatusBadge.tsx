@@ -9,7 +9,7 @@ const POLICY_STYLE: Record<PolicyStatus, string> = {
 
 export function PolicyBadge({ status }: { status: PolicyStatus }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", POLICY_STYLE[status])}>
+    <span className={cn("inline-flex items-center rounded-sm px-2 py-1 text-xs font-semibold", POLICY_STYLE[status])}>
       {POLICY_LABEL[status]}
     </span>
   );
@@ -23,7 +23,7 @@ const DOT_STYLE: Record<ConnectionStatus, string> = {
 
 export function ConnectionDot({ status }: { status: ConnectionStatus }) {
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-ink-soft">
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-soft">
       <span aria-hidden="true" className={cn("size-2 rounded-full", DOT_STYLE[status])} />
       {CONNECTION_LABEL[status]}
     </span>
