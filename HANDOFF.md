@@ -2,15 +2,15 @@
 
 ## Retomada — 23/12/2026
 
-**[Piloto físico iniciado](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json). Próxima etapa após reiniciar o notebook.** O MSI 1.0.0 retornou 0 e os dois executáveis conferem com o manifesto. O serviço está automático e ativo. O inventário chegou e o mesmo cadastro confirmou a política v3, idêntica à v2. Os dois bloqueios foram preservados. A página HTTPS de teste respondeu com TLS 1.3. Os repositórios de raízes permaneceram iguais.
+**[Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json).** O RC2 iniciou automaticamente. O watchdog executou com código 0. O mesmo cadastro confirmou a política v3 e enviou inventário. Os dois domínios retornaram a página de bloqueio com HTTP 200 e TLS 1.3 até a raiz gerenciada. As 61 raízes de cada repositório permaneceram idênticas. O servidor não recebeu novos lotes web no modo hosts.
 
-Após reiniciar, conferir a hora de inicialização, o serviço, o watchdog, as raízes, o inventário, a política e o TLS. Confirmar a emissão de eventos no modo aplicável e definir o estado final antes da remoção controlada. Não repetir a instalação.
+**Próxima etapa do piloto.** O operador escolheu remover e reinstalar o mesmo RC2 com os dois bloqueios. O novo backup protegido passou com 11 arquivos. O Windows informou cancelamento da elevação antes de iniciar o MSI. Confira o estado atual, os hashes e a validade do backup antes de repetir o ciclo. O arquivo hosts deve perder apenas o trecho gerenciado. Compare as raízes restantes, confira a nova autoridade na reinstalação e valide cadastro, política, inventário e TLS. Preserve o [recibo anterior ao reinício](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json).
 
 **Aceites no Edge e no painel concluídos.** O [servidor e o painel atualizados](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) passaram em ambiente isolado. O MSI continua em `bf380b2`. O validador em `e23f940` confere a equivalência dos insumos com o servidor `9703f56` diretamente no Git. Os testes de publicação continuam exigindo o recibo do piloto.
 
 A primeira imagem atualizada tinha CRLF na migração 008, divergente do banco local. A imagem revista conserva CRLF nos scripts 001 a 007 e LF no 008. As oito somas conferiram. A segunda execução das migrações não aplicou alterações. O arquivo aprovado começa com `31c35651` no SHA-256. A revisão original e as tentativas anteriores estão preservadas. O servidor em uso não foi substituído.
 
-Antes de retomar o piloto, confira o estado do agente e a atualidade do backup. O operador optou por preservar os dois bloqueios web e testar uma política equivalente. Foram conferidos o cadastro, o acesso administrativo, os oito arquivos do backup protegido e a página de bloqueio com TLS. A primeira elevação foi cancelada antes do MSI. A segunda atualizou o agente no mesmo cadastro. Não publicar antes do piloto, da revisão e das verificações integradas.
+Na atualização inicial, o operador optou por preservar os dois bloqueios web e testar uma política equivalente. Foram conferidos o cadastro, o acesso administrativo, os oito arquivos do backup protegido e a página de bloqueio com TLS. A primeira elevação foi cancelada antes do MSI. A segunda atualizou o agente no mesmo cadastro. Não publicar antes do piloto, da revisão e das verificações integradas.
 
 ## Retomada — 22/12/2026
 
