@@ -12,8 +12,10 @@ export function requiredTags(body: PolicyBody): string[] {
   const usb = fields(body.usb_control);
   const apps = fields(body.app_control);
   if (list(usb.rules).length || (usb.default_action ?? "allow") !== "allow") tags.push("usb-control:v1");
-  if (list(apps.execution_rules).length) tags.push("app-control:wdac");
-  if (list(apps.network_blocked).length) tags.push("app-control:network");
+  // The server expands catalog actions using current fleet inventory at publication time.
+  const decisions = Object.values(fields(fields(body.app_catalog).actions));
+  if (list(apps.execution_rules).length || decisions.includes("block")) tags.push("app-control:wdac");
+  if (list(apps.network_blocked).length || decisions.includes("block_network")) tags.push("app-control:network");
 
   const web = fields(body.web_filter);
   const windows = list(web.scheduled).map(fields);

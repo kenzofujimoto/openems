@@ -15,6 +15,7 @@ function describe(value: unknown) {
   if (Array.isArray(value)) return value.length;
   if (value === true) return "Sim";
   if (value === false) return "Não";
+  if (value === "block_network") return "Bloquear rede";
   if (value === "block") return "Bloquear";
   if (value === "allow") return "Permitir";
   if (value === "read_only") return "Somente leitura";
@@ -30,12 +31,14 @@ function changes(profile: Profile | undefined, draft: PolicyBody) {
     return keys.filter(key => labels[key] && JSON.stringify(next[key]) !== JSON.stringify(before[key])).map(key => {
       const from = describe(before[key]);
       const to = describe(next[key]);
+      const catalog = key === "actions" ? (next[key] ?? {}) as Record<string, unknown> : {};
       const items = Array.isArray(next[key]) && next[key].every((item: unknown) => typeof item === "string") ? next[key] as string[] : [];
       const previous = Array.isArray(before[key]) ? before[key] as unknown[] : [];
       const added = items.filter(item => !previous.includes(item));
       const removed = previous.filter(item => typeof item === "string" && !items.includes(item));
       return <li key={section + key} className="border-b border-line py-2">
         <div className="flex justify-between gap-2"><span>{labels[key]}</span><b>{from === to ? "Alterado" : `${from} → ${to}`}</b></div>
+        {Object.entries(catalog).map(([id, decision]) => <p key={id} className="wrap-anywhere text-ink-soft">{id} · {describe(decision)}</p>)}
         {added.length ? <p className="wrap-anywhere text-ink-soft">Inclusões · {added.join(", ")}</p> : null}
         {removed.length ? <p className="wrap-anywhere text-ink-soft">Remoções · {removed.join(", ")}</p> : null}
       </li>;

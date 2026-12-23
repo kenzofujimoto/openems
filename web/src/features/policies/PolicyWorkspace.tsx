@@ -9,7 +9,7 @@ import { groupMembers, incompatibleMembers } from "@/lib/policyCompatibility";
 import { useEndpoints, useIsAdmin } from "@/lib/queries";
 import { FIELD_CLASS } from "@/features/locations/LocationDialog";
 import { GroupPicker, rememberGroup, storedGroup } from "./GroupPicker";
-import { PolicySummary } from "./PolicySummary";
+import { confirmedFor, PolicySummary } from "./PolicySummary";
 import { PublicationReview } from "./PublicationReview";
 
 export { FIELD_CLASS };
@@ -58,10 +58,7 @@ export function PolicyWorkspace({ title, description, children }: { title: strin
   };
   const devices = useEndpoints();
   const members = groupMembers(devices.data ?? [], vdom);
-  const complete = published && members.length > 0 && !devices.isError && members.every(member =>
-    !member.last_error && member.last_applied && member.applied_vdom === published.vdom && member.config_version === published.version
-    && member.applied_digest === published.digest && member.desired_profile?.digest === published.digest
-    && member.desired_profile.version === published.version && member.desired_profile.vdom === published.vdom);
+  const complete = published && members.length > 0 && !devices.isError && members.every(member => confirmedFor(member, published));
   return <div className="min-w-0 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>
@@ -96,7 +93,7 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
   const profiles = useProfiles();
   const endpoints = useEndpoints();
   const { reload, guard } = useContext(Workspace);
-  const [review, setReview] = useState<PolicyBody>();
+  const [review, setReview] = useState<{ body: PolicyBody; targets: string }>();
   const [checking, setChecking] = useState(false);
   const [validation, setValidation] = useState("");
   const candidate = prepare(profile, section, build, extend);
@@ -106,7 +103,7 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
   const conflict = publish.error instanceof ApiError && [409, 412].includes(publish.error.status);
   const members = groupMembers(endpoints.data ?? [], vdom);
   const dnsCount = members.filter(member => member.host_tags.includes("web-filter:dns")).length;
-  const mode = !members.length ? "" : !dnsCount ? "Sem DNS local" : dnsCount === members.length ? "DNS local" : "Modos mistos";
+  const mode = !members.length ? "" : !dnsCount ? "Modo hosts · sem DNS local" : dnsCount === members.length ? "DNS local" : "Modos mistos";
   const canLeave = () => !busy && (!dirty || window.confirm("Descartar as alterações não publicadas deste grupo?"));
   useBlocker({ shouldBlockFn: () => !canLeave(), enableBeforeUnload: busy || dirty });
   useEffect(() => { guard(canLeave); });
@@ -130,7 +127,12 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
       ].join(" "));
       return;
     }
-    if (!confirmed) { setReview(body); return; }
+    const targets = JSON.stringify(fresh.map(member => member.client_id).sort());
+    if (!confirmed) { setReview({ body, targets }); return; }
+    if (review?.targets !== targets) {
+      setValidation("Os dispositivos do grupo mudaram. Revise a publicação novamente.");
+      return;
+    }
     publish.mutate({ vdom, body, digest: profile?.digest }, { onSuccess: data => reload(data) });
   }
 
@@ -156,8 +158,8 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
         </Button>
       </div>
     </div> : null}
-    {review && !readonly ? <PublicationReview profile={profile} vdom={vdom} draft={review} members={members} pending={busy}
-      cancel={() => setReview(undefined)} submit={() => void verify(review, true)} /> : null}
+    {review && !readonly ? <PublicationReview profile={profile} vdom={vdom} draft={review.body} members={members} pending={busy}
+      cancel={() => setReview(undefined)} submit={() => void verify(review.body, true)} /> : null}
   </form>;
 }
 

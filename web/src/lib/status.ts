@@ -12,7 +12,8 @@ export function policyStatus(endpoint: Endpoint): PolicyStatus {
     const released = endpoint.applied_vdom === endpoint.effective_vdom && endpoint.last_applied !== null;
     return released ? "applied" : "pending";
   }
-  const confirmed = endpoint.applied_vdom === desired.vdom && endpoint.applied_digest === desired.digest;
+  const confirmed = endpoint.last_applied !== null && endpoint.config_version === desired.version
+    && endpoint.applied_vdom === desired.vdom && endpoint.applied_digest === desired.digest;
   return confirmed ? "applied" : "pending";
 }
 
