@@ -1,0 +1,65 @@
+site_name: OpenEMS
+site_description: Guia de administração do OpenEMS em português. Instalação no Windows, políticas por grupo, testes e recuperação.
+site_url: https://kenzofujimoto.github.io/openems-server/
+repo_url: https://github.com/kenzofujimoto/openems-server
+repo_name: kenzofujimoto/openems-server
+docs_dir: docs/manual
+theme:
+  name: material
+  language: pt-BR
+  font: false
+  icon:
+    logo: material/shield-check-outline
+    repo: fontawesome/brands/github
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Usar tema escuro
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Usar tema claro
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+plugins:
+  - search:
+      lang: pt
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+extra_css:
+  - stylesheets/manual.css
+nav:
+  - Guia de administração: index.md
+  - Primeiros passos:
+      - Abrir o console: inicio.md
+      - Preparar grupos e dispositivos: grupos.md
+      - Instalar o agente Windows: windows.md
+  - Filtro web:
+      - Bloquear um domínio: dominios.md
+      - Testar categorias e horários: categorias.md
+      - Liberar o YouTube: youtube.md
+  - Controles do Windows:
+      - Restringir aplicativos: aplicativos.md
+      - Controlar armazenamento USB: usb.md
+  - Operação:
+      - Diagnosticar e reverter: diagnostico.md
+      - Consultar a API e automatizar: api.md
