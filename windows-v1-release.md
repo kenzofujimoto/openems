@@ -10,6 +10,10 @@ Approved scope: the operator explicitly requested all five remaining release ste
 6. Review the final diff and evidence, update compatibility and installation/recovery documentation, and integrate draft PR13 after all applicable gates pass. Run the checks on the integrated source. The new operator authorization supersedes the older plan's prohibition on merge/release.
 7. Tag v1.0.0 and publish the accepted production installer, source/provenance, SHA-256 checksums and release notes. State that code signing is absent; do not buy a signing service or import a signing CA. Exclude upgrade/fault fixtures, secrets, private CA material and private machine reports from assets.
 
+## Panel-only update approved on 23 December 2026
+
+Keep the native candidate and its reports pinned to `bf380b2`. The [reviewed server image](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) uses `9703f56`. Supply the complete `source_equivalence` record in the server report. The release validator recomputes it from the Git commits, checks ancestry and rejects differences outside the panel lockfile, the listed documentation files and newly added validation JSON files. Both commits must be available locally. Each server receipt must identify the exact server archive. Keep the existing profile and both web blocks during the physical upgrade.
+
 Constraints and risks: installer upgrade cannot change the registered server origin; inspect it securely before choosing the pilot backend. UAC, guest login or a physical device may require operator action. Keep the existing agent and other Docker projects intact until their approved phase. Do not weaken deadlines, capability checks, strict root equality or coverage/security gates to obtain a pass.
 
 Done means the published bytes have current evidence, the physical pilot and recovery passed, the integrated checks passed, and the GitHub release accurately lists supported Windows editions and remaining platform limitations. Missing observations or external prerequisites remain pending, never implicitly approved.

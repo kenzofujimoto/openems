@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "cleanup_errors": [],
+  "server_receipt": {
+    "source_revision": "9703f56fafe236f7cefcea018c33cf187555ffb9",
+    "version": "1.0.0",
+    "image_id": "sha256:e05725d45c3377fa0c3107bc89fa2e4c52f93d4dc1cd8526126681c9321a5997",
+    "platform": "linux/amd64",
+    "file": "openems-server-1.0.0-linux-amd64.tar.gz",
+    "sha256": "31c3565114607d2e74ff80ca7a77c756f0297cebe2064b3ad20f0f8529acf5b2",
+    "bytes": 73452806,
+    "manifest_sha256": "fe08a6e6e5ae4b5a3d2b6af7924b3d5b124717b1a526f63308a6c55a3df8dce5"
+  },
+  "source_equivalence": {
+    "agent_revision": "bf380b2cfa0a39013143639758aafcb316545247",
+    "server_revision": "9703f56fafe236f7cefcea018c33cf187555ffb9",
+    "inputs_sha256": "54fd89793349aa5cc778ebfa516dd98acdfc6dd5342d8df8bb480a1b2ad5c504",
+    "changed_paths": [
+      "ACCEPTANCE.md",
+      "HANDOFF.md",
+      "README.md",
+      "docs/README.md",
+      "docs/local-windows-pilot.md",
+      "validation/windows-ci-bf380b2-review-2026-12-21.json",
+      "validation/windows-v1-rc2-applications-attempt1-2026-12-22.json",
+      "validation/windows-v1-rc2-applications-attempt2-2026-12-22.json",
+      "validation/windows-v1-rc2-applications-attempt3-2026-12-22.json",
+      "validation/windows-v1-rc2-applications-attempt4-2026-12-22.json",
+      "validation/windows-v1-rc2-applications-attempt5-2026-12-22.json",
+      "validation/windows-v1-rc2-browser-trust-2026-12-21.json",
+      "validation/windows-v1-rc2-candidate-2026-12-21.json",
+      "validation/windows-v1-rc2-catalog-2026-12-22.json",
+      "validation/windows-v1-rc2-edge-attempt1-2026-12-21.json",
+      "validation/windows-v1-rc2-edge-attempt2-2026-12-22.json",
+      "validation/windows-v1-rc2-edge-attempt3-2026-12-22.json",
+      "validation/windows-v1-rc2-locations-2026-12-21.json",
+      "validation/windows-v1-rc2-ordered-2026-12-21.json",
+      "validation/windows-v1-rc2-recovery-2026-12-21.json",
+      "validation/windows-v1-rc2-resilience-2026-12-21.json",
+      "validation/windows-v1-rc2-session-2026-12-21.json",
+      "validation/windows-v1-rc2-usb-attempt1-2026-12-22.json",
+      "validation/windows-v1-rc2-usb-attempt2-2026-12-22.json",
+      "validation/windows-v1-rc2-usb-attempt4-2026-12-22.json",
+      "validation/windows-v1-rc2-web-2026-12-21/browser-trust-review-ba750e4f1e5b-2b12192f5993.json",
+      "validation/windows-v1-rc2-web-2026-12-21/dns-diagnostic.json",
+      "validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json",
+      "validation/windows-v1-rc2-web-attempt2-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt3-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt4-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt5-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt6-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt7-2026-12-21.json",
+      "validation/windows-v1-rc2-web-attempt8-2026-12-21.json",
+      "validation/windows-v1-rc2-web-preflight-2026-12-21.json",
+      "validation/windows-web-v1-attempt5-2026-12-21.json",
+      "web/package-lock.json"
+    ]
+  },
+  "scan": {
+    "passed": true,
+    "server_receipt": {
+      "source_revision": "9703f56fafe236f7cefcea018c33cf187555ffb9",
+      "version": "1.0.0",
+      "image_id": "sha256:e05725d45c3377fa0c3107bc89fa2e4c52f93d4dc1cd8526126681c9321a5997",
+      "platform": "linux/amd64",
+      "file": "openems-server-1.0.0-linux-amd64.tar.gz",
+      "sha256": "31c3565114607d2e74ff80ca7a77c756f0297cebe2064b3ad20f0f8529acf5b2",
+      "bytes": 73452806,
+      "manifest_sha256": "fe08a6e6e5ae4b5a3d2b6af7924b3d5b124717b1a526f63308a6c55a3df8dce5"
+    },
+    "evidence_sha256": "b56e1d4c31fe6b13460d0ddc579f61152003d67f9dde55b67e8de66f1c1a769c",
+    "policy": "no-fixable-high-or-critical",
+    "fixable_high": 0,
+    "fixable_critical": 0,
+    "unfixed_findings_reported": 214,
+    "unfixed_high": 53,
+    "linux_amd64_config": "sha256:7f0de96cbc6d67b5a272b7b69d4f74871878cd2aa9a9f3cb2ee06ae23dfbcb55"
+  },
+  "acceptance": {
+    "api": {
+      "passed": true,
+      "server_receipt": {
+        "source_revision": "9703f56fafe236f7cefcea018c33cf187555ffb9",
+        "version": "1.0.0",
+        "image_id": "sha256:e05725d45c3377fa0c3107bc89fa2e4c52f93d4dc1cd8526126681c9321a5997",
+        "platform": "linux/amd64",
+        "file": "openems-server-1.0.0-linux-amd64.tar.gz",
+        "sha256": "31c3565114607d2e74ff80ca7a77c756f0297cebe2064b3ad20f0f8529acf5b2",
+        "bytes": 73452806,
+        "manifest_sha256": "fe08a6e6e5ae4b5a3d2b6af7924b3d5b124717b1a526f63308a6c55a3df8dce5"
+      },
+      "evidence_sha256": "c7ab9eda8a5b8ed5143838a3d0982badf74d362bfcca1bb06f323049e3653d77",
+      "real_runtime": true,
+      "checks": {
+        "health_version": true,
+        "migrations": true,
+        "authenticated_policy_publication": true
+      },
+      "migration_sha256": {
+        "001_initial.sql": "cc275f9e8d682ccfbe539df24628bf55c1061cb7178ee8ffb28021afa4cf2c3f",
+        "002_block_events.sql": "aedc89649dce653b347663bb1afca646907f72d78b7d0596a1e889b9ed443fe0",
+        "003_tamper_events.sql": "f279e1e6301ae6833337b2589ba17785025704c0d78186f708a30eaa9b6aaeb8",
+        "004_uninstall.sql": "82497f4d484cb422fae9daa72dc849ac3af7b686bbb6223a9c8c88c0ffd48846",
+        "005_network_locations.sql": "2281dcc6028fbd39a24404b3d2d69a7c06ac306cfa0af23c71b97e5874ad1429",
+        "006_controls.sql": "52df1c268f81c15a2c0a30cb0f17b870a5ae23151069d784563905e4d9c99ceb",
+        "007_enrollment_revocations.sql": "8c0e19d5066355c671fae93ce50977eec4754f6253a48b34a8347e6013f37694",
+        "008_web_event_actions.sql": "ec054aba38ab352f6a7b95fe4476e63953a8c573204f407ff56918c59879dcd6"
+      }
+    },
+    "panel": {
+      "passed": true,
+      "server_receipt": {
+        "source_revision": "9703f56fafe236f7cefcea018c33cf187555ffb9",
+        "version": "1.0.0",
+        "image_id": "sha256:e05725d45c3377fa0c3107bc89fa2e4c52f93d4dc1cd8526126681c9321a5997",
+        "platform": "linux/amd64",
+        "file": "openems-server-1.0.0-linux-amd64.tar.gz",
+        "sha256": "31c3565114607d2e74ff80ca7a77c756f0297cebe2064b3ad20f0f8529acf5b2",
+        "bytes": 73452806,
+        "manifest_sha256": "fe08a6e6e5ae4b5a3d2b6af7924b3d5b124717b1a526f63308a6c55a3df8dce5"
+      },
+      "evidence_sha256": "b79b38acf67391d4747de135bf01e23ec493322891d6ff90b1a90bcd9658b4e3",
+      "real_runtime": true,
+      "checks": {
+        "login": true,
+        "csrf": true,
+        "policy_publication": true,
+        "reload_persistence": true
+      }
+    }
+  },
+  "independent_review": {
+    "passed": true,
+    "evidence_sha256": "5a42556d0efca3016f6cdbe2e3a1c3a338a7a9de6d0b4dd0f9b630060277bce3",
+    "reviewer": "Independent test engineering agent"
+  },
+  "build_context_sha256": "5ba1617de38fd22e762117a0066b2e5c090900eede3b0f664d35c2fa150847f5",
+  "sql_line_endings": {
+    "001-007": "CRLF",
+    "008": "LF"
+  },
+  "scope": "Isolated server and panel only. No in-place deployment, pilot or release. Match the existing database checksums before upgrading."
+}

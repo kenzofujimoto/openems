@@ -73,7 +73,9 @@ flowchart LR
 
 **Edge no Windows Sandbox** · [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json)
 
-O instalador está sem assinatura de distribuição. O [piloto físico](docs/local-windows-pilot.md) e a validação do painel atualizado na imagem do servidor ainda estão pendentes.
+**Servidor e painel** · [Imagem `9703f56` validada em ambiente isolado](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json). O login, a publicação de política e a persistência passaram com PostgreSQL e Redis.
+
+O instalador está sem assinatura de distribuição. A versão oficial aguarda o [piloto físico](docs/local-windows-pilot.md) e a revisão final.
 
 Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](roadmap-v2.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 

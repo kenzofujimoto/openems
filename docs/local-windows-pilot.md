@@ -1,6 +1,6 @@
 # Piloto local no Windows
 
-**O 1.0.0 RC2 passou nos testes em ambiente descartável.** O piloto físico exige um novo backup protegido e a conferência do cadastro original. Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows e o servidor com painel vêm da revisão `bf380b2`. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
+**O 1.0.0 RC2 passou nos testes em ambiente descartável.** O piloto físico exige um novo backup protegido e a conferência do cadastro original. Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows vem de `bf380b2`. A [imagem do servidor com o painel atualizado](../validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) vem de `9703f56`. Verifique os oito hashes em `schema_migrations` antes de atualizar um banco existente. A imagem validada usa CRLF nos scripts 001 a 007 e LF no 008. Se houver divergência, preserve o histórico e investigue os arquivos originais. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
 
 ## Conferir o instalador
 
@@ -34,7 +34,7 @@ Faça a instalação elevada com o MSI conferido, o endereço do servidor de lab
 
 ## Observar o piloto
 
-Comece pelo cadastro, inventário, grupo efetivo e confirmação da política vazia. Depois aplique um caso por vez em domínios e arquivos de teste controlados. Confira o ACK, o efeito local e o evento recebido no servidor antes de avançar.
+Confira o cadastro, o inventário e o grupo efetivo. Em uma máquina nova, confirme uma política vazia. Em uma atualização, registre a política vigente, preserve os controles existentes e confirme a aplicação de uma política equivalente. Depois aplique um caso por vez em domínios e arquivos de teste controlados. Confira o ACK, o efeito local e o evento recebido no servidor antes de avançar.
 
 Em instalações novas, a página HTTPS usa `BLOCKPAGEHTTPS=1` e o modo DNS usa `DNSFILTER=1`. Em atualizações, preserve os modos anteriores. Registre os parâmetros efetivamente usados. Uma alteração de modo durante o piloto precisa de uma nova verificação do DNS, dos navegadores e da remoção.
 

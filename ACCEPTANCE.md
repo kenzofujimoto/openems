@@ -1,15 +1,15 @@
 # Aceite final do roadmap desktop
 
-## Estado vigente — 22/12/2026
+## Estado vigente — 23/12/2026
 
-**OpenEMS 1.0.0 está em homologação com o RC2.** A revisão `bf380b2` gerou o agente Windows, o painel e a imagem do servidor. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
+**OpenEMS 1.0.0 está em homologação com o RC2.** O MSI foi congelado em `bf380b2`. A imagem atualizada do servidor e do painel vem de `9703f56`. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
 
 [Identidade dos artefatos](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Execuções no GitHub](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Plano de lançamento](windows-v1-release.md) · [Retomada](HANDOFF.md)
 
 | Critério do RC2 | Resultado |
 | --- | --- |
 | CI, Security e CodeQL | 16/16 trabalhos aprovados e 97,28% de cobertura combinada |
-| Imagem Linux amd64 | Painel e migrações 001 a 008 verificados. Zero achados altos ou críticos com correção disponível. 211 achados sem correção |
+| [Servidor Linux amd64 e painel](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) | Oito migrações conferidas e reaplicação sem alterações. Login, CSRF, publicação e recarga passaram. A varredura encontrou 214 achados sem correção indicada, incluindo 53 altos. Nenhum alto ou crítico com correção disponível |
 | Catálogo de aplicativos | [8/8 verificações](validation/windows-v1-rc2-catalog-2026-12-22.json). Revalidação em 1h00min13s sem mudança de política, sete confirmações e remoção MSI 0 |
 | Aplicativos | [10/10 na quinta rodada](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json). Bloqueio seletivo de rede, regras por hash e por editor, liberação e remoção MSI 0 |
 | USB físico | [8/8 na quarta rodada](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json). Bloqueio, exceção por dispositivo, somente leitura, reinício offline e evento no servidor. Remoção MSI 0 e acesso ao pendrive restaurado |
@@ -40,7 +40,7 @@ O monitor do catálogo interrompeu a exportação após oito falhas de leitura. 
 
 Na [primeira rodada do Edge](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json), o prazo de confirmação expirou. Na [segunda](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json), o SafeSearch passou. A antiburla parou em 7/9 quando uma consulta DNS direta após a parada do serviço não retornou o resultado esperado. O coletor encontrou acesso negado. Em diagnóstico separado, uma nova parada deixou a NRPT vazia, sem filtros do provedor, e as três consultas retornaram código 0. A remoção diagnóstica saiu com 0. A causa original continua em aberto. Somente a [terceira rodada de antiburla](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json) completou o teste original.
 
-O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio isolado confirmou a reinstalação com o binário preservado, a configuração sintética e as permissões originais. O piloto ainda precisa de um backup atualizado da máquina física.
+O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio isolado confirmou a reinstalação com o binário preservado, a configuração sintética e as permissões originais. O backup protegido foi renovado e os oito arquivos copiados foram verificados. O piloto físico permanece pendente.
 
 ## Histórico do RC1
 

@@ -1,5 +1,13 @@
 # Handoff — roadmap v2
 
+## Retomada — 23/12/2026
+
+**Aceites no Edge concluídos. Piloto físico pendente.** O [servidor e o painel atualizados](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) passaram em ambiente isolado. O MSI continua em `bf380b2`. O validador em `e23f940` confere a equivalência dos insumos com o servidor `9703f56` diretamente no Git. Os testes de publicação continuam exigindo o recibo do piloto.
+
+A primeira imagem atualizada tinha CRLF na migração 008, divergente do banco local. A imagem revista conserva CRLF nos scripts 001 a 007 e LF no 008. As oito somas conferiram. A segunda execução das migrações não aplicou alterações. O arquivo aprovado começa com `31c35651` no SHA-256. A revisão original e as tentativas anteriores estão preservadas. O servidor em uso não foi substituído.
+
+Antes de retomar o piloto, confira o estado do agente e a atualidade do backup. O operador optou por preservar os dois bloqueios web e testar uma política equivalente. Foram conferidos o cadastro, o acesso administrativo, os oito arquivos do backup protegido e a página de bloqueio com TLS. A primeira solicitação de elevação para atualizar o agente terminou antes do MSI. A instalação permaneceu em 0.1.0. Não publicar antes do piloto, da revisão e das verificações integradas.
+
 ## Retomada — 22/12/2026
 
 **Edge no RC2 aprovado em duas instâncias separadas.** [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json). O operador confirmou o filtro bloqueado do Google e, na rodada de antiburla aprovada, a página de bloqueio HTTPS e o DNS seguro desligado por política. Os dois testes aprovados terminaram com instalação e remoção MSI 0. As listas de raízes, as regras NRPT, o DNS dos adaptadores e o arquivo `hosts` voltaram ao estado inicial. A pasta de dados permaneceu nos dois convidados. As capturas e os arquivos originais permanecem em armazenamento privado. O resultado anterior de antiburla em 7/9 está preservado na [matriz](ACCEPTANCE.md).
