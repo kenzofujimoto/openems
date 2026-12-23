@@ -96,7 +96,7 @@ function Coverage() {
         <span>{percent}%</span>
       </div>
       <progress aria-label="Cobertura de política" value={applied} max={total} className="my-2 block h-1 w-full" />
-      <p>{applied} de {total} confirmaram a política</p>
+      <p>{applied} de {total} {applied === 1 ? "confirmou" : "confirmaram"} a política</p>
     </footer>
   );
 }

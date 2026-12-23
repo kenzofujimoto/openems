@@ -63,7 +63,7 @@ export function DomainRulesTable({ rows, publishedRows = rows, onChange, readonl
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {!readonly ? <><Button size="sm" onClick={() => startEdit(null)}><Plus className="size-4" aria-hidden="true" />Adicionar domínio</Button>
+        {!readonly ? <><Button size="sm" onClick={() => startEdit(null)}><Plus className="size-4" aria-hidden="true" />Regra avançada</Button>
           <label htmlFor={uploadId} className="inline-flex cursor-pointer items-center gap-2 h-8 rounded-sm border border-control bg-surface px-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-rsm-blue"><Upload className="size-4" aria-hidden="true" />Importar CSV<input id={uploadId} aria-label="Importar CSV" type="file" accept=".csv,text/csv" disabled={reading} className="sr-only" onChange={async (event) => {
             const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
             setError(""); setReading(true);
@@ -163,7 +163,7 @@ export function DomainRulesTable({ rows, publishedRows = rows, onChange, readonl
         }}>Remover do rascunho</Button>
       </div>
     </Modal>}
-    {editing && !readonly ? <Modal title={editing.quick ? "Bloquear site" : editing.index === null ? "Adicionar domínio" : "Editar domínio"} description={editing.quick ? "Digite apenas o domínio, sem https:// e sem caminhos." : "A regra só é enviada aos agentes ao publicar a política."} onClose={() => setEditing(null)}>
+    {editing && !readonly ? <Modal title={editing.quick ? "Bloquear site" : editing.index === null ? "Regra avançada" : "Editar domínio"} description={editing.quick ? "Digite apenas o domínio, sem https:// e sem caminhos." : "A regra só é enviada aos agentes ao publicar a política."} onClose={() => setEditing(null)}>
       <form className="mt-5 space-y-4" onSubmit={(event) => {
         event.preventDefault(); event.stopPropagation(); setDialogError("");
         try {

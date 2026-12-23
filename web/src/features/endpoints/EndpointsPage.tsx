@@ -84,8 +84,8 @@ export function EndpointsPage() {
 
   return (
     <div className="space-y-3">
-      <PageHeader title="Endpoints"
-        description={endpoints.data ? `${devices.length} dispositivos cadastrados` : undefined}
+      <PageHeader title="Dispositivos"
+        description={endpoints.data ? `${devices.length} ${devices.length === 1 ? "dispositivo cadastrado" : "dispositivos cadastrados"}` : undefined}
         actions={isAdmin ? <ReleaseDialog groups={groups.filter(([, count]) => count > 0).map(([name]) => name)} /> : null}
       />
       {endpoints.isError ? <ErrorNotice message="Não foi possível carregar os endpoints." onRetry={() => void endpoints.refetch()} /> : null}

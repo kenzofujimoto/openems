@@ -34,7 +34,7 @@ export function DashboardPage() {
       {endpoints.isError ? <ErrorNotice message="Não foi possível carregar os endpoints." onRetry={() => void endpoints.refetch()} /> : null}
       {endpoints.isPending || overview.isPending ? <p role="status" className="text-sm text-ink-muted">Carregando indicadores…</p> : null}
       <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
-        <KpiCard label="Endpoints online" value={endpoints.data ? formatNumber(summary.online) : "—"} icon={Monitor}
+        <KpiCard label="Dispositivos online" value={endpoints.data ? formatNumber(summary.online) : "—"} icon={Monitor}
           target={{ to: "/endpoints", search: { status: "online" } }} positive
           delta={endpoints.data && previous?.online !== undefined ? formatDelta(summary.online, previous.online) : undefined} caption={CAPTION} />
         <KpiCard label="Política aplicada" value={summary.total ? `${appliedPercent}%` : "—"} icon={ShieldCheck}
