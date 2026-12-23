@@ -167,3 +167,18 @@ describe("policy publication safeguards", () => {
     expect(await screen.findByText("Com erro")).toBeVisible();
   });
 });
+
+
+it("requires a new review when the registered targets change", async () => {
+  const writes = backend();
+  const user = userEvent.setup();
+  let devices = endpoints.slice(0, 1);
+  server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json(devices)));
+  renderApp("/policies/web");
+  await user.click(await screen.findByRole("button", { name: "Publicar política" }));
+  const confirm = await screen.findByRole("button", { name: "Confirmar publicação" });
+  devices = [];
+  await user.click(confirm);
+  expect(await screen.findByRole("alert")).toHaveTextContent("dispositivos do grupo mudaram");
+  expect(writes).toEqual([]);
+});

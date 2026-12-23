@@ -40,3 +40,10 @@ describe("draft requirements match app.capabilities", () => {
     expect(incompatibleMembers(members, { web_filter: { blocked: ["*.test.org"] } }).map(item => item.devid)).toEqual([host.devid, "offline"]);
   });
 });
+
+
+it("checks capabilities that active catalog decisions can generate", () => {
+  expect(requiredTags({ app_catalog: { actions: { "app:a": "allow" } } })).toEqual([]);
+  expect(requiredTags({ app_catalog: { actions: { "category:games": "block", "app:b": "block_network" } } }))
+    .toEqual(["app-control:wdac", "app-control:network"]);
+});
