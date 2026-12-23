@@ -181,3 +181,43 @@ describe("management pages", () => {
     await waitFor(() => expect(revoked).toBe(true));
   });
 });
+
+describe("console management tools", () => {
+  it("filters the audit trail by administrative action", async () => {
+    const user = userEvent.setup();
+    renderApp("/audit");
+    await screen.findByRole("cell", { name: "rule.add" });
+    await user.selectOptions(screen.getByLabelText("Ação administrativa"), "rule.add");
+    expect(screen.queryByRole("cell", { name: "profile.publish" })).toBeNull();
+    expect(screen.getByText("1 de 2 registros")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getByRole("cell", { name: "profile.publish" })).toBeInTheDocument();
+  });
+
+  it("shows online devices per group and filters readable rules without exposing controls to viewers", async () => {
+    server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({ username: "reader", role: "viewer", csrf_token: "c" })));
+    const user = userEvent.setup();
+    renderApp("/groups");
+    const groups = await screen.findByRole("table", { name: "Grupos de dispositivos" });
+    expect(await within(groups).findByRole("row", { name: /Default.*6 de 7/ })).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "Regras de atribuição" });
+    expect(await within(table).findByText("Nome do dispositivo contém AUDITORIA")).toBeInTheDocument();
+    const search = screen.getByLabelText("Buscar regras");
+    await user.type(search, "missing");
+    expect(within(table).queryByText("auditoria-strict")).toBeNull();
+    await user.clear(search);
+    expect(within(table).getByText("auditoria-strict")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Editar regra|Excluir regra|Salvar regra|Nova regra/ })).toBeNull();
+  });
+
+  it("discards a displayed enrollment token without waiting for navigation", async () => {
+    settingsBackend();
+    const user = userEvent.setup();
+    renderApp("/settings");
+    await user.click(await screen.findByRole("button", { name: "Gerar convite" }));
+    await screen.findByRole("button", { name: "Copiar convite" });
+    await user.click(screen.getByRole("button", { name: "Ocultar convite" }));
+    expect(screen.queryByRole("button", { name: "Copiar convite" })).toBeNull();
+    expect(document.querySelector("code")).toBeNull();
+  });
+});
