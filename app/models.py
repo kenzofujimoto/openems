@@ -89,8 +89,8 @@ class Condition:
     """One predicate matched against an endpoint attribute.
 
     field: os | hostname | fctver | vdom | host_tag
-    op:    equals | contains | in | has_tag   (has_tag applies to host_tag)
-    value: str for equals/contains/has_tag; list[str] for in
+    op:    equals | contains | starts_with (hostname only) | in | has_tag (host_tag only)
+    value: list[str] for in, str otherwise
     """
 
     field: str
