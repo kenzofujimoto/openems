@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PolicyTabs } from "@/components/ui/PolicyTabs";
 import { formatDateTime } from "@/lib/format";
-import { useAppCatalog, useInventory, type Application, type Profile, type UsbDevice } from "@/lib/management";
+import { useInventory, type Application, type Profile, type UsbDevice } from "@/lib/management";
 import { useEndpoints } from "@/lib/queries";
 import { AppCatalogSection, CATALOG_ACTIONS, type CatalogAction, type CatalogActions } from "./AppCatalog";
 import { FIELD_CLASS, Field, InventorySelector, lines, PolicyForm, PolicyWorkspace, record, strings, TextArea } from "./PolicyWorkspace";
@@ -46,7 +46,6 @@ function ApplicationEditor({ profile, vdom, readonly }: Props) {
   const [rules, setRules] = useState<ExecutionRule[]>(() => Array.isArray(settings.execution_rules) ? settings.execution_rules.filter((item) => !String(record(item).id).startsWith("catalog-")).map((item) => { const rule = record(item); return { id: String(rule.id), kind: String(rule.kind) as ExecutionRule["kind"], value: String(rule.value), ...(rule.sample_path ? { sample_path: String(rule.sample_path) } : {}) }; }) : []);
   const source = useDeviceInventory();
   const { inventory } = source;
-  const catalog = useAppCatalog();
   const hadCatalog = profile?.body.app_catalog !== undefined;
   const [actions, setActions] = useState<CatalogActions>(() => Object.fromEntries(Object.entries(record(record(profile?.body.app_catalog).actions)).filter((entry): entry is [string, CatalogAction] => CATALOG_ACTIONS.includes(entry[1] as CatalogAction))));
   function addApplication(application: Application, kind: ExecutionRule["kind"]) {
@@ -54,7 +53,9 @@ function ApplicationEditor({ profile, vdom, readonly }: Props) {
     setRules((current) => [...current, { id: nextId("app", current), kind, value, sample_path: application.path }]);
   }
   function update(index: number, patch: Partial<ExecutionRule>) { setRules((current) => current.map((rule, at) => at === index ? { ...rule, ...patch } : rule)); }
-  return <PolicyForm {...{ profile, vdom, readonly }} section="app_control" extend={(body) => catalog.data?.available || hadCatalog ? { ...body, app_catalog: { actions, generated } } : Object.fromEntries(Object.entries(body).filter(([section]) => section !== "app_catalog"))} build={() => {
+  return <PolicyForm {...{ profile, vdom, readonly }} section="app_control"
+    extend={(body) => hadCatalog || Object.keys(actions).length ? { ...body, app_catalog: { actions, generated } } : body}
+    build={() => {
     const processes = lines(blocked);
     if (processes.some((name) => /[\\/:*?"<>|]/.test(name) || hasControl(name))) throw new Error("Informe apenas nomes de processos, sem caminho, na lista de encerramento.");
     const paths = lines(network);
