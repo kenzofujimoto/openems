@@ -68,13 +68,16 @@ describe("application catalog", () => {
     const user = userEvent.setup();
     renderApp("/policies/apps");
     const search = await screen.findByRole("searchbox", { name: "Buscar aplicativo" });
+    expect(screen.queryByText("Alterações não publicadas")).toBeNull();
     await user.type(search, "steam{Enter}");
     expect(screen.queryByRole("button", { name: "Confirmar publicação" })).toBeNull();
     await user.click(await screen.findByRole("radio", { name: "Bloquear Steam" }));
+    expect(screen.getByText("Alterações não publicadas")).toBeVisible();
     await user.clear(search);
     expect(screen.getByText("Valve.Steam")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Remover regra de Valve.Steam" }));
     expect(screen.queryByText("Valve.Steam")).toBeNull();
+    expect(screen.queryByText("Alterações não publicadas")).toBeNull();
     expect(writes).toEqual([]);
   });
 
