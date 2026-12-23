@@ -96,6 +96,30 @@ describe("expired panel sessions", () => {
     expect(await screen.findByText(/sessão expirou/i)).toBeInTheDocument();
   });
 
+  it("requires a fresh sign-in when another tab changes the account", async () => {
+    const client = await openDevices();
+    server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({
+      username: "other", role: "viewer", csrf_token: "other-session",
+    })));
+    await act(() => client.refetchQueries({ queryKey: ["session"] }));
+    expect(client.getQueryData(["endpoints"])).toBeUndefined();
+    expect(client.getQueryData(["profiles"])).toBeUndefined();
+    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("allows retry after a temporary session check failure without switching accounts", async () => {
+    const user = userEvent.setup();
+    const client = await openDevices();
+    server.use(http.get("*/api/v1/auth/session", () => HttpResponse.error(), { once: true }));
+    await act(() => client.refetchQueries({ queryKey: ["session"] }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sem conexão com o servidor.");
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    expect(client.getQueryData(["session"])).toMatchObject({ username: "labadmin" });
+    expect(screen.getByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
+  });
+
   it("keeps the signed-in account on forbidden or invalid responses", async () => {
     const client = await openDevices();
     for (const response of [new HttpResponse(null, { status: 403 }), HttpResponse.json({ bad: true }), HttpResponse.error()]) {
