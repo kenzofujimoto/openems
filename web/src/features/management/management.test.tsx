@@ -31,7 +31,9 @@ describe("management pages", () => {
     server.use(http.post("*/api/v1/assignment_rules", async ({ request }) => { saved = await request.json(); csrf = request.headers.get("x-csrf-token"); return HttpResponse.json({ ok: true }); }));
     const user = userEvent.setup();
     renderApp("/groups");
+    await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
     await user.click(await screen.findByRole("button", { name: "Editar regra auditoria-strict" }));
+    await user.click(screen.getByText("Opções avançadas"));
     const priority = screen.getByLabelText("Prioridade");
     await user.clear(priority); await user.type(priority, "20");
     await user.click(screen.getByRole("button", { name: "Salvar regra" }));
@@ -44,15 +46,18 @@ describe("management pages", () => {
     server.use(http.post("*/api/v1/assignment_rules", async ({ request }) => { saved = await request.json(); return HttpResponse.json({ ok: true }); }));
     const user = userEvent.setup();
     renderApp("/groups");
-    await screen.findByRole("button", { name: "Salvar regra" });
+    await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
+    await user.click(await screen.findByRole("button", { name: "Nova regra" }));
+    await user.click(screen.getByText("Opções avançadas"));
+    await user.clear(screen.getByLabelText("Identificador da regra"));
     await user.click(screen.getByLabelText("Identificador da regra")); await user.paste("systems");
     await screen.findByRole("option", { name: "Strict" });
     await user.selectOptions(screen.getByLabelText("Grupo de destino"), "Strict");
-    await user.click(screen.getByRole("button", { name: "Adicionar condição" }));
+    await user.selectOptions(screen.getByLabelText("Campo da condição 1"), "os");
     await user.selectOptions(screen.getByLabelText("Operador da condição 1"), "in");
     await user.click(screen.getByLabelText("Valor da condição 1")); await user.paste("win32\nlinux");
     await user.click(screen.getByRole("button", { name: "Salvar regra" }));
-    await waitFor(() => expect(saved).toMatchObject({ conditions: [{ field: "os", op: "in", value: ["win32", "linux"] }] }));
+    await waitFor(() => expect(saved).toMatchObject({ id: "systems", conditions: [{ field: "os", op: "in", value: ["win32", "linux"] }] }));
   });
 
   it("deletes rules only after an explicit confirmation", async () => {
@@ -60,6 +65,7 @@ describe("management pages", () => {
     server.use(http.delete("*/api/v1/assignment_rules/:id", () => { removed = true; return HttpResponse.json({ ok: true }); }));
     const user = userEvent.setup();
     renderApp("/groups");
+    await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
     await user.click(await screen.findByRole("button", { name: "Excluir regra auditoria-strict" }));
     expect(removed).toBe(false);
     await user.click(screen.getByRole("button", { name: "Confirmar exclusão da regra" }));
@@ -200,7 +206,8 @@ describe("console management tools", () => {
     renderApp("/groups");
     const groups = await screen.findByRole("table", { name: "Grupos de dispositivos" });
     expect(await within(groups).findByRole("row", { name: /Default.*6 de 7/ })).toBeInTheDocument();
-    const table = screen.getByRole("table", { name: "Regras de atribuição" });
+    await user.click(screen.getByRole("button", { name: "Regras automáticas" }));
+    const table = screen.getByRole("table", { name: "Regras automáticas" });
     expect(await within(table).findByText("Nome do dispositivo contém AUDITORIA")).toBeInTheDocument();
     const search = screen.getByLabelText("Buscar regras");
     await user.type(search, "missing");
