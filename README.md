@@ -75,7 +75,7 @@ flowchart LR
 
 **Servidor e painel** · [Imagem `9703f56` validada em ambiente isolado](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json). O login, a publicação de política e a persistência passaram com PostgreSQL e Redis.
 
-O instalador está sem assinatura de distribuição. A versão oficial aguarda o [piloto físico](docs/local-windows-pilot.md) e a revisão final.
+O instalador está sem assinatura de distribuição. O [piloto físico](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) confirmou a atualização, o inventário e a política. A versão oficial aguarda o [restante do piloto](docs/local-windows-pilot.md) e a revisão final.
 
 Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](roadmap-v2.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 

@@ -2,11 +2,15 @@
 
 ## Retomada — 23/12/2026
 
-**Aceites no Edge concluídos. Piloto físico pendente.** O [servidor e o painel atualizados](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) passaram em ambiente isolado. O MSI continua em `bf380b2`. O validador em `e23f940` confere a equivalência dos insumos com o servidor `9703f56` diretamente no Git. Os testes de publicação continuam exigindo o recibo do piloto.
+**[Piloto físico iniciado](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json). Próxima etapa após reiniciar o notebook.** O MSI 1.0.0 retornou 0 e os dois executáveis conferem com o manifesto. O serviço está automático e ativo. O inventário chegou e o mesmo cadastro confirmou a política v3, idêntica à v2. Os dois bloqueios foram preservados. A página HTTPS de teste respondeu com TLS 1.3. Os repositórios de raízes permaneceram iguais.
+
+Após reiniciar, conferir a hora de inicialização, o serviço, o watchdog, as raízes, o inventário, a política e o TLS. Confirmar a emissão de eventos no modo aplicável e definir o estado final antes da remoção controlada. Não repetir a instalação.
+
+**Aceites no Edge e no painel concluídos.** O [servidor e o painel atualizados](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) passaram em ambiente isolado. O MSI continua em `bf380b2`. O validador em `e23f940` confere a equivalência dos insumos com o servidor `9703f56` diretamente no Git. Os testes de publicação continuam exigindo o recibo do piloto.
 
 A primeira imagem atualizada tinha CRLF na migração 008, divergente do banco local. A imagem revista conserva CRLF nos scripts 001 a 007 e LF no 008. As oito somas conferiram. A segunda execução das migrações não aplicou alterações. O arquivo aprovado começa com `31c35651` no SHA-256. A revisão original e as tentativas anteriores estão preservadas. O servidor em uso não foi substituído.
 
-Antes de retomar o piloto, confira o estado do agente e a atualidade do backup. O operador optou por preservar os dois bloqueios web e testar uma política equivalente. Foram conferidos o cadastro, o acesso administrativo, os oito arquivos do backup protegido e a página de bloqueio com TLS. A primeira solicitação de elevação para atualizar o agente terminou antes do MSI. A instalação permaneceu em 0.1.0. Não publicar antes do piloto, da revisão e das verificações integradas.
+Antes de retomar o piloto, confira o estado do agente e a atualidade do backup. O operador optou por preservar os dois bloqueios web e testar uma política equivalente. Foram conferidos o cadastro, o acesso administrativo, os oito arquivos do backup protegido e a página de bloqueio com TLS. A primeira elevação foi cancelada antes do MSI. A segunda atualizou o agente no mesmo cadastro. Não publicar antes do piloto, da revisão e das verificações integradas.
 
 ## Retomada — 22/12/2026
 
