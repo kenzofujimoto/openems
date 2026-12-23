@@ -10,6 +10,8 @@ describe("authentication", () => {
     server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({ detail: "authentication required" }, { status: 401 })));
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
+    expect(screen.getByText("OpenEMS")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("keeps credential errors visible and signs in with valid credentials", async () => {
@@ -179,23 +181,60 @@ describe("block log", () => {
   });
 
   it("lists published categories by group with their attribution", async () => {
+    const user = userEvent.setup();
     renderApp("/policies/web");
     expect(await screen.findByRole("heading", { name: "Filtro web" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     const games = await screen.findByRole("listitem", { name: "Jogos" });
     expect(within(games).getByText("2.104 domínios")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Consumo de banda e lazer" })).toBeInTheDocument();
     expect(screen.getByText(/CC BY-SA 4.0/)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Domínios" }));
     expect(screen.getByRole("table", { name: "Regras de domínio" })).toBeInTheDocument();
   });
 
   it("explains when the server publishes no categories", async () => {
+    const user = userEvent.setup();
     server.use(http.get("*/api/v1/categories", () => HttpResponse.json({ detail: "Not Found" }, { status: 404 })));
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     expect(await screen.findByText("Nenhuma categoria publicada no servidor.")).toBeInTheDocument();
   });
 });
 
 describe("navigation", () => {
+  it("identifies the console and lets keyboard users collapse and reopen the policy links", async () => {
+    const user = userEvent.setup();
+    renderApp("/policies/web");
+    const nav = within(await screen.findByRole("navigation", { name: "Principal" }));
+    const header = within(screen.getByRole("banner", { name: "OpenEMS" }));
+    expect(header.getByText("OpenEMS")).toBeInTheDocument();
+    expect(header.getByText("Gerenciamento de dispositivos")).toBeInTheDocument();
+    expect(screen.getByText("Políticas / Filtro web")).toBeInTheDocument();
+    const toggle = nav.getByRole("button", { name: "Políticas", expanded: true });
+    expect(nav.getByRole("link", { name: "Filtro web", current: "page" })).toBeInTheDocument();
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(nav.queryByRole("link", { name: "USB" })).toBeNull();
+    await user.keyboard(" ");
+    await user.click(nav.getByRole("link", { name: "USB" }));
+    expect(await screen.findByText("Políticas / USB")).toBeInTheDocument();
+    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("USB");
+  });
+
+  it("keeps the device directory selected on detail pages and closes mobile navigation on selection", async () => {
+    const user = userEvent.setup();
+    renderApp("/endpoints/RSM-SP-001");
+    const nav = within(await screen.findByRole("navigation", { name: "Principal" }));
+    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Dispositivos");
+    await user.click(screen.getByRole("button", { name: "Abrir navegação" }));
+    const mobile = within(screen.getByRole("navigation", { name: "Navegação móvel" }));
+    await user.click(mobile.getByRole("link", { name: "Grupos" }));
+    expect(await screen.findByText("Console / Grupos")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Navegação" })).toBeNull();
+  });
+
   it("opens the implemented USB policy editor", async () => {
     renderApp("/policies/usb");
     expect(await screen.findByRole("heading", { name: "Controle de USB" })).toBeInTheDocument();
