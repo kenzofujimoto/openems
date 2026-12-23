@@ -81,8 +81,8 @@ def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, se
     field.fill("new.example")
     dialog.get_by_label("Tipo", exact=True).select_option("wildcard")
     dialog.get_by_role("button", name="Salvar domínio", exact=True).click()
-    page.get_by_role("button", name="Adicionar domínio", exact=True).click()
-    dialog = page.get_by_role("dialog", name="Adicionar domínio")
+    page.get_by_role("button", name="Regra avançada", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Regra avançada")
     dialog.get_by_label("Domínio", exact=True).fill("safe.new.example")
     dialog.get_by_label("Ação", exact=True).select_option("allow")
     dialog.get_by_role("button", name="Salvar domínio", exact=True).click()
@@ -207,7 +207,7 @@ def test_viewer_has_no_policy_writes_and_mobile_navigation_retains_theme(page, s
     search.clear()
     expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("old.example")
     assert page.get_by_role("button", name="Bloquear site", exact=True).count() == 0
-    assert page.get_by_role("button", name="Adicionar domínio", exact=True).count() == 0
+    assert page.get_by_role("button", name="Regra avançada", exact=True).count() == 0
     assert page.get_by_label("Importar CSV", exact=True).count() == 0
     assert page.get_by_role("button", name="Publicar política", exact=True).count() == 0
     page.set_viewport_size({"width": 390, "height": 844})

@@ -163,7 +163,7 @@ describe("policy editors", () => {
     server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({ username: "reader", role: "viewer", csrf_token: "reader" })));
     renderApp("/policies/web");
     expect(await screen.findByRole("table", { name: "Regras de domínio" })).toHaveTextContent("old.example");
-    expect(screen.queryByRole("button", { name: "Adicionar domínio" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Regra avançada" })).toBeNull();
     expect(screen.queryByLabelText("Importar CSV")).toBeNull();
     expect(screen.queryByRole("button", { name: "Publicar política" })).toBeNull();
     expect(screen.getByLabelText("Buscar domínio")).toBeEnabled();

@@ -17,7 +17,7 @@ it("deletes a row, shows empty state and opens a keyboard accessible editor", as
   expect(screen.getByRole("dialog")).toHaveTextContent("example.net");
   await user.click(screen.getByRole("button",{name:"Remover do rascunho"}));
   expect(screen.getByText(/Nenhuma regra/)).toBeInTheDocument();
-  const add=screen.getByRole("button",{name:"Adicionar domínio"}); add.focus();
+  const add=screen.getByRole("button",{name:"Regra avançada"}); add.focus();
   await user.keyboard("{Enter}");
   expect(screen.getByLabelText("Domínio")).toHaveFocus();
   await user.keyboard("{Escape}");
@@ -27,7 +27,7 @@ it("deletes a row, shows empty state and opens a keyboard accessible editor", as
 
 it("prevents duplicate edits and cancels without changing the table", async () => {
   const user=userEvent.setup(); render(<Table />);
-  await user.click(screen.getByRole("button",{name:"Adicionar domínio"}));
+  await user.click(screen.getByRole("button",{name:"Regra avançada"}));
   await user.type(screen.getByLabelText("Domínio"),"example.net");
   await user.click(screen.getByRole("button",{name:"Salvar domínio"}));
   expect(screen.getByRole("alert")).toHaveTextContent(/já existe/i);

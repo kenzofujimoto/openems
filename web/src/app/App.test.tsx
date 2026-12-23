@@ -61,7 +61,7 @@ describe("dashboard", () => {
   it("summarizes the fleet and recent activity", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Visão geral" })).toBeInTheDocument();
-    const online = await screen.findByRole("group", { name: "Endpoints online" });
+    const online = await screen.findByRole("group", { name: "Dispositivos online" });
     expect(within(online).getByText("9")).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: "Política aplicada" })).getByText("80%")).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: "Bloqueios (7 dias)" })).getByText("2.483")).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("dashboard", () => {
     const user = userEvent.setup();
     renderApp("/");
     expect(await screen.findByText("Não foi possível carregar as estatísticas.")).toBeInTheDocument();
-    expect(within(await screen.findByRole("group", { name: "Endpoints online" })).getByText("9")).toBeInTheDocument();
+    expect(within(await screen.findByRole("group", { name: "Dispositivos online" })).getByText("9")).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(screen.queryByText("Não foi possível carregar as estatísticas.")).not.toBeInTheDocument());
@@ -98,7 +98,7 @@ describe("endpoints", () => {
   it("lists devices, filters by search and opens the detail panel", async () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
-    expect(await screen.findByRole("heading", { name: "Endpoints" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Dispositivos" })).toBeInTheDocument();
     await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
     expect(screen.getAllByRole("row")).toHaveLength(endpoints.length + 1);
 
@@ -141,7 +141,7 @@ describe("block log", () => {
     renderApp("/");
     const blocks = await screen.findByRole("group", { name: "Bloqueios (7 dias)" });
     await waitFor(() => expect(blocks.querySelector("[data-tone]")).not.toBeNull());
-    expect(screen.getByRole("group", { name: "Endpoints online" }).querySelector("[data-tone]")).toBeNull();
+    expect(screen.getByRole("group", { name: "Dispositivos online" }).querySelector("[data-tone]")).toBeNull();
     expect(screen.getByRole("group", { name: "Erros de aplicação" }).querySelector("[data-tone]")).toBeNull();
   });
 

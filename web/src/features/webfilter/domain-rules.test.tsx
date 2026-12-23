@@ -29,8 +29,8 @@ it("migrates allowed rows first, reorders entries and preserves other sections w
 
 it("adds and edits individual domain rules with explicit match type and monitoring", async () => {
   const writes = backend(); const user = userEvent.setup(); renderApp("/policies/web");
-  await user.click(await screen.findByRole("button", { name: "Adicionar domínio" }));
-  const dialog = screen.getByRole("dialog", { name: "Adicionar domínio" });
+  await user.click(await screen.findByRole("button", { name: "Regra avançada" }));
+  const dialog = screen.getByRole("dialog", { name: "Regra avançada" });
   await user.type(within(dialog).getByLabelText("Domínio"), "watch.example");
   await user.selectOptions(within(dialog).getByLabelText("Tipo"), "wildcard");
   await user.selectOptions(within(dialog).getByLabelText("Ação"), "monitor");
