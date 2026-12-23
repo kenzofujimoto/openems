@@ -19,7 +19,8 @@
 | Ações web | [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) na mesma execução. Instalação e remoção MSI 0, raízes restauradas e 70 contêineres conferidos |
 | Resiliência web | [5/5 cenários aprovados](validation/windows-v1-rc2-resilience-2026-12-21.json). Dois reinícios offline, reenvio sem duplicação, saturação e novo registro após expiração do token |
 | Regras de domínio ordenadas | [8/8 cenários aprovados](validation/windows-v1-rc2-ordered-2026-12-21.json). 26 consultas DNS e oito canários, eventos e confirmação de política. Instalação e remoção MSI 0 |
-| SafeSearch e antiburla | [Execuções incompletas](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json). SafeSearch 2/5 e antiburla 5/9 antes do prazo de confirmação no Edge. Faltam a resposta do operador, os testes seguintes e a prova de remoção |
+| SafeSearch no Edge | [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) na segunda rodada. Filtro ativado e bloqueado, atualização do cache e remoção MSI 0 |
+| Antiburla no Edge | [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json) na terceira rodada. Bloqueio HTTPS, DNS seguro desativado por política, recuperação do serviço, parada normal e remoção MSI 0 |
 | Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. Piloto físico pendente |
 | Publicação | Aguardando os critérios operacionais |
 
@@ -36,6 +37,8 @@ Na [segunda rodada de USB](validation/windows-v1-rc2-usb-attempt2-2026-12-22.jso
 A terceira preparação parou após 303 segundos estáveis porque o Windows solicitou reinicialização antes da instalação. Depois do reinício, a quarta rodada passou pelas verificações de estabilidade de 347 e 76 segundos. O servidor recebeu o inventário dentro do prazo original. O bloqueio preservou os dispositivos de entrada e sobreviveu ao reinício offline do serviço. A exceção permitiu o acesso ao pendrive selecionado, o bloqueio por instância impediu o acesso e o modo somente leitura recusou a gravação. Após a liberação e a remoção do MSI, o teste criou, leu e excluiu um arquivo no pendrive.
 
 O monitor do catálogo interrompeu a exportação após oito falhas de leitura. O relatório interno recuperado em 22/12 coincide com o SHA-256 registrado no diagnóstico e com os cinco resultados parciais. O validador do host confirmou os oito cenários, a remoção do agente e a preservação das regras de firewall. A causa da falha de leitura permanece em aberto.
+
+Na [primeira rodada do Edge](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json), o prazo de confirmação expirou. Na [segunda](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json), o SafeSearch passou. A antiburla parou em 7/9 quando uma consulta DNS direta após a parada do serviço não retornou o resultado esperado. O coletor encontrou acesso negado. Em diagnóstico separado, uma nova parada deixou a NRPT vazia, sem filtros do provedor, e as três consultas retornaram código 0. A remoção diagnóstica saiu com 0. A causa original continua em aberto. Somente a [terceira rodada de antiburla](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json) completou o teste original.
 
 O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio isolado confirmou a reinstalação com o binário preservado, a configuração sintética e as permissões originais. O piloto ainda precisa de um backup atualizado da máquina física.
 

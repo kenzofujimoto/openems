@@ -2,6 +2,10 @@
 
 ## Retomada — 22/12/2026
 
+**Edge no RC2 aprovado em duas instâncias separadas.** [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json). O operador confirmou o filtro bloqueado do Google e, na rodada de antiburla aprovada, a página de bloqueio HTTPS e o DNS seguro desligado por política. Os dois testes aprovados terminaram com instalação e remoção MSI 0. As listas de raízes, as regras NRPT, o DNS dos adaptadores e o arquivo `hosts` voltaram ao estado inicial. A pasta de dados permaneceu nos dois convidados. As capturas e os arquivos originais permanecem em armazenamento privado. O resultado anterior de antiburla em 7/9 está preservado na [matriz](ACCEPTANCE.md).
+
+Próximas etapas do [plano](windows-v1-release.md) incluem renovar o backup protegido do agente 0.1.0 e conferir o servidor de origem antes do piloto. Validar a imagem com o painel atualizado antes da publicação.
+
 **[USB físico do RC2 aprovado em 8/8](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json), com remoção MSI 0.** A terceira preparação parou por reinício pendente após 303 segundos estáveis, antes da instalação. Na quarta rodada, as verificações de estabilidade duraram 347 e 76 segundos. O host tinha 1.943 MiB livres na amostra das 17h31min52s de Brasília. O inventário chegou dentro do prazo original de 90 segundos. A diferença de memória entre rodadas não estabelece a causa das falhas anteriores.
 
 A revisão dos cinco arquivos confirmou a identidade do MSI e a igualdade dos hashes dos relatórios interno e exportado. As nove versões de política tiveram confirmação positiva, com duas confirmações da versão 2. O bloqueio de armazenamento persistiu durante o reinício offline do serviço sem desativar os dispositivos de entrada. O agente aplicou a exceção, o bloqueio por instância e o modo somente leitura. O evento chegou ao servidor. A liberação final foi confirmada na versão 9. Após a remoção, o pendrive aceitou gravação, leitura e exclusão. Os arquivos originais estão preservados fora do compartilhamento.

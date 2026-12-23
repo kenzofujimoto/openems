@@ -1,6 +1,6 @@
 # Piloto local no Windows
 
-**O piloto do 1.0.0 RC2 aguarda os aceites em ambiente descartável.** Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows e o servidor com painel vêm da revisão `bf380b2`. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
+**O 1.0.0 RC2 passou nos testes em ambiente descartável.** O piloto físico exige um novo backup protegido e a conferência do cadastro original. Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows e o servidor com painel vêm da revisão `bf380b2`. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
 
 ## Conferir o instalador
 

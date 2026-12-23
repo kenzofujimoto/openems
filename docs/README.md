@@ -34,7 +34,7 @@
 
 ## Homologação Windows atual
 
-O **1.0.0 RC2** passou nas [verificações automatizadas](../validation/windows-ci-bf380b2-review-2026-12-21.json). A [matriz de aceite](../ACCEPTANCE.md) separa os testes operacionais pendentes dos resultados de versões anteriores. A [recuperação isolada](../validation/windows-v1-rc2-recovery-2026-12-21.json) passou após reinício real. O [USB físico passou em 8/8](../validation/windows-v1-rc2-usb-attempt4-2026-12-22.json). A publicação oficial aguarda os testes no Edge e o piloto físico.
+O **1.0.0 RC2** passou nas [verificações automatizadas](../validation/windows-ci-bf380b2-review-2026-12-21.json). A [matriz de aceite](../ACCEPTANCE.md) separa os testes operacionais pendentes dos resultados de versões anteriores. A [recuperação isolada](../validation/windows-v1-rc2-recovery-2026-12-21.json) passou após reinício real. O [USB físico passou em 8/8](../validation/windows-v1-rc2-usb-attempt4-2026-12-22.json). No Edge, o agente passou em [5/5 cenários de SafeSearch](../validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) e [9/9 de antiburla](../validation/windows-v1-rc2-edge-attempt3-2026-12-22.json). A publicação ainda depende do piloto físico e da validação do painel atualizado na imagem do servidor.
 
 - Consulte o [recibo dos pacotes](../validation/windows-v1-rc2-candidate-2026-12-21.json) para conferir o MSI e a imagem do servidor.
 - Leia o [plano de lançamento](../windows-v1-release.md) e o [guia do piloto](local-windows-pilot.md) antes de alterar uma instalação.

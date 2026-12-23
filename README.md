@@ -71,7 +71,9 @@ flowchart LR
 
 **Windows RC2** · [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) · [8/8 regras ordenadas](validation/windows-v1-rc2-ordered-2026-12-21.json) · [5/5 testes de resiliência](validation/windows-v1-rc2-resilience-2026-12-21.json) · [8/8 verificações do catálogo](validation/windows-v1-rc2-catalog-2026-12-22.json) · [10/10 verificações de aplicativos](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) · [8/8 verificações de USB físico](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json)
 
-O instalador em teste está sem assinatura. A primeira versão oficial ainda depende da validação no Edge e do [piloto físico](docs/local-windows-pilot.md).
+**Edge no Windows Sandbox** · [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json)
+
+O instalador está sem assinatura de distribuição. O [piloto físico](docs/local-windows-pilot.md) e a validação do painel atualizado na imagem do servidor ainda estão pendentes.
 
 Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](roadmap-v2.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 
