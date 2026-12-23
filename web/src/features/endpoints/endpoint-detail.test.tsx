@@ -30,6 +30,36 @@ function backend() {
 }
 
 describe("endpoint detail page", () => {
+  it("distinguishes an invalid response from a missing machine and supports retry", async () => {
+    backend();
+    server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json({ error: "invalid data" }), { once: true }));
+    const user = userEvent.setup();
+    renderApp("/endpoints/RSM-SP-001");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Resposta inválida do servidor.");
+    expect(screen.queryByText("Máquina não encontrada")).toBeNull();
+    await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
+    expect(await screen.findByRole("heading", { name: "NB-FINANCEIRO-01" })).toBeVisible();
+  });
+
+  it.each(["endpoints", "profiles"])("pauses detail moves after a failed %s refresh", async key => {
+    backend();
+    const user = userEvent.setup();
+    const { queryClient } = renderApp("/endpoints/RSM-SP-001");
+    await user.click(await screen.findByRole("tab", { name: "Política" }));
+    const move = await screen.findByRole("button", { name: "Mover máquina" });
+    await waitFor(() => expect(move).toBeEnabled());
+    const path = key === "endpoints" ? "endpoints/index" : "profiles";
+    server.use(http.get(`*/api/v1/${path}`, () => HttpResponse.error(), { once: true }));
+    await queryClient.refetchQueries({ queryKey: [key] });
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Sem conexão com o servidor.");
+    expect(screen.getByText(/1 domínio bloqueado/)).toBeVisible();
+    expect(move).toBeDisabled();
+    await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
+    await waitFor(() => expect(move).toBeEnabled());
+  });
+
   it("opens from the endpoint list and summarizes the machine and its group", async () => {
     backend();
     const user = userEvent.setup();
