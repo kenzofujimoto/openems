@@ -101,9 +101,22 @@ def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, se
         ["domain", "type", "action"], ["safe.new.example", "simple", "allow"],
         ["new.example", "wildcard", "block"], ["watch.example", "simple", "monitor"],
     ]
+    publish = page.get_by_role("button", name="Publicar política", exact=True)
+    publish.click()
+    review = page.get_by_role("dialog")
+    expect(review).to_contain_text("Default")
+    page.keyboard.press("Escape")
+    expect(review).not_to_be_visible()
+    expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("watch.example")
+    publish.click()
+    confirm = review.get_by_role("button", name="Confirmar publicação", exact=True)
+    expect(confirm).to_be_visible()
+    original = next(item for item in client.get("/api/v1/profiles").json() if item["vdom"] == "Default")
+    assert original["version"] == 1
     with page.expect_request(re.compile(r"/api/v1/profiles/Default$")) as request:
-        page.get_by_role("button", name="Publicar política", exact=True).click()
-    assert request.value.headers.get("x-csrf-token") and request.value.headers.get("if-match")
+        confirm.click()
+    assert request.value.headers.get("x-csrf-token")
+    assert request.value.headers.get("if-match") == original["digest"]
     expect(page.get_by_role("status")).to_contain_text("v2 publicado")
     profile = next(item for item in client.get("/api/v1/profiles").json() if item["vdom"] == "Default")
     assert profile["body"]["web_filter"]["domain_rules"] == [
@@ -114,6 +127,27 @@ def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, se
     assert profile["body"]["web_filter"]["blocked"] == []
     assert profile["body"]["app_control"] == {"blocked": ["legacy.exe"]}
     assert profile["body"]["usb_control"] == {"default_action": "allow", "rules": []}
+
+
+def test_simple_site_block_survives_tab_changes_and_preserves_legacy_rules(page, server):
+    _, origin, client, _ = server
+    login(page, origin, path="/panel/policies/web")
+    expect(page.get_by_role("tab", name="Domínios", exact=True, selected=True)).to_be_visible()
+    page.get_by_role("button", name="Bloquear site", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Bloquear site")
+    dialog.get_by_label("Domínio", exact=True).fill("www.NEW.example")
+    dialog.get_by_role("button", name="Adicionar ao rascunho", exact=True).click()
+    for tab in ("Categorias", "SafeSearch", "Horários", "Domínios"):
+        page.get_by_role("tab", name=tab, exact=True).click()
+        expect(page.get_by_role("tab", selected=True)).to_have_accessible_name(tab)
+    expect(page.get_by_role("row").filter(has_text="new.example")).to_contain_text("Rascunho")
+    page.get_by_role("button", name="Publicar política", exact=True).click()
+    page.get_by_role("button", name="Confirmar publicação", exact=True).click()
+    expect(page.get_by_role("status")).to_contain_text("v2 publicado")
+    profile = next(item for item in client.get("/api/v1/profiles").json() if item["vdom"] == "Default")
+    assert profile["body"]["web_filter"]["blocked"] == ["old.example", "new.example"]
+    page.reload()
+    expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("new.example")
 
 
 def test_real_rule_editor_roundtrips_condition_types(page, server):
@@ -161,7 +195,13 @@ def test_viewer_has_no_policy_writes_and_mobile_navigation_retains_theme(page, s
     _, origin, _, _ = server
     login(page, origin, "reader", "reader-test-password", "/panel/policies/web")
     expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("old.example")
-    expect(page.get_by_role("textbox", name="Buscar domínio", exact=True)).to_be_disabled()
+    search = page.get_by_label("Buscar domínio", exact=True)
+    expect(search).to_be_enabled()
+    search.fill("other.example")
+    expect(page.get_by_role("row").filter(has_text="old.example")).to_have_count(0)
+    search.clear()
+    expect(page.get_by_role("table", name="Regras de domínio")).to_contain_text("old.example")
+    assert page.get_by_role("button", name="Bloquear site", exact=True).count() == 0
     assert page.get_by_role("button", name="Adicionar domínio", exact=True).count() == 0
     assert page.get_by_label("Importar CSV", exact=True).count() == 0
     assert page.get_by_role("button", name="Publicar política", exact=True).count() == 0
