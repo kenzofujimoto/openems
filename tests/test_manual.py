@@ -31,6 +31,7 @@ def test_public_assets_have_descriptions_and_printable_captions():
         for figure in re.findall(r"<figure[^>]*>(.*?)</figure>", content, re.DOTALL):
             image = re.search(r"!\[[^\]]+\]\(images/([\w-]+)\.png\)", figure)
             assert image and re.search(r"<figcaption>.+</figcaption>", figure), page
+            assert (MANUAL / "images" / f"{image[1]}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
             assets.add(image[1])
     assert assets >= {"overview", "devices", "groups", "web", "block", "review", "apps", "usb"}
 
@@ -44,3 +45,13 @@ def test_streaming_example_imports_base_domains_in_wildcard_mode():
         {"domain": domain, "type": "wildcard", "action": "allow"}
         for domain in ("youtube.com", "ytimg.com", "googlevideo.com")
     ]
+
+
+
+def test_blocking_walkthrough_separates_hosts_from_dns_and_checks_restoration():
+    walkthrough = (MANUAL / "youtube.md").read_text(encoding="utf-8")
+    for step in ("Bloquear site", "youtube.com", "Chrome", "Firefox", "example.org", "Windows Sandbox", "hosts"):
+        assert step in walkthrough
+    categories = (MANUAL / "categorias.md").read_text(encoding="utf-8")
+    for domain in ("www.ebay.com", "www.youtube.com", "steamcommunity.com", "store.steampowered.com"):
+        assert domain in categories
