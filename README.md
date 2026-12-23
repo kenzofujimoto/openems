@@ -6,7 +6,7 @@
 [![Security da main](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-26725D)](LICENSE)
 
-[Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+[Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
 
 ![Painel de demonstração do OpenEMS com métricas de aplicação de políticas e gráfico de bloqueios por dia](docs/assets/panel-overview-demo.png)
 
@@ -64,18 +64,18 @@ flowchart LR
 
 | Plataforma ou integração | Situação |
 | --- | --- |
-| Windows | **1.0.0 RC2 em homologação.** [Pacotes e hashes](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Critérios de lançamento](ACCEPTANCE.md) |
+| Windows | **1.0.0 x64** · Windows 11 Pro e Enterprise Evaluation · [Instalação e recuperação](docs/local-windows-pilot.md) [Pacotes e hashes](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Critérios de lançamento](ACCEPTANCE.md) |
 | Linux | Agente e empacotamento disponíveis para avaliação. Aceite operacional em VM pendente. |
 | macOS | Implementação parcial. Network Extension e Endpoint Security em aberto. |
 | Extensão de navegador | Integração opcional com o agente em desenvolvimento. Depende do broker nativo. |
 
-**Windows RC2** · [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) · [8/8 regras ordenadas](validation/windows-v1-rc2-ordered-2026-12-21.json) · [5/5 testes de resiliência](validation/windows-v1-rc2-resilience-2026-12-21.json) · [8/8 verificações do catálogo](validation/windows-v1-rc2-catalog-2026-12-22.json) · [10/10 verificações de aplicativos](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) · [8/8 verificações de USB físico](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json)
+**Aceites do agente Windows** · [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) · [8/8 regras ordenadas](validation/windows-v1-rc2-ordered-2026-12-21.json) · [5/5 testes de resiliência](validation/windows-v1-rc2-resilience-2026-12-21.json) · [8/8 verificações do catálogo](validation/windows-v1-rc2-catalog-2026-12-22.json) · [10/10 verificações de aplicativos](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) · [8/8 verificações de USB físico](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json)
 
 **Edge no Windows Sandbox** · [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json)
 
 **Servidor e painel** · [Imagem `9703f56` validada em ambiente isolado](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json). O login, a publicação de política e a persistência passaram com PostgreSQL e Redis.
 
-O instalador está sem assinatura de distribuição. O [piloto físico](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) confirmou a atualização, o inventário e a política. [Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) com os dois bloqueios HTTPS ativos. Faltam a remoção controlada, a reinstalação e a revisão final.
+O instalador está sem assinatura de distribuição. O [piloto físico](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) confirmou a atualização, o inventário e a política. [Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) com os dois bloqueios HTTPS ativos. [Remoção e reinstalação](validation/windows-v1-rc2-pilot-2026-12-23.json) concluídas com código MSI 0. O cadastro e a política foram preservados.
 
 Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](roadmap-v2.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 

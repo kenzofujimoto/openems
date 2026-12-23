@@ -1,6 +1,10 @@
 # Piloto local no Windows
 
-**O 1.0.0 RC2 passou nos testes em ambiente descartável.** O piloto físico exige um novo backup protegido e a conferência do cadastro original. Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows vem de `bf380b2`. A [imagem do servidor com o painel atualizado](../validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) vem de `9703f56`. Verifique os oito hashes em `schema_migrations` antes de atualizar um banco existente. A imagem validada usa CRLF nos scripts 001 a 007 e LF no 008. Se houver divergência, preserve o histórico e investigue os arquivos originais. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
+**OpenEMS 1.0.0 x64** · [Piloto físico no Windows 11 Pro](../validation/windows-v1-rc2-pilot-2026-12-23.json) · [Testes em VM](vm-acceptance-guide.md) · [Downloads](https://github.com/kenzofujimoto/openems-server/releases)
+
+O piloto usou Windows 11 Pro x64 e a VM usou Windows 11 Enterprise Evaluation. O aceite não cobre outras edições do Windows. A imagem do servidor é Linux amd64.
+
+O piloto físico exige um novo backup protegido e a conferência do cadastro original. Confira a [matriz](../ACCEPTANCE.md) antes de instalar. O agente Windows vem de `bf380b2`. A [imagem do servidor com o painel atualizado](../validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) vem de `9703f56`. Verifique os oito hashes em `schema_migrations` antes de atualizar um banco existente. A imagem validada usa CRLF nos scripts 001 a 007 e LF no 008. Se houver divergência, preserve o histórico e investigue os arquivos originais. O instalador está sem assinatura de distribuição. A versão 1.0.1 serve exclusivamente para testar a atualização no laboratório.
 
 ## Conferir o instalador
 
@@ -50,4 +54,10 @@ Após o reinício do Windows, confira novamente serviço, inventário, política
 4. Confira o retorno do MSI, a ausência do serviço, watchdog e processos do agente, as regras gerenciadas de DNS e firewall, o hosts original e a ausência da raiz do OpenEMS.
 5. Compare as leituras finais com o baseline e registre diferenças externas separadamente para investigação. A guarda do aceite exige a igualdade exata das raízes.
 
-O pacote de laboratório atual está sem assinatura de distribuição. O piloto local deve registrar a origem e os hashes dos arquivos usados. Uma futura assinatura pública terá um recibo próprio e uma nova verificação do instalador assinado.
+## Reinstalar preservando o cadastro
+
+Se o objetivo for voltar à política vigente, mantenha uma cópia protegida dos dados e reserve uma janela para a interrupção dos bloqueios. No piloto, o MSI removeu o serviço, a tarefa e a autoridade local. A configuração e o estado permaneceram em disco. Antes de reinstalar, confira a integridade desses arquivos e a identidade do servidor. Se houver diferenças, interrompa o procedimento e recorra ao backup. Uma remoção do MSI não apaga todos os dados do dispositivo.
+
+No piloto em modo hosts, a reinstalação usou a origem original em `SERVER`, com `BLOCKPAGE=1 BLOCKPAGEHTTPS=1` e sem convite novo. Não ative o modo DNS nem a antiburla durante a recuperação de um dispositivo que não os usava. O MSI gera uma nova autoridade HTTPS. Confira a ausência da raiz anterior, a igualdade das demais raízes e a cadeia de confiança das páginas locais. Exija nova confirmação da política, o inventário no mesmo cadastro e os dois binários correspondentes ao manifesto.
+
+O instalador está sem assinatura de distribuição. O piloto local deve registrar a origem e os hashes dos arquivos usados. Uma futura assinatura pública terá um recibo próprio e uma nova verificação do instalador assinado.

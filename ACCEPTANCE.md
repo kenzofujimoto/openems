@@ -2,7 +2,7 @@
 
 ## Estado vigente — 23/12/2026
 
-**OpenEMS 1.0.0 está em homologação com o RC2.** O MSI foi congelado em `bf380b2`. A imagem atualizada do servidor e do painel vem de `9703f56`. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
+**OpenEMS 1.0.0 passou nos 11 aceites operacionais com os artefatos do RC2.** O MSI foi congelado em `bf380b2`. A imagem atualizada do servidor e do painel vem de `9703f56`. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
 
 [Identidade dos artefatos](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Execuções no GitHub](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Plano de lançamento](windows-v1-release.md) · [Retomada](HANDOFF.md)
 
@@ -21,8 +21,8 @@
 | Regras de domínio ordenadas | [8/8 cenários aprovados](validation/windows-v1-rc2-ordered-2026-12-21.json). 26 consultas DNS e oito canários, eventos e confirmação de política. Instalação e remoção MSI 0 |
 | SafeSearch no Edge | [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) na segunda rodada. Filtro ativado e bloqueado, atualização do cache e remoção MSI 0 |
 | Antiburla no Edge | [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json) na terceira rodada. Bloqueio HTTPS, DNS seguro desativado por política, recuperação do serviço, parada normal e remoção MSI 0 |
-| Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. [Piloto iniciado](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) com MSI 0, inventário e confirmação da política equivalente. [Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) com inventário, política v3 e duas páginas HTTPS válidas. Remoção e reinstalação pendentes |
-| Publicação | Aguardando os critérios operacionais |
+| Recuperação e piloto físico | [Recuperação isolada aprovada](validation/windows-v1-rc2-recovery-2026-12-21.json) após reinício real com o MSI anterior e o executável preservado. [Piloto iniciado](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) com MSI 0, inventário e confirmação da política equivalente. [Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) com inventário, política v3 e duas páginas HTTPS válidas. [Remoção e reinstalação](validation/windows-v1-rc2-pilot-2026-12-23.json) com MSI 0, mesmo cadastro e dois bloqueios ativos |
+| Publicação | [Pacotes e notas de versão](https://github.com/kenzofujimoto/openems-server/releases) · Somente o MSI de produção e a imagem Linux amd64 validada acompanham os manifestos e as somas |
 
 A [primeira rodada de aplicativos](validation/windows-v1-rc2-applications-attempt1-2026-12-22.json) parou no inventário (0/10). A [segunda](validation/windows-v1-rc2-applications-attempt2-2026-12-22.json) parou no HTTPS inicial (2/10). Na [terceira rodada](validation/windows-v1-rc2-applications-attempt3-2026-12-22.json), o relatório final registrou as três confirmações corretas, mas o teste não reconheceu a segunda dentro de 90 segundos. O servidor recebeu a segunda confirmação 91,158 s após a terceira verificação. O início exato da espera não foi registrado. Faltou verificar o bloqueio seletivo, a liberação da rede e as regras de execução.
 
@@ -41,6 +41,8 @@ O monitor do catálogo interrompeu a exportação após oito falhas de leitura. 
 Na [primeira rodada do Edge](validation/windows-v1-rc2-edge-attempt1-2026-12-21.json), o prazo de confirmação expirou. Na [segunda](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json), o SafeSearch passou. A antiburla parou em 7/9 quando uma consulta DNS direta após a parada do serviço não retornou o resultado esperado. O coletor encontrou acesso negado. Em diagnóstico separado, uma nova parada deixou a NRPT vazia, sem filtros do provedor, e as três consultas retornaram código 0. A remoção diagnóstica saiu com 0. A causa original continua em aberto. Somente a [terceira rodada de antiburla](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json) completou o teste original.
 
 O executável instalado da versão 0.1.0 difere do conteúdo do MSI em cache. O ensaio isolado confirmou a reinstalação com o binário preservado, a configuração sintética e as permissões originais. O backup protegido foi renovado e os oito arquivos copiados foram verificados. Antes do reinício, os hashes dos executáveis e a versão do MSI foram verificados localmente. O servidor mantém o campo de versão vazio. Após o reinício, a consulta elevada confirmou a execução do watchdog com código 0. O modo hosts preservou os dois bloqueios. Não houve novos lotes de eventos web no servidor durante a observação.
+
+Na remoção física, o MSI retirou a raiz do agente de ambos os repositórios, preservou as outras 60 raízes e deixou intactos os bytes externos ao trecho gerenciado do hosts. O serviço, o processo de sessão e a tarefa de recuperação saíram. DNS, NRPT e firewall conferiram. Após a reinstalação, o agente criou uma nova raiz e os dois repositórios voltaram a 61 entradas. As duas páginas HTTPS usaram a nova raiz. Uma leitura intermediária do hosts divergiu do backup. As comparações seguintes coincidiram byte a byte. A causa da divergência transitória permanece em aberto. O servidor confirmou a política v3 e recebeu novo inventário no cadastro original.
 
 ## Histórico do RC1
 
