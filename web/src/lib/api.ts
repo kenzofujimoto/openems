@@ -1,20 +1,47 @@
 import type { z } from "zod";
 
+type FailureKind = "http" | "network" | "invalid";
+
 export class ApiError extends Error {
   readonly status: number;
+  readonly kind: FailureKind;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, kind: FailureKind = "http") {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.kind = kind;
   }
 }
 
-let csrfToken: string | null = null;
+export function apiFailureMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.kind === "network") return "Sem conexão com o servidor.";
+    if (error.kind === "invalid") return "Resposta inválida do servidor.";
+    if (error.status === 401) return "Sessão expirada.";
+    if (error.status === 403) return "Acesso negado.";
+  }
+  return "O servidor não pôde concluir a solicitação.";
+}
 
-/** The CSRF token accompanies every cookie-authenticated write. */
-export function setCsrfToken(token: string | null): void {
-  csrfToken = token;
+const LOGIN_PATH = "/api/v1/auth/login";
+const SESSION_PATH = "/api/v1/auth/session";
+let session: { csrfToken: string; controller: AbortController } | null = null;
+let onExpired: (() => void) | undefined;
+
+/** Each authenticated request belongs to one session, including writes and binary downloads. */
+export function setCsrfToken(csrfToken: string | null): void {
+  if (csrfToken === session?.csrfToken) return;
+  session?.controller.abort();
+  session = csrfToken ? { csrfToken, controller: new AbortController() } : null;
+}
+
+export function watchSessionExpiry(handler: () => void) {
+  onExpired = handler;
+  return () => {
+    onExpired = undefined;
+    setCsrfToken(null);
+  };
 }
 
 interface RequestOptions {
@@ -36,14 +63,19 @@ async function errorDetail(response: Response): Promise<string> {
   return `Request failed (${response.status})`;
 }
 
-export async function apiFetch<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}): Promise<T> {
+async function request(path: string, options: RequestOptions): Promise<Response> {
+  const current = path === LOGIN_PATH ? null : session;
+  if (onExpired && !current && path !== LOGIN_PATH && path !== SESSION_PATH) {
+    throw new ApiError(401, "Authentication required");
+  }
   const method = options.method ?? "GET";
   const headers = new Headers(options.headers);
-  headers.set("Accept", "application/json");
   if (method !== "GET") {
-    if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+    if (current) headers.set("X-CSRF-Token", current.csrfToken);
     if (options.json !== undefined) headers.set("Content-Type", "application/json");
   }
+  const sessionSignal = current?.controller.signal;
+  const signal = sessionSignal && options.signal ? AbortSignal.any([sessionSignal, options.signal]) : sessionSignal ?? options.signal;
   let response: Response;
   try {
     response = await fetch(path, {
@@ -51,25 +83,34 @@ export async function apiFetch<T>(path: string, schema: z.ZodType<T>, options: R
       headers,
       credentials: "same-origin",
       body: options.json === undefined ? undefined : JSON.stringify(options.json),
-      signal: options.signal,
+      signal,
     });
   } catch {
-    throw new ApiError(0, "Server unreachable");
+    signal?.throwIfAborted();
+    throw new ApiError(0, "Server unreachable", "network");
   }
-  if (!response.ok) throw new ApiError(response.status, await errorDetail(response));
+  signal?.throwIfAborted();
+  if (!response.ok) {
+    const detail = await errorDetail(response);
+    // A delayed response from a previous account must never end a new session.
+    if (response.status === 401 && current && session === current) onExpired?.();
+    throw new ApiError(response.status, detail);
+  }
+  return response;
+}
+
+export async function apiFetch<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set("Accept", "application/json");
+  const response = await request(path, { ...options, headers });
   const parsed = schema.safeParse(await response.json().catch(() => undefined));
-  if (!parsed.success) throw new ApiError(0, "Unexpected server response");
+  if (!parsed.success) throw new ApiError(0, "Unexpected server response", "invalid");
   return parsed.data;
 }
 
 /** Same-origin authenticated binary download, used for the one-time installer bundle. */
 export async function apiDownload(path: string, filename: string, json: unknown): Promise<void> {
-  const headers = new Headers({ "Content-Type": "application/json" });
-  if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
-  let response: Response;
-  try { response = await fetch(path, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify(json) }); }
-  catch { throw new ApiError(0, "Server unreachable"); }
-  if (!response.ok) throw new ApiError(response.status, await errorDetail(response));
+  const response = await request(path, { method: "POST", json });
   const url = URL.createObjectURL(await response.blob());
   try { const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); }
   finally { URL.revokeObjectURL(url); }

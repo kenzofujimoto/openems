@@ -11,20 +11,23 @@ function loginMessage(error: unknown): string {
   return "Não foi possível entrar. Tente de novo.";
 }
 
-export function LoginPage() {
+export function LoginPage({ expired, onAttempt }: { expired: boolean; onAttempt: () => void }) {
   const login = useLogin();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    onAttempt();
     login.mutate({ username, password });
   }
 
   return (
     <form onSubmit={submit} className="mx-auto mt-[12dvh] max-w-sm rounded-card border border-line border-t-4 border-t-brand bg-surface p-6 shadow-sm" noValidate>
       <h1 className="text-xl font-semibold text-ink">Entrar</h1>
-      <p className="mt-1 text-sm text-ink-muted">Use sua conta para acessar o painel.</p>
+      <p role="status" className="mt-1 text-sm text-ink-muted">
+        {expired ? "Sua sessão expirou. Entre novamente para continuar." : "Use sua conta para acessar o painel."}
+      </p>
       <label className="mt-6 block text-sm font-medium text-ink-soft" htmlFor="username">Usuário</label>
       <input
         id="username"

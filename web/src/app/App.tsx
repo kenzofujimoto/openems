@@ -23,11 +23,12 @@ import { EventsPage, AuditPage } from "@/features/management/RecordsPages";
 import { GroupsPage } from "@/features/management/GroupsPage";
 import { SettingsPage } from "@/features/management/SettingsPage";
 import { WebFilterPage } from "@/features/webfilter/WebFilterPage";
-import { useSession } from "@/lib/queries";
+import { apiFailureMessage } from "@/lib/api";
+import { usePanelSession } from "@/lib/queries";
 
 function Shell() {
-  const session = useSession();
-  const account = session.isSuccess ? session.data : null;
+  const { session, expired, dismissExpiry } = usePanelSession();
+  const account = session.data;
   return (
     <div className="flex min-h-dvh flex-col">
       <header aria-label="OpenEMS" className="sticky top-0 z-30 flex h-[49px] items-center justify-between gap-2 bg-brand px-2 text-white sm:px-5">
@@ -52,16 +53,17 @@ function Shell() {
         <main className="min-w-0 flex-1 p-2.5 md:p-3 lg:px-[19px] lg:pt-[15px] lg:pb-5">
           {session.isPending ? (
             <p role="status" className="mt-24 text-center text-sm text-ink-muted">Carregando…</p>
-          ) : session.isError ? (
+          ) : session.isError && !account ? (
             <div className="mx-auto mt-24 max-w-md">
-              <ErrorNotice message="Não foi possível conectar ao servidor." onRetry={() => void session.refetch()} />
+              <ErrorNotice message={apiFailureMessage(session.error)} onRetry={() => void session.refetch()} />
             </div>
           ) : account ? (
             <>
+              {session.isError && <ErrorNotice message={apiFailureMessage(session.error)} onRetry={() => void session.refetch()} />}
               <Breadcrumb />
               <Outlet />
             </>
-          ) : <LoginPage />}
+          ) : <LoginPage expired={expired} onAttempt={dismissExpiry} />}
         </main>
       </div>
     </div>

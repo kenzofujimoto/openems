@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiFetch, setCsrfToken } from "./api";
+import { ApiError, apiFetch, setCsrfToken, watchSessionExpiry } from "./api";
 import {
   categoriesSchema,
   endpointSchema,
@@ -19,6 +20,31 @@ import {
 
 const SESSION_KEY = ["session"] as const;
 
+function clearSession(client: QueryClient) {
+  setCsrfToken(null);
+  void client.cancelQueries();
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+  client.getMutationCache().clear();
+  client.setQueryData(SESSION_KEY, null);
+  try {
+    window.sessionStorage.removeItem("openems.policy-group");
+  } catch {
+    // Storage may be disabled by the browser.
+  }
+}
+
+/** Only the shell owns the expiry handler, regardless of how many components read the session. */
+export function usePanelSession() {
+  const client = useQueryClient();
+  const session = useSession();
+  const [expired, setExpired] = useState(false);
+  useEffect(() => watchSessionExpiry(() => {
+    clearSession(client);
+    setExpired(true);
+  }), [client]);
+  return { session, expired, dismissExpiry: () => setExpired(false) };
+}
+
 export function useSession() {
   return useQuery({
     queryKey: SESSION_KEY,
@@ -32,16 +58,21 @@ export function useSession() {
         throw error;
       }
     },
-    staleTime: Infinity,
+    staleTime: 30_000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: (query) => query.state.data ? "always" : false,
+    refetchOnReconnect: (query) => Boolean(query.state.data),
   });
 }
 
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
+    gcTime: 0,
     mutationFn: (credentials: { username: string; password: string }) =>
       apiFetch("/api/v1/auth/login", sessionSchema, { method: "POST", json: credentials }),
     onSuccess: (session) => {
+      queryClient.getMutationCache().clear();
       setCsrfToken(session.csrf_token);
       queryClient.setQueryData(SESSION_KEY, session);
     },
@@ -52,12 +83,7 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => apiFetch("/api/v1/auth/logout", z.object({ ok: z.boolean() }), { method: "POST" }),
-    onSettled: () => {
-      // Drop every cached record so the next account never sees stale data.
-      setCsrfToken(null);
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
-      queryClient.setQueryData(SESSION_KEY, null);
-    },
+    onSettled: () => clearSession(queryClient),
   });
 }
 
