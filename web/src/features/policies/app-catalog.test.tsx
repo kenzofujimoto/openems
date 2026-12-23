@@ -44,17 +44,56 @@ describe("application catalog", () => {
     const user = userEvent.setup();
     renderApp("/policies/apps");
     const section = await screen.findByRole("region", { name: "Catálogo de aplicativos" });
+    expect(screen.getByRole("tab", { name: "Catálogo", selected: true })).toBeVisible();
     expect(await within(section).findByText(/377 apps/)).toBeInTheDocument();
     expect(within(section).getByText(/2 máquinas/)).toBeInTheDocument();
     expect(within(section).getByRole("radio", { name: "Bloquear P2P e torrent" })).toBeChecked();
+    await user.click(screen.getByRole("tab", { name: "Avançado" }));
+    expect(screen.getByDisplayValue(manual.value)).toBeVisible();
     expect(screen.queryByDisplayValue(generated.value)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Catálogo" }));
     await user.click(within(section).getByRole("radio", { name: "Bloquear Jogos" }));
     await user.type(within(section).getByLabelText("Buscar aplicativo"), "steam");
     await user.click(await within(section).findByRole("radio", { name: "Permitir Steam" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    expect(writes).toEqual([]);
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.app_catalog).toEqual({ actions: { "category:p2p": "block", "category:games": "block", "app:Valve.Steam": "allow" }, generated: {} });
     expect((writes[0]?.app_control as { execution_rules: unknown[] }).execution_rules).toEqual([manual]);
+  });
+
+  it("keeps individual decisions visible after clearing search and lets administrators remove them", async () => {
+    const writes = backend({});
+    const user = userEvent.setup();
+    renderApp("/policies/apps");
+    const search = await screen.findByRole("searchbox", { name: "Buscar aplicativo" });
+    await user.type(search, "steam{Enter}");
+    expect(screen.queryByRole("button", { name: "Confirmar publicação" })).toBeNull();
+    await user.click(await screen.findByRole("radio", { name: "Bloquear Steam" }));
+    await user.clear(search);
+    expect(screen.getByText("Valve.Steam")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Remover regra de Valve.Steam" }));
+    expect(screen.queryByText("Valve.Steam")).toBeNull();
+    expect(writes).toEqual([]);
+  });
+
+  it("lets viewers retry a failed search and inspect rules without editing them", async () => {
+    backend({});
+    server.use(
+      http.get("*/api/v1/auth/session", () => HttpResponse.json({ username: "reader", role: "viewer", csrf_token: "reader" })),
+      http.get("*/api/v1/app_catalog/search", () => new HttpResponse(null, { status: 503 }), { once: true }),
+    );
+    const user = userEvent.setup();
+    renderApp("/policies/apps");
+    const search = await screen.findByLabelText("Buscar aplicativo");
+    expect(search).toBeEnabled();
+    await user.type(search, "st");
+    await user.click(await screen.findByRole("button", { name: "Tentar de novo" }));
+    expect(await screen.findByRole("radio", { name: "Bloquear Steam" })).toBeDisabled();
+    await user.click(screen.getByRole("tab", { name: "Avançado" }));
+    expect(screen.getByLabelText("Processos a encerrar")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Adicionar regra de execução" })).toBeNull();
   });
 
   it("marks Microsoft applications as not blockable", async () => {
@@ -74,6 +113,7 @@ describe("application catalog", () => {
     const section = await screen.findByRole("region", { name: "Catálogo de aplicativos" });
     expect(await within(section).findByText(/catálogo ainda não foi publicado/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]).not.toHaveProperty("app_catalog");
   });
@@ -88,10 +128,13 @@ describe("application catalog network and process decisions", () => {
     renderApp("/policies/apps");
     const section = await screen.findByRole("region", { name: "Catálogo de aplicativos" });
     await within(section).findByText(/377 apps/);
+    await user.click(screen.getByRole("tab", { name: "Avançado" }));
     expect(screen.getByLabelText("Processos a encerrar")).toHaveValue("manual.exe");
     expect(screen.getByLabelText("Aplicativos sem acesso à rede")).toHaveValue("C:\\Manual\\tool.exe");
+    await user.click(screen.getByRole("tab", { name: "Catálogo" }));
     await user.click(within(section).getByRole("radio", { name: "Bloquear rede P2P e torrent" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.app_catalog).toEqual({ actions: { "category:games": "block", "category:p2p": "block_network" },
       generated: { processes: ["steam.exe"], network: ["C:\\Torrent\\qbittorrent.exe"] } });
