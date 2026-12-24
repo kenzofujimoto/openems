@@ -755,17 +755,19 @@ mod resolved_tests {
     #[cfg(unix)]
     #[test]
     fn new_config_parent_is_public_but_existing_modes_and_symlinks_are_never_changed() {
-        use std::os::unix::fs::{PermissionsExt, symlink};
+        use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
         let tmp = tempfile::tempdir().unwrap();
         let path = tmp.path().join("resolved.conf.d");
-        prepare_resolved_directory(&path).unwrap();
+        let owner = tmp.path().metadata().unwrap().uid();
+        prepare_resolved_directory(&path, owner).unwrap();
+        assert!(prepare_resolved_directory(&path, owner.wrapping_add(1)).is_err());
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o755);
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
-        assert!(prepare_resolved_directory(&path).is_err());
+        assert!(prepare_resolved_directory(&path, owner).is_err());
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
         let alias = tmp.path().join("alias");
         symlink(&path, &alias).unwrap();
-        assert!(prepare_resolved_directory(&alias).is_err());
+        assert!(prepare_resolved_directory(&alias, owner).is_err());
         assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
     }
 }
