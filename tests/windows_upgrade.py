@@ -54,6 +54,13 @@ def wait_until(condition, description: str) -> None:
     raise TimeoutError(description)
 
 
+def service_pid(status: str) -> int:
+    match = re.search(r"^\s*PID\s*:\s*([1-9][0-9]*)\s*$", status, re.MULTILINE)
+    if match is None:
+        raise RuntimeError("Cannot verify a running agent process")
+    return int(match[1])
+
+
 def custom_page_visible() -> bool:
     conn = http.client.HTTPConnection("127.0.0.1", 80, timeout=3)
     try:
@@ -112,11 +119,15 @@ def test_upgrade_keeps_enrollment_and_reloads_branding_offline(tmp_path):
             assert detail(client, DEVICE)["client_id"] == identity
             assert all(site in hosts.read_text() for site in SITES)
 
-        # Keep the API offline while restarting the service and reading the local page.
-        sc("stop", "openems-agent")
-        wait_until(lambda: "STOPPED" in sc("query", "openems-agent"), "Service did not stop")
-        sc("start", "openems-agent")
+        # Administrators cannot directly stop the protected service. Exercise the
+        # installer's service lifecycle without the API, then prove a new process served the page.
+        previous_pid = service_pid(sc("queryex", "openems-agent"))
+        repair = tmp_path / "repair.log"
+        code = msiexec("/fa", str(new), log=repair)
+        if code:
+            raise RuntimeError(f"Offline repair returned {code} during {failure_stage(repair)}")
         wait_until(custom_page_visible, "The offline service lost its block page")
+        assert service_pid(sc("queryex", "openems-agent")) != previous_pid
         assert all(site in hosts.read_text() for site in SITES)
     finally:
         if installed is not None:
