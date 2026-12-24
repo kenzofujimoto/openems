@@ -1,6 +1,14 @@
 # Engineering handoff
 
-## Retomada — international documentation and console development
+## Retomada — desktop 1.1 candidate and cross-platform pilots
+
+The last published release remains Windows v1.0.0. The desktop source line is 1.1.0. Track the candidate through [versioning](https://github.com/kenzofujimoto/openems-server/pull/53), [native CI](https://github.com/kenzofujimoto/openems-server/pull/54) and the [milestones](ROADMAP.md). See [ADR 0001](docs/decisions/0001-desktop-platforms.md) for scope and compatibility.
+
+1. Check native CI on the exact revision. Resolve failures before promotion. A package build or test runner does not qualify a desktop installation.
+2. Freeze the Windows candidate with the existing release tooling. Compare both MSI payloads, version, hashes and upgrade identity. Keep the next-patch fixture private. Follow issues #40–42 for the upgrade from 1.0.0, group branding, recovery and pilot evidence. Preserve the two existing rules and enrollment before touching the pilot.
+3. Run [Linux acceptance](deploy/linux/SUPPORT.md) on a disposable VM and [Mac acceptance](deploy/macos/SUPPORT.md) on the target architectures. Keep signed macOS delivery separate from the unsigned CI build. Do not collect private configuration, signing material or invitations in public reports.
+
+## Previous handoff — international documentation and console development
 
 PR #37 was merged as `22898a4` after 21 successful checks. The [manual](https://kenzofujimoto.github.io/openems-server/) is built from `docs/manual` and `docs/theme`. English is the landing page. The [Portuguese edition](https://kenzofujimoto.github.io/openems-server/pt-br/) preserves existing task URLs. The [engineering index](docs/README.md) separates current procedures from archived plans.
 
