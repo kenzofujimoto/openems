@@ -48,6 +48,22 @@ def login(page, origin, username="operator", password="e2e-test-password", path=
     expect(page.get_by_role("button", name=re.compile(username))).to_be_visible()
 
 
+def test_language_choice_survives_navigation_and_reload(page, server):
+    _, origin, _, _ = server
+    page.set_default_timeout(5000)
+    login(page, origin)
+    expect(page.locator("html")).to_have_attribute("lang", "pt-BR")
+    page.get_by_role("combobox", name="Idioma", exact=True).select_option("en")
+    page.get_by_role("link", name="Devices", exact=True).click()
+    expect(page.get_by_role("button", name="Open browser-pc", exact=True)).to_be_visible()
+    page.reload()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.get_by_role("heading", name="Devices", exact=True)).to_be_visible()
+    page.get_by_role("combobox", name="Language", exact=True).select_option("pt-BR")
+    page.reload()
+    expect(page.get_by_role("heading", name="Dispositivos", exact=True)).to_be_visible()
+
+
 def test_real_cookie_login_error_and_csrf_logout(page, server):
     _, origin, _, _ = server
     page.goto(origin + "/panel/")
