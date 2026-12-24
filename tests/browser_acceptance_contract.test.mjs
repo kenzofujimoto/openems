@@ -56,6 +56,10 @@ test('logo probe accepts only the matched current shield or the legacy embedded 
   const modern = {'header > svg': {}, 'header > span': {textContent: 'OpenEMS'}};
   const legacy = {'header > img[alt="RSM"][src^="data:image/png;base64,"]': {}};
   assert.equal(contract.hasBlockLogo(document(modern), 'Access blocked'), true);
+  for (const nodes of [legacy, modern]) {
+    const logo = contract.hasBlockLogo(document(nodes), allowed.title);
+    assert.equal(classify({...allowed, logo}).passed, false);
+  }
   assert.equal(contract.hasBlockLogo(document(legacy), 'Acesso bloqueado'), true);
   assert.equal(contract.hasBlockLogo(document(legacy), 'Access blocked'), false);
   assert.equal(contract.hasBlockLogo(document(modern), 'Acesso bloqueado'), false);
