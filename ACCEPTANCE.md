@@ -1,10 +1,24 @@
+# Release acceptance
+
+The 1.0.0 Windows x64 release passed 11 operational gates using RC2 artifacts. The agent revision was `bf380b2` and the updated server image was built from `9703f56`. The MSI is unsigned. Version 1.0.1 was an internal upgrade fixture.
+
+| Scope | Evidence |
+| --- | --- |
+| Release identity | [MSI candidate](validation/windows-v1-rc2-candidate-2026-12-21.json) · [CI review](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Server](validation/windows-v1-rc2-panel-9703f56-2026-12-23.json) |
+| Controls | [Applications](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) · [USB storage](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json) · [Catalog](validation/windows-v1-rc2-catalog-2026-12-22.json) |
+| Windows pilot | [Reboot](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) · [Reinstallation](validation/windows-v1-rc2-pilot-2026-12-23.json) · [Browser tests](validation/console-web-pilot-2026-12-23.json) |
+
+Use the [release notes](CHANGELOG.md) for changes after this baseline. The original Portuguese records below preserve dates, limitations, unsuccessful attempts and remediation details. These records do not certify subsequent builds.
+
+---
+
 # Aceite final do roadmap desktop
 
 ## Estado vigente — 23/12/2026
 
 **OpenEMS 1.0.0 passou nos 11 aceites operacionais com os artefatos do RC2.** O MSI foi congelado em `bf380b2`. A imagem atualizada do servidor e do painel vem de `9703f56`. A distribuição prevista é sem assinatura. A versão 1.0.1 existe apenas para o teste interno de atualização.
 
-[Identidade dos artefatos](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Execuções no GitHub](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Plano de lançamento](windows-v1-release.md) · [Retomada](HANDOFF.md)
+[Identidade dos artefatos](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Execuções no GitHub](validation/windows-ci-bf380b2-review-2026-12-21.json) · [Plano de lançamento](docs/history/plans/windows-v1-release.md) · [Retomada](HANDOFF.md)
 
 | Critério do RC2 | Resultado |
 | --- | --- |
@@ -81,7 +95,7 @@ Regras ordenadas, SafeSearch e antiburla ainda precisam de aceite real com o can
 
 ## Histórico — 09/11/2026
 
-O plano [windows-release-completion.md](windows-release-completion.md) foi aprovado explicitamente pelo operador em 08/11. O candidato usa o par MSI nativo de `ec50572`: produção SHA-256 `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a` e próximo MSI `eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112`. As fontes nativas, scripts incorporados e dados DoH não mudaram entre essa revisão e o fechamento do aceite USB. Os resultados abaixo pertencem a esses bytes; o histórico permanece preservado.
+O plano [windows-release-completion.md](docs/history/plans/windows-release-completion.md) foi aprovado explicitamente pelo operador em 08/11. O candidato usa o par MSI nativo de `ec50572`: produção SHA-256 `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a` e próximo MSI `eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112`. As fontes nativas, scripts incorporados e dados DoH não mudaram entre essa revisão e o fechamento do aceite USB. Os resultados abaixo pertencem a esses bytes; o histórico permanece preservado.
 
 | Área | Evidência mais recente | Alcance para o candidato |
 |---|---|---|
@@ -115,7 +129,7 @@ Os ACKs das sete atribuições foram positivos. A coleta registrou um timeout lo
 
 O exportador do guest parou ao consultar o relatório local. O worker concluiu, e a recuperação exportou o relatório final e o diagnóstico com hash correspondente. Sete critérios passaram, incluindo 3.618,217 s de rechecagem monotônica, recusa WDAC 4551 e liberação v7. A remoção teve MSI 0, nenhum artefato próprio e os 14 IDs externos de Code Integrity preservados. O diff independente confirmou uma regra ausente do Feedback Hub e cinco adições. A guarda de preservação reprovou a rodada. [Revisão da rodada 16](validation/catalog-vm-06c4ccf-acceptance-review-2026-11-06.json).
 
-Os seis ACKs `OSError` correspondem a `endpoint_state:5`. Uma sétima falha dessa etapa ficou apenas no log. Duas falhas locais de leitura/processamento dos eventos WDAC coincidem com um ACK `LocalError`, sem pareamento único. Os três eventos 3077 próprios reproduziram a exceção do parser no acesso a `#text` e usavam o campo `File Name`. O AppX registrou atividade do Feedback Hub perto da captura final. A coleta do firewall não trouxe um evento que identificasse quem removeu a regra. O aceite da rodada 15 mantém seu resultado histórico. [Coleta de eventos](validation/vm-catalog-06c4ccf-event-evidence-2026-11-06.json) [Plano proposto](docs/catalog-guest-observation-plan.md).
+Os seis ACKs `OSError` correspondem a `endpoint_state:5`. Uma sétima falha dessa etapa ficou apenas no log. Duas falhas locais de leitura/processamento dos eventos WDAC coincidem com um ACK `LocalError`, sem pareamento único. Os três eventos 3077 próprios reproduziram a exceção do parser no acesso a `#text` e usavam o campo `File Name`. O AppX registrou atividade do Feedback Hub perto da captura final. A coleta do firewall não trouxe um evento que identificasse quem removeu a regra. O aceite da rodada 15 mantém seu resultado histórico. [Coleta de eventos](validation/vm-catalog-06c4ccf-event-evidence-2026-11-06.json) [Plano proposto](docs/history/plans/catalog-guest-observation-plan.md).
 
 ## Estado vigente — 05/11/2026. Integração local do catálogo aprovada
 
@@ -125,7 +139,7 @@ O ensaio inicial esperava 409 ao repetir o mesmo horário. Corrigido conforme os
 
 Os dados de cobertura da suíte Windows e dos contratos com banco real somam 96,94% em 33 módulos app/agent, todos acima dos limiares locais. Os testes com stores reais cobriram 55 dos 57 casos antes pulados; os dois restantes exigem instalação de serviço/MSI. O CI combinado entre plataformas e o USB físico continuam pendentes.
 
-O aceite VMware segue aprovado no escopo da rodada 15. Três OSError e dois LocalError guardam apenas a categoria; as operações de origem continuam desconhecidas. O [plano de diagnóstico](docs/catalog-local-enforcement-diagnostics-plan.md) propõe seis arquivos com TDD para registrar etapas e códigos seguros. Aguardar aprovação explícita antes de alterar código. Os checkpoints abaixo são históricos.
+O aceite VMware segue aprovado no escopo da rodada 15. Três OSError e dois LocalError guardam apenas a categoria; as operações de origem continuam desconhecidas. O [plano de diagnóstico](docs/history/plans/catalog-local-enforcement-diagnostics-plan.md) propõe seis arquivos com TDD para registrar etapas e códigos seguros. Aguardar aprovação explícita antes de alterar código. Os checkpoints abaixo são históricos.
 
 ## Estado vigente — 05/11/2026. Aceite do catálogo aprovado no laboratório VMware
 
@@ -179,7 +193,7 @@ A rodada anterior permanece reprovada, com limpeza confirmada e causas específi
 
 Todas as coletas solicitadas foram preservadas e revisadas. Limpeza independente, remoção MSI0 e os 14 IDs CI externos permanecem confirmados pela coleta 10. A rodada 09 permanece reprovada; causa da diferença do firewall e das falhas locais ainda desconhecida. Nenhuma nova coleta manual solicitada. Manter a VM no estado atual; não iniciar outra rodada.
 
-[Plano concreto proposto](docs/catalog-cleanup-evidence-plan.md), ainda sem implementação: três arquivos (teste, roteiro, builder), TDD vermelho commitado antes do ajuste, persistência de baseline/diferenças/limpeza mesmo em falha, retenção restrita de categorias de ACK e verificação independente no host. Mantém a guarda e todos os prazos/critérios; não altera produto nativo nem atribui causa sem evidência. Aguarda aprovação explícita conforme a regra do AGENTS.md para duas ou mais alterações de arquivos. Dados/documentação já atualizados; gates locais anteriores não foram repetidos sem mudança de código. As pendências anteriores da coleta 12 abaixo são históricas.
+[Plano concreto proposto](docs/history/plans/catalog-cleanup-evidence-plan.md), ainda sem implementação: três arquivos (teste, roteiro, builder), TDD vermelho commitado antes do ajuste, persistência de baseline/diferenças/limpeza mesmo em falha, retenção restrita de categorias de ACK e verificação independente no host. Mantém a guarda e todos os prazos/critérios; não altera produto nativo nem atribui causa sem evidência. Aguarda aprovação explícita conforme a regra do AGENTS.md para duas ou mais alterações de arquivos. Dados/documentação já atualizados; gates locais anteriores não foram repetidos sem mudança de código. As pendências anteriores da coleta 12 abaixo são históricas.
 
 ## Atualização vigente — 04/11/2026: filtro do coletor 11 inválido; repetição 12 preparada
 
@@ -187,7 +201,7 @@ Todas as coletas solicitadas foram preservadas e revisadas. Limpeza independente
 
 Coletor 12 preparado e solicitado: 12 - Collect catalog agent log diagnostics retry as administrator.lnk, saída catalog-agent-log-diagnostics-eb8486c4-retry1.json. Mesmo escopo restrito e somente leitura do 11; filtro corrigido sem depender de escapes, parser e 12 casos sintéticos verificados em Windows PowerShell 5.1, atalho elevado conferido. Preservar guest e aguardar a saída. Limpeza independente da coleta 10 continua confirmada; causa do firewall e quatro erros locais permanecem desconhecidos, e o aceite continua reprovado.
 
-[Plano proposto para evidências completas](docs/catalog-cleanup-evidence-plan.md): persistir baseline/diff/limpeza e categoria restrita de ACK, com TDD em teste/roteiro/builder. Nenhuma implementação iniciada; aguardar diagnóstico 12 e aprovação explícita antes de alterar os três arquivos. Nenhum novo MSI/ISO, controle no host, restauração ou repetição de suítes. As pendências anteriores do 11 abaixo são históricas.
+[Plano proposto para evidências completas](docs/history/plans/catalog-cleanup-evidence-plan.md): persistir baseline/diff/limpeza e categoria restrita de ACK, com TDD em teste/roteiro/builder. Nenhuma implementação iniciada; aguardar diagnóstico 12 e aprovação explícita antes de alterar os três arquivos. Nenhum novo MSI/ISO, controle no host, restauração ou repetição de suítes. As pendências anteriores do 11 abaixo são históricas.
 
 ## Atualização vigente — 04/11/2026: coleta 10 confirmou remoção; falha de firewall ainda sem causa
 
@@ -213,7 +227,7 @@ MSIs0.4.0/0.4.1 sem fault injection/ISO `OpenEMS-Catalog-5e71292-eb8486c4.iso` e
 
 ## Diagnóstico — 04/11/2026: referência de rede interfere com bloqueio de processo
 
-[Coleta08 e revisão](validation/catalog-network-order-diagnostic-review-2026-11-04.json) confirmaram liberação/limpeza independente,14IDs CI preservados e HTTPS200 com ambos os EXEs exit0 após remover o agente. A política `absent` v2 ainda bloqueia o nome do processo original quando o roteiro inicia sua referência de rede; o log mostra esse encerramento no intervalo. Regressão isolada reproduziu a falha com as políticas da API real e fronteiras mockadas, sem controles/EXEs no host. [Continuação TDD](docs/catalog-network-baseline-order-plan.md) vai isolar as referências sob a política `allow` já reconhecida. Nenhuma aceitação reclassificada; rede/processo/WDAC/hora real continuam pendentes, e os prazos/critérios não mudam.
+[Coleta08 e revisão](validation/catalog-network-order-diagnostic-review-2026-11-04.json) confirmaram liberação/limpeza independente,14IDs CI preservados e HTTPS200 com ambos os EXEs exit0 após remover o agente. A política `absent` v2 ainda bloqueia o nome do processo original quando o roteiro inicia sua referência de rede; o log mostra esse encerramento no intervalo. Regressão isolada reproduziu a falha com as políticas da API real e fronteiras mockadas, sem controles/EXEs no host. [Continuação TDD](docs/history/plans/catalog-network-baseline-order-plan.md) vai isolar as referências sob a política `allow` já reconhecida. Nenhuma aceitação reclassificada; rede/processo/WDAC/hora real continuam pendentes, e os prazos/critérios não mudam.
 
 ## Resultado vigente — 04/11/2026: 948608e reprovado antes do bloqueio de rede
 
@@ -249,13 +263,13 @@ Normalização estrita dos dois cenários e transporte privado implementados ap�
 
 O plano de normalização foi aprovado. Testes vermelhos commitados em `15d5fe0`: 95 casos no módulo, 29 novos; suíte Python permitida com **3 falhas esperadas, 1446 sucessos, 57 skips e quatro casos integrais de controles desmarcados**, sem falhas adicionais ([registro](validation/wdac-dual-scenario-red-2026-11-03.json)). Nenhum código de produto foi alterado.
 
-A revisão detectou o limite do transporte nativo: o script atual vai por `-Command`, com apenas 1109 unidades UTF-16 livres na linha serializada. Uma sonda inerte acima do limite reproduziu `WinError 206` ([medição](validation/windows-control-transport-boundary-2026-11-03.json)). O teste mockado por `-File` não cobriria esse problema. O [plano recebeu adendo](docs/wdac-dual-scenario-hash-plan.md) para incluir somente `agent-rs/src/windows_control.rs` e seus testes internos: arquivo compilado temporário privado, JSON apenas por stdin, argumentos curtos, criação/handles/limpeza protegidos. Escopo ampliado aguarda aprovação antes de implementar. A falha original e a limpeza confirmada permanecem preservadas.
+A revisão detectou o limite do transporte nativo: o script atual vai por `-Command`, com apenas 1109 unidades UTF-16 livres na linha serializada. Uma sonda inerte acima do limite reproduziu `WinError 206` ([medição](validation/windows-control-transport-boundary-2026-11-03.json)). O teste mockado por `-File` não cobriria esse problema. O [plano recebeu adendo](docs/history/plans/wdac-dual-scenario-hash-plan.md) para incluir somente `agent-rs/src/windows_control.rs` e seus testes internos: arquivo compilado temporário privado, JSON apenas por stdin, argumentos curtos, criação/handles/limpeza protegidos. Escopo ampliado aguarda aprovação antes de implementar. A falha original e a limpeza confirmada permanecem preservadas.
 
 ## Causa reproduzida — 03/11/2026: aprovação da correção pendente
 
 [XML original](validation/vm-catalog-f15761c-owned-hash-policy-2026-11-03.xml), 4148 bytes/SHA-256 `24457a4c42a42d444809fb64820b126b1d639be6d93e5f3a314a2d9488fca36b`, e [reprodução isolada](validation/catalog-xml-rejection-reproduction-2026-11-03.json). O XML contém quatro hashes de usuário e quatro hashes kernel equivalentes, com IDs separados e todas as referências válidas. O validador original rejeita esse formato com `OPENEMS_INVALID_HASH_POLICY`; a reprodução usou somente a função extraída por AST, com zero mutações no host.
 
-[Plano concreto aguardando aprovação](docs/wdac-dual-scenario-hash-plan.md): TDD primeiro; normalização somente do formato duplicado conhecido, preservando o escopo de usuário e a validação estrita; casos negativos; suítes completas permitidas; novo MSI/ISO e rodada limpa de uma hora. Altera quatro arquivos de produto/teste, fora do escopo anterior de três arquivos de aceite, e depende de aprovação explícita conforme o AGENTS.md. Nenhum código de produto nem teste novo foi alterado nesta investigação. Liberação v7 e limpeza atual já confirmadas; a rodada original permanece reprovada.
+[Plano concreto aguardando aprovação](docs/history/plans/wdac-dual-scenario-hash-plan.md): TDD primeiro; normalização somente do formato duplicado conhecido, preservando o escopo de usuário e a validação estrita; casos negativos; suítes completas permitidas; novo MSI/ISO e rodada limpa de uma hora. Altera quatro arquivos de produto/teste, fora do escopo anterior de três arquivos de aceite, e depende de aprovação explícita conforme o AGENTS.md. Nenhum código de produto nem teste novo foi alterado nesta investigação. Liberação v7 e limpeza atual já confirmadas; a rodada original permanece reprovada.
 
 ## Diagnóstico confirmado — 03/11/2026, coleta 02
 
@@ -279,7 +293,7 @@ A API real expande políticas em processo no host a partir de catálogo/inventá
 
 ## Pendência imediata — 29/10/2026
 
-**Rodada 40 avançou ao bloqueio, mas o roteiro falhou no código Windows:** [registro](validation/windows-controls-vm-959e9de-2026-10-29.json). V4 recebeu ACK; tentativa original native_error 4551/started=false/exit=-1. O SDK define 4551 como violação de política de integridade; Assert-ExecutionDenied só reconhece 577/1260. A falha do classificador é independente do agente. Não reclassificar aceite: rename/editor não chegaram a ser testados e a associação CI específica ainda não foi exportada. Release v5 e remoção normais passaram, serviço/watchdog/processos/NRPT/diários ausentes. [Plano TDD do roteiro](docs/windows-wdac-refusal-code-plan.md) apresentado e pendente de aprovação; nenhum código alterado ainda. Mesmos MSIs 959e9de serão reutilizados, com revisão do roteiro separada e coleta CI automática na próxima rodada completa.
+**Rodada 40 avançou ao bloqueio, mas o roteiro falhou no código Windows:** [registro](validation/windows-controls-vm-959e9de-2026-10-29.json). V4 recebeu ACK; tentativa original native_error 4551/started=false/exit=-1. O SDK define 4551 como violação de política de integridade; Assert-ExecutionDenied só reconhece 577/1260. A falha do classificador é independente do agente. Não reclassificar aceite: rename/editor não chegaram a ser testados e a associação CI específica ainda não foi exportada. Release v5 e remoção normais passaram, serviço/watchdog/processos/NRPT/diários ausentes. [Plano TDD do roteiro](docs/history/plans/windows-wdac-refusal-code-plan.md) apresentado e pendente de aprovação; nenhum código alterado ainda. Mesmos MSIs 959e9de serão reutilizados, com revisão do roteiro separada e coleta CI automática na próxima rodada completa.
 
 **Novo pacote 959e9de preparado para aceite, sem liberação de produção.** Integração aprovada do catálogo privado somente para uma regra hash, com validações normais de assinatura/hash/XML e fallback preservados. TDD b26708b: 1 falha/58 sucessos; depois 59/59 verdes. [Validação](validation/windows-wdac-catalog-fix-2026-10-29.json): Python completo 1.159 passaram/1 timeout de inventário em 90 s/58 skips/quatro casos desmarcados; repetição isolada passou em 77,14 s. Não chamar a suíte completa de verde. Rust 225 e painel 102/fmt/Clippy/lint/typecheck/release passaram; Ruff global S603 preexistente e gates de cobertura por módulo pendentes (88,58% agregado).
 

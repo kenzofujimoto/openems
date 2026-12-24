@@ -1,3 +1,13 @@
+# Engineering handoff
+
+## Retomada — international documentation and console development
+
+PR #37 was merged as `22898a4` after 21 successful checks. The [manual](https://kenzofujimoto.github.io/openems-server/) is built from `docs/manual` and `docs/theme`. English is the landing page. The [Portuguese edition](https://kenzofujimoto.github.io/openems-server/pt-br/) preserves existing task URLs. The [engineering index](docs/README.md) separates current procedures from archived plans.
+
+The international console, searchable inventory and group branding are developed on `feature/international-console`. The Windows v1.0.0 installer cannot apply a custom block page. Preserve the RSM pilot profile and two original blocks before upgrading. Do not treat a new build as a signed or released installer. Use [the roadmap](ROADMAP.md) and [acceptance records](ACCEPTANCE.md) when reviewing changes.
+
+## Historical notes in Portuguese
+
 # Handoff — roadmap v2
 
 ## Retomada — console, manual e piloto de 23/12/2026
@@ -41,7 +51,7 @@ Na atualização inicial, o operador optou por preservar os dois bloqueios web e
 
 **Edge no RC2 aprovado em duas instâncias separadas.** [SafeSearch 5/5](validation/windows-v1-rc2-edge-attempt2-2026-12-22.json) · [Antiburla 9/9](validation/windows-v1-rc2-edge-attempt3-2026-12-22.json). O operador confirmou o filtro bloqueado do Google e, na rodada de antiburla aprovada, a página de bloqueio HTTPS e o DNS seguro desligado por política. Os dois testes aprovados terminaram com instalação e remoção MSI 0. As listas de raízes, as regras NRPT, o DNS dos adaptadores e o arquivo `hosts` voltaram ao estado inicial. A pasta de dados permaneceu nos dois convidados. As capturas e os arquivos originais permanecem em armazenamento privado. O resultado anterior de antiburla em 7/9 está preservado na [matriz](ACCEPTANCE.md).
 
-Próximas etapas do [plano](windows-v1-release.md) incluem renovar o backup protegido do agente 0.1.0 e conferir o servidor de origem antes do piloto. Validar a imagem com o painel atualizado antes da publicação.
+Próximas etapas do [plano](docs/history/plans/windows-v1-release.md) incluem renovar o backup protegido do agente 0.1.0 e conferir o servidor de origem antes do piloto. Validar a imagem com o painel atualizado antes da publicação.
 
 **[USB físico do RC2 aprovado em 8/8](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json), com remoção MSI 0.** A terceira preparação parou por reinício pendente após 303 segundos estáveis, antes da instalação. Na quarta rodada, as verificações de estabilidade duraram 347 e 76 segundos. O host tinha 1.943 MiB livres na amostra das 17h31min52s de Brasília. O inventário chegou dentro do prazo original de 90 segundos. A diferença de memória entre rodadas não estabelece a causa das falhas anteriores.
 
@@ -114,9 +124,9 @@ Na [primeira rodada do Edge](validation/windows-v1-rc2-edge-attempt1-2026-12-21.
 5. Catálogo, aplicativos e USB físico concluídos. Ejetar o pendrive com segurança e desligar a VM antes do Sandbox. Preservar os resultados de todas as rodadas.
 6. Prosseguir com SafeSearch e antiburla no Edge, uma fase por vez, com o operador presente. Verificar a remoção e as evidências visuais de cada fase antes de encerrar o convidado.
 
-O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do Edge e da VM e a conclusão do piloto físico, conforme o [plano autorizado](windows-v1-release.md). O VMware abriu a VM sem solicitar senha. O snapshot de preservação `preserve-before-RC2-20261221` foi criado com a VM desligada. O ponto de partida dos testes é `clean-preflight-before-controls`. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
+O agente físico 0.1.0 segue preservado. A publicação aguarda os aceites do Edge e da VM e a conclusão do piloto físico, conforme o [plano autorizado](docs/history/plans/windows-v1-release.md). O VMware abriu a VM sem solicitar senha. O snapshot de preservação `preserve-before-RC2-20261221` foi criado com a VM desligada. O ponto de partida dos testes é `clean-preflight-before-controls`. O USB requer a mídia física de 4 GB da rodada anterior. O usuário não deve enviar senhas ou chaves.
 
-Continua vigente a autorização para concluir a v1.0, executar o piloto nesta máquina e integrar/publicar após os critérios reais do [plano](windows-v1-release.md). O checkout operacional é `%USERPROFILE%/Desktop/codigo/projetos/openems-server`; não usar por engano o worktree aberto no aplicativo.
+Continua vigente a autorização para concluir a v1.0, executar o piloto nesta máquina e integrar/publicar após os critérios reais do [plano](docs/history/plans/windows-v1-release.md). O checkout operacional é `%USERPROFILE%/Desktop/codigo/projetos/openems-server`; não usar por engano o worktree aberto no aplicativo.
 
 ## Histórico do RC1
 
@@ -142,7 +152,7 @@ Sequência restante: executar os ambientes de teste em sequência, incluindo o a
 
 ## Histórico — 24/11/2026
 
-O operador autorizou concluir o candidato, os aceites, o piloto físico nesta máquina, a integração do PR13 e a publicação da v1.0. O plano vigente é [windows-v1-release.md](windows-v1-release.md). A proibição de merge/release do plano antigo foi substituída por essa autorização; as etapas só avançam após seus critérios reais.
+O operador autorizou concluir o candidato, os aceites, o piloto físico nesta máquina, a integração do PR13 e a publicação da v1.0. O plano vigente é [windows-v1-release.md](docs/history/plans/windows-v1-release.md). A proibição de merge/release do plano antigo foi substituída por essa autorização; as etapas só avançam após seus critérios reais.
 
 O checkout operacional continua sendo o caminho canônico abaixo. Versão do servidor, painel, agente e builder alinhada em **1.0.0**. O candidato foi compilado da revisão `f0092687e415f573b580d992fc905866a05bfcea`, com os inputs de produção conferidos; sua identidade está em [windows-v1-candidate-2026-11-23.json](validation/windows-v1-candidate-2026-11-23.json). **Os novos bytes ainda não têm aceite operacional.** Os relatórios ec50572 permanecem históricos.
 
