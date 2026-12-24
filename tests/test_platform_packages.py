@@ -10,7 +10,7 @@ import struct
 import subprocess
 import sys
 import tarfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from app import __version__
 
@@ -45,6 +45,25 @@ def build(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[str]:
          "--helper", str(tmp_path / "helper"), "--output", str(tmp_path / "out"), *extra],
         capture_output=True, text=True, timeout=60, check=False,
     )
+
+
+def test_debian_archive_places_parent_directories_before_children(tmp_path):
+    elf(tmp_path / "agent")
+    elf(tmp_path / "helper")
+    result = build(tmp_path)
+    assert result.returncode == 0, result.stderr
+    package = next((tmp_path / "out").glob("*.deb"))
+    data = ar_members(package.read_bytes())["data.tar.gz"]
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        directories = {"."}
+        for member in archive:
+            assert str(PurePosixPath(member.name).parent) in directories, member.name
+            if member.isdir():
+                directories.add(member.name)
+                assert member.uid == member.gid == 0
+                expected = 0o700 if member.name in {"etc/openems", "var/lib/openems"} else 0o755
+                assert member.mode == expected
+        assert "usr/share/openems/SUPPORT.md" in archive.getnames()
 
 
 def test_debian_package_contains_matching_binaries_private_state_and_recovery_hooks(tmp_path):
