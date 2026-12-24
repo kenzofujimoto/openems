@@ -23,6 +23,19 @@ def test_windows_product_identity():
     assert package.find(f"{{*}}Icon[@Id='{icon_id}']").get("SourceFile").endswith("relay.ico")
 
 
+def test_shell_icon_follows_the_installed_agent_and_product_lifetime():
+    root = ET.parse(AGENT / "installer/openems-agent.wxs")  # noqa: S314 - fixed, checked-in WiX source
+    component = root.find(".//{*}Component[@Id='AgentExecutable']")
+    assert component.get("Permanent", "no") == "no"
+    assert component.find("{*}File[@Id='AgentExe']").get("KeyPath") == "yes"
+    icon = component.find("{*}RegistryValue[@Name='DisplayIcon']")
+    assert icon is not None, "Installed apps needs a DisplayIcon even if MSI publishes ARPPRODUCTICON"
+    assert icon.get("Root") == "HKLM"
+    assert icon.get("Key") == r"Software\Microsoft\Windows\CurrentVersion\Uninstall\[ProductCode]"
+    assert icon.get("Type") == "string"
+    assert icon.get("Value") == '"[#AgentExe]",0'
+
+
 def test_relay_icon_covers_small_and_high_dpi_views():
     icon = (AGENT / "assets/relay.ico").read_bytes()
     reserved, kind, count = struct.unpack_from("<HHH", icon)
