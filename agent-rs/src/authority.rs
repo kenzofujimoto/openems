@@ -209,6 +209,8 @@ impl Authority {
         let mut params = CertificateParams::new(vec![domain.to_owned()]).map_err(|_| failure())?;
         params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
         params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
+        // Strict X.509 validation requires the leaf to identify the signing CA.
+        params.use_authority_key_identifier_extension = true;
         // Certificates only survive a single day; the authority is never exported.
         let now =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_| failure())?.as_secs() as i64;
