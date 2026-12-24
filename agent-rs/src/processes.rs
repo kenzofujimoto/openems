@@ -33,7 +33,7 @@ pub fn list_processes() -> Result<Vec<String>> {
     let output = if cfg!(windows) {
         Command::new("tasklist").args(["/fo", "csv", "/nh"]).output()?
     } else {
-        Command::new("ps").args(["-eo", "comm="]).output()?
+        Command::new("ps").args(["-axo", "comm="]).output()?
     };
     if !output.status.success() {
         return Err(AgentError::Local("process listing failed".into()));
@@ -55,7 +55,9 @@ pub fn kill_process(name: &str) -> Result<()> {
     let status = if cfg!(windows) {
         Command::new("taskkill").args(["/f", "/im", name]).output()?.status
     } else {
-        Command::new("pkill").args(["-x", name]).output()?.status
+        // pkill -x still treats names as extended regular expressions. Among
+        // characters allowed by normalize_process, only the dot is special.
+        Command::new("pkill").args(["-x", &name.replace('.', r"\.")]).output()?.status
     };
     if status.success() { Ok(()) } else { Err(AgentError::Local("process termination failed".into())) }
 }

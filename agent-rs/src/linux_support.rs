@@ -228,6 +228,9 @@ pub fn policy_plan(body: &Value) -> Result<PolicyPlan> {
     if let Some(rules) = apps["execution_rules"].as_array().filter(|rules| !rules.is_empty()) {
         let mut text = "# Managed by openems\n".to_owned();
         for rule in rules {
+            if rule["if_present"].as_bool() == Some(true) {
+                return Err(invalid("Linux execution rules cannot enforce conditional catalog entries"));
+            }
             let value = rule["value"].as_str().ok_or_else(|| invalid("invalid application rule value"))?;
             let attribute = match rule["kind"].as_str() {
                 Some("hash") if value.len() == 64 && value.bytes().all(|c| c.is_ascii_hexdigit()) => {
@@ -491,6 +494,32 @@ pub fn dns_remove(state: &Path) -> Result<()> {
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+fn check_usbguard() -> Result<()> {
+    let config = std::fs::read_to_string("/etc/usbguard/usbguard-daemon.conf")?;
+    if setting_value(&config, "RuleFolder")?.as_deref().map(|path| path.trim_end_matches('/'))
+        != Some("/etc/usbguard/rules.d")
+    {
+        return Err(AgentError::Local("USBGuard must explicitly load /etc/usbguard/rules.d".into()));
+    }
+    let main_path = setting_value(&config, "RuleFile")?.unwrap_or_else(|| "/etc/usbguard/rules.conf".into());
+    let main = match std::fs::read_to_string(main_path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(error.into()),
+    };
+    if main.lines().any(|line| !line.trim().is_empty() && !line.trim().starts_with('#')) {
+        return Err(AgentError::Local("existing USBGuard main rules have precedence; configure a dedicated managed rule folder before enabling USB control".into()));
+    }
+    check_precedence(Path::new(USB_RULES))
+}
+
+#[cfg(target_os = "linux")]
+fn sha256_integrity() -> Result<bool> {
+    Ok(setting_value(&std::fs::read_to_string("/etc/fapolicyd/fapolicyd.conf")?, "integrity")?.as_deref()
+        == Some("sha256"))
+}
+
 pub fn apply_policy(body: &Value, state: &Path) -> Result<Vec<String>> {
     let plan = policy_plan(body)?;
     if plan.usbguard.is_none()
@@ -507,32 +536,14 @@ pub fn apply_policy(body: &Value, state: &Path) -> Result<Vec<String>> {
             if !active("usbguard.service") {
                 return Err(AgentError::Local("USBGuard must be installed and running".into()));
             }
-            let config = std::fs::read_to_string("/etc/usbguard/usbguard-daemon.conf")?;
-            if setting_value(&config, "RuleFolder")?.as_deref().map(|path| path.trim_end_matches('/'))
-                != Some("/etc/usbguard/rules.d")
-            {
-                return Err(AgentError::Local("USBGuard must explicitly load /etc/usbguard/rules.d".into()));
-            }
-            let main_path = setting_value(&config, "RuleFile")?.unwrap_or_else(|| "/etc/usbguard/rules.conf".into());
-            let main = match std::fs::read_to_string(main_path) {
-                Ok(text) => text,
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
-                Err(error) => return Err(error.into()),
-            };
-            if main.lines().any(|line| !line.trim().is_empty() && !line.trim().starts_with('#')) {
-                return Err(AgentError::Local("existing USBGuard main rules have precedence; configure a dedicated managed rule folder before enabling USB control".into()));
-            }
-            check_precedence(Path::new(USB_RULES))?;
+            check_usbguard()?;
             files.push((USB_RULES.into(), text.as_bytes().to_vec()));
         }
         if let Some(text) = &plan.fapolicyd {
             if !active("fapolicyd.service") {
                 return Err(AgentError::Local("fapolicyd must be installed and running".into()));
             }
-            if plan.needs_hash_integrity
-                && setting_value(&std::fs::read_to_string("/etc/fapolicyd/fapolicyd.conf")?, "integrity")?.as_deref()
-                    != Some("sha256")
-            {
+            if plan.needs_hash_integrity && !sha256_integrity()? {
                 return Err(AgentError::Local("SHA-256 execution rules require fapolicyd integrity=sha256".into()));
             }
             check_precedence(Path::new(APP_RULES))?;
@@ -599,11 +610,14 @@ pub fn capability_tags() -> Vec<String> {
         if active("systemd-resolved.service") {
             tags.push("web-filter:systemd-resolved".into());
         }
-        if active("usbguard.service") {
+        if active("usbguard.service") && check_usbguard().is_ok() {
             tags.push("usb-control:usbguard-allow-block".into());
         }
-        if active("fapolicyd.service") {
+        if active("fapolicyd.service") && tool("fagenrules").is_ok() && check_precedence(Path::new(APP_RULES)).is_ok() {
             tags.push("app-control:fapolicyd-path-hash".into());
+            if matches!(sha256_integrity(), Ok(true)) {
+                tags.push("app-control:fapolicyd-sha256".into());
+            }
         }
         tags
     }

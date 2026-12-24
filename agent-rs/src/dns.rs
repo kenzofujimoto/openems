@@ -7,7 +7,9 @@ use hickory_proto::op::{Message, MessageType, OpCode, Query, ResponseCode};
 use hickory_proto::rr::rdata::{A, AAAA, CNAME};
 use hickory_proto::rr::{Name, RData, Record, RecordType};
 use std::io::{Read, Write};
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, SocketAddrV6, TcpListener, TcpStream, UdpSocket};
+#[cfg(any(test, not(target_os = "linux")))]
+use std::net::{IpAddr, SocketAddrV6};
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -52,6 +54,7 @@ impl Upstreams for StaticUpstreams {
 
 /// Keep order; drop loopback, unspecified, multicast, the deprecated fec0::/10 defaults
 /// and link-local IPv6 servers without a scope.
+#[cfg(any(test, not(target_os = "linux")))]
 fn filter_upstreams(candidates: Vec<(IpAddr, u32)>) -> Vec<SocketAddr> {
     let mut servers: Vec<SocketAddr> = Vec::new();
     for (ip, scope) in candidates {
