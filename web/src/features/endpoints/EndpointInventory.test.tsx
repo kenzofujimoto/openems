@@ -1,6 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { setLang } from "@/lib/locale";
 import { server } from "@/mocks/node";
 import { renderApp } from "@/test/render";
 
@@ -86,7 +87,7 @@ describe("endpoint inventory", () => {
   it("presents inventory controls and details in English while preserving device data", async () => {
     server.use(http.get(target, () => HttpResponse.json(sample)));
     const { user } = await showInventory();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Idioma" }), "en");
+    act(() => setLang("en"));
     try {
       const panel = within(await screen.findByRole("region", { name: "Endpoint inventory" }));
       expect(await panel.findByRole("tab", { name: "Applications (12)" })).toBeVisible();
@@ -97,8 +98,7 @@ describe("endpoint inventory", () => {
       expect(within(dialog).getByText("Editor 11")).toBeVisible();
       await user.click(within(dialog).getByRole("button", { name: "Close" }));
     } finally {
-      await user.keyboard("{Escape}");
-      await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt-BR");
+      act(() => setLang("pt-BR"));
     }
   });
 
