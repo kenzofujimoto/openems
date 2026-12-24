@@ -11,6 +11,8 @@ Guide source · [English](manual/en/index.md) · [Português](manual/index.md)
 | Task | English | Português |
 | --- | --- | --- |
 | Prepare a Windows pilot and recovery plan | [EN](local-windows-pilot.md) | [PT-BR](local-windows-pilot.pt-BR.md) |
+| Evaluate Linux installation and recovery in a VM | [EN](manual/en/linux.md) | [PT-BR](manual/linux.md) |
+| Evaluate compatibility mode on a lab Mac | [EN](manual/en/macos.md) | [PT-BR](manual/macos.md) |
 | Verify USB and application controls in a VM | [EN](vm-acceptance-guide.md) | [PT-BR](vm-acceptance-guide.pt-BR.md) |
 | Compare browser and VM checks on a second machine | [EN](second-machine-acceptance.md) | [PT-BR](second-machine-acceptance.pt-BR.md) |
 | Test web actions and event delivery | [EN](web-filter-actions-acceptance.md) | [PT-BR](web-filter-actions-acceptance.pt-BR.md) |

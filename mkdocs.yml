@@ -1,5 +1,5 @@
 site_name: OpenEMS
-site_description: Windows endpoint management for administrators and developers
+site_description: Manage Windows endpoints and evaluate OpenEMS on Linux and macOS.
 site_url: https://kenzofujimoto.github.io/openems-server/
 repo_url: https://github.com/kenzofujimoto/openems-server
 docs_dir: docs/manual
@@ -31,6 +31,8 @@ nav:
       - Get started:
           - Quickstart: en/inicio.md
           - Install on Windows: en/windows.md
+          - Evaluate Linux: en/linux.md
+          - Evaluate macOS: en/macos.md
       - Administration:
           - Groups & devices: en/grupos.md
           - Inventory: en/inventario.md
@@ -54,6 +56,8 @@ nav:
       - Primeiros passos:
           - Início rápido: inicio.md
           - Instalar no Windows: windows.md
+          - Avaliar no Linux: linux.md
+          - Avaliar no macOS: macos.md
       - Administração:
           - Grupos e dispositivos: grupos.md
           - Inventário: inventario.md

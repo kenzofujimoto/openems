@@ -36,7 +36,7 @@ docker compose ps
 1. Check that the server, PostgreSQL, and Redis are running. If the server fails to start, review the Compose output locally before proceeding.
 2. Open [http://localhost:8013/panel/](http://localhost:8013/panel/) on the same computer. Sign in with the generated administrator account.
 3. In **Overview**, check the lab data. A new installation may have an empty device list.
-4. [Create a test group](grupos.md) before you [install the agent](windows.md).
+4. [Create a test group](grupos.md) and follow the procedure for [Windows](windows.md), [a Linux VM](linux.md), or [a lab Mac](macos.md).
 
 !!! warning "If the agent runs on another computer"
     `localhost` refers to the device itself. Set `OPENEMS_BASE_URL` to an HTTPS origin the agent can reach. Configure a trusted certificate and route traffic to the server. Setting the variable alone does not configure TLS.

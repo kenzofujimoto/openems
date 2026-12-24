@@ -18,6 +18,20 @@ For a fresh installation, follow the [Windows guide](windows.md). When upgrading
 
 A change merged into `main` may appear in these guides before the next release package. Check the server revision if your interface differs from the screenshots.
 
+## 1.1.0 candidate and upcoming milestones
+
+The candidate packaging workflow reads its version from `app/__init__.py`. A package labeled `1.1.0` identifies the Windows cycle's reference version. Operational acceptance and distribution approval require separate decisions.
+
+| Target | Planned scope |
+| --- | --- |
+| 1.1 | Windows and candidate validation |
+| 1.2 | [Linux in a VM](linux.md), including service and recovery checks |
+| 1.3 | [macOS in a lab](macos.md), including signature, installation, and removal checks |
+| 1.4 | [Automation](api.md) |
+| 2.0 | Functional parity across platforms, subject to feature-level tests |
+
+These targets describe the planned sequence. Check the results for each platform before applying a policy.
+
 ## After 1.0.0
 
 The current console includes language selection and [searchable inventory](inventario.md). [Block page branding](personalizacao.md) also requires a compatible agent. The 1.0.0 MSI uses its built-in page.
