@@ -37,8 +37,11 @@ pkg=./openems-agent_1.1.0_amd64.deb
 dpkg-deb --field "$pkg" Package Version Architecture
 sha256sum "$pkg"
 systemctl is-active systemd-resolved.service
+resolvectl --version
 resolvectl domain
 ```
+
+O filtro DNS exige `systemd-resolved` na versão 256 ou posterior. O agente envia `SIGHUP` para recarregar a configuração ao iniciar e ao desfazer as alterações. Ele cria `/etc/systemd/resolved.conf.d` com modo `0755` apenas se o diretório não existir. As permissões existentes são preservadas. Se o resolvedor não puder ler e acessar o diretório, interrompa o teste e peça ao administrador que revise as permissões. Mantenha os diretórios privados do OpenEMS em `0700`.
 
 Confirme que o `systemd-resolved` está ativo, que o sistema usa o resolvedor local padrão desse serviço e que o agente pode escutar em `127.0.0.1:53`. O servidor DNS de origem precisa estar fora do loopback. Uma rota `~.` em uma interface, por exemplo de uma VPN de túnel completo, conflita com a rota gerenciada. Pare se algum requisito falhar. O roteamento apenas pelo NetworkManager não tem suporte.
 
@@ -80,7 +83,11 @@ Confira o proprietário root, as permissões `0700` em `/etc/openems` e `/var/li
 ```bash
 sudo systemctl enable --now openems-agent.service
 systemctl is-active openems-agent.service
+resolvectl dns
+resolvectl domain
 ```
+
+Confira se `Global: 127.0.0.1` é o único DNS global e se `~.` aparece nos domínios globais. Depois de parar o agente, verifique se `systemctl show openems-agent.service -p Result` retorna `Result=success` e confirme que o DNS global deixou de apontar para o agente.
 
 Em **Dispositivos**, confira a máquina, o grupo efetivo e a confirmação (**ACK**) da versão publicada. Compare o resumo criptográfico aplicado e verifique se houve erros. Se a ativação falhar, examine o registro local do serviço em ambiente privado e confira a restauração do DNS antes de continuar.
 
