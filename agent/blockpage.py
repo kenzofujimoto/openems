@@ -95,7 +95,7 @@ def render(host: str, page: dict[str, Any] | None = None, category: str | None =
         organization=html.escape(page["organization"]),
         title=html.escape(page["title"]),
         message=html.escape(page["message"]),
-        category=f'<div class="category">{html.escape(category)}</div>' if category and page["show_category"] else "",
+        category=f'<div class="category">Category: {html.escape(category)}</div>' if category and page["show_category"] else "",
         contact=f"<p>{html.escape(contact)}</p>" if contact else "",
         footer=f"<footer>{html.escape(footer)}</footer>" if footer else "",
         primary_color=page["primary_color"],
