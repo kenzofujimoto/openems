@@ -37,3 +37,9 @@ def test_native_ci_is_read_only_and_has_no_release_credentials():
     for forbidden in ("secrets.", "pull_request_target", ": write", "launchctl ", "productsign ", "codesign ",
                       "systemctl start", "dpkg -i", "rpm -i", "gh release"):
         assert forbidden not in ci
+
+
+def test_native_tests_use_a_physical_temp_path_with_symlink_checks_enabled():
+    ci = workflow()
+    assert ci.index("pwd -P") < ci.index("export TMPDIR") < ci.index("cargo test --locked")
+    assert "--skip" not in ci
