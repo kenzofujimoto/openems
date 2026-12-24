@@ -41,7 +41,7 @@ def copied_builder(tmp_path: Path, metadata: str) -> Path:
 
 
 def test_canonical_version_declares_desktop_1_1_release():
-    assert __version__ == "1.1.0"
+    assert __version__ == "1.1.2"
 
 
 def test_fastapi_reports_the_canonical_release_version():
@@ -80,7 +80,7 @@ def test_ci_uses_the_production_builder_for_the_promotable_msi():
 @pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell build-plan contracts")
 @pytest.mark.parametrize(("arguments", "version", "filename"), [
     (("-Production",), __version__, "openems-agent.msi"),
-    (("-Production", "-Next"), "1.1.1", "openems-agent-next.msi"),
+    (("-Production", "-Next"), "1.1.3", "openems-agent-next.msi"),
 ])
 def test_production_and_internal_upgrade_plans_omit_fault_injection(arguments, version, filename):
     result = plan(BUILDER, *arguments)
@@ -150,3 +150,8 @@ def test_unix_version_is_read_as_data_without_importing_the_server(tmp_path):
     path = tmp_path / "__init__.py"
     path.write_text('raise RuntimeError("must not execute")\n__version__ = "2.7.9"\n', encoding="utf-8")
     assert read_version(path) == "2.7.9"
+
+
+def test_candidate_guides_match_current_version():
+    for name in ("docs/manual/en/releases.md", "docs/manual/releases.md", "ROADMAP.md"):
+        assert __version__ in (ROOT / name).read_text(encoding="utf-8"), name
