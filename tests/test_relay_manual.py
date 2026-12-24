@@ -24,3 +24,9 @@ def test_local_relay_fonts_and_motion_preferences():
     assert "@media (prefers-reduced-motion: no-preference)" in css
     assert "../brand/pulse.svg" in css
     assert "fonts.googleapis.com" not in css
+
+
+def test_guide_links_back_to_product_from_both_editions():
+    html = (DOCS / "theme" / "main.html").read_text(encoding="utf-8")
+    assert "'product/index.html'|url" in html
+    assert "tr('Product','Produto')" in html
