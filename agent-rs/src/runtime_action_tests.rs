@@ -215,3 +215,54 @@ fn block_page_capability_requires_an_active_listener() {
     cfg.dry_run = true;
     assert!(!reports(&cfg));
 }
+
+#[test]
+fn hosts_mode_rejects_dns_only_policies_before_changing_the_current_profile() {
+    let (dir, runtime) = network_runtime();
+    let hosts = dir.path().join("hosts");
+    let original = std::fs::read(&hosts).unwrap();
+    for web in [
+        json!({"blocked":["*.example.com"]}),
+        json!({"allowed":["*.example.com"]}),
+        json!({"blocked_categories":["games"]}),
+        json!({"safe_search":{"engines":["google"]}}),
+        json!({"category_actions":{"games":"block"}}),
+        json!({"scheduled":[{"days":["mon"],"from":"08:00","to":"11:00","blocked":["*.example.com"]}],"timezone":"UTC"}),
+    ] {
+        let assignment = action_assignment(web);
+        assert!(enforce(&runtime.cfg, &assignment, &runtime.log).is_err());
+        runtime.lock().outside = Some(assignment);
+        assert!(!runtime.enforce_observed(Default::default(), Instant::now()));
+        assert!(matches!(runtime.lock().pending.as_ref().unwrap().outcome, Outcome::Failed(_)));
+        assert!(runtime.blocked_domains.contains("example.org"));
+        assert_eq!(std::fs::read(&hosts).unwrap(), original);
+    }
+}
+
+#[test]
+fn test_listeners_and_dry_runs_never_advertise_system_enforcement() {
+    let (_dir, runtime) = network_runtime();
+    let mut cfg = runtime.cfg.clone();
+    let assignment = action_assignment(json!({}));
+    let tags = |cfg: &AgentConfig| host_tags(cfg, &assignment, &Enforcement::default());
+    cfg.block_page = true;
+    cfg.block_page_port = 8080;
+    cfg.dns_filter = true;
+    cfg.dns_port = 1053;
+    assert!(!tags(&cfg).iter().any(|tag| matches!(tag.as_str(), "web-filter:dns" | "web-filter:categories" | "web-filter:actions" | "block-page:v1")));
+    cfg.dry_run = true;
+    assert!(tags(&cfg).iter().all(|tag| tag.starts_with("os:") || tag.starts_with("vdom:")));
+}
+
+#[test]
+fn test_resolver_does_not_ack_or_clear_hosts_for_a_live_web_policy() {
+    let (dir, mut runtime) = network_runtime();
+    assert!(runtime.enforce_observed(Default::default(), Instant::now()));
+    let hosts = dir.path().join("hosts");
+    let original = std::fs::read(&hosts).unwrap();
+    runtime.cfg.dns_filter = true;
+    runtime.cfg.dns_port = 1053;
+    assert!(!runtime.enforce_observed(Default::default(), Instant::now()));
+    assert!(matches!(runtime.lock().pending.as_ref().unwrap().outcome, Outcome::Failed(_)));
+    assert_eq!(std::fs::read(&hosts).unwrap(), original);
+}

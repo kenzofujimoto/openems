@@ -80,7 +80,7 @@ fn dns_mode_reports_capability_tag() {
 fn scheduled_assignment(version: i64) -> openems_agent::policy::Assignment {
     let body = json!({"web_filter": {
         "blocked": ["other.org"], "timezone": "UTC",
-        "scheduled": [{"blocked": ["*.facebook.com"], "days": ["mon"], "from": "08:00", "to": "18:00"}]
+        "scheduled": [{"blocked": ["www.facebook.com"], "days": ["mon"], "from": "08:00", "to": "18:00"}]
     }});
     let digest = policy_digest(body.as_object().unwrap());
     validate_assignment(&json!({"vdom": "Default", "version": version, "digest": digest, "body": body})).unwrap()
@@ -149,6 +149,6 @@ fn anti_bypass_is_opt_in_requires_dns_filter_and_reports_a_tag() {
     let assignment = scheduled_assignment(1);
     let enforcement = openems_agent::runtime::Enforcement::default();
     let tags = openems_agent::runtime::host_tags(&config, &assignment, &enforcement);
-    assert!(tags.contains(&"web-filter:anti-bypass".to_owned()));
+    assert_eq!(tags.contains(&"web-filter:anti-bypass".to_owned()), cfg!(windows));
     assert_eq!(tags.last().unwrap(), "vdom:Default");
 }

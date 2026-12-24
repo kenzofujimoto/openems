@@ -972,8 +972,6 @@ mod tests {
                 "app-control:clean".to_owned(),
                 "web-filter:1-blocked".into(),
                 "web-filter:v2".into(),
-                "web-filter:categories".into(),
-                "web-filter:actions".into(),
                 "vdom:Empty".into()
             ]
         );
