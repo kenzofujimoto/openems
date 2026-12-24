@@ -137,3 +137,9 @@ fn security_backend_settings_reject_conflicting_duplicates_and_honor_comments() 
         Some("/etc/usbguard/custom.conf".into())
     );
 }
+
+#[test]
+fn linux_cannot_silently_turn_conditional_catalog_rules_into_unconditional_denies() {
+    let rule = json!({"id":"tool", "kind":"path", "value":"/opt/tool", "if_present":true});
+    assert!(policy_plan(&json!({"app_control":{"execution_rules":[rule]}})).is_err());
+}

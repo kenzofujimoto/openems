@@ -6,6 +6,7 @@ so a fleet can be upgraded gradually.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 BLOCK_PAGE_TAG = "block-page:v1"
@@ -58,7 +59,35 @@ def required_tags(body: Any) -> list[str]:
     return tags
 
 
+def _linux_supports(tag: str, body: dict, tags: list[str]) -> bool:
+    """Allow only the subset the Linux backend can apply to this policy."""
+    if "os:linux" not in tags:
+        return False
+    if tag == "usb-control:v1" and "usb-control:usbguard-allow-block" in tags:
+        usb = body["usb_control"]
+        return usb.get("default_action", "allow") in ("allow", "block") and all(
+            rule.get("action") in ("allow", "block") and rule.get("class", "storage") == "storage"
+            and "instance_id" not in rule
+            and ("serial" not in rule or re.fullmatch(r"[A-Za-z0-9._/-]{1,512}", rule["serial"]))
+            for rule in usb.get("rules", [])
+        )
+    if tag == "app-control:wdac" and "app-control:fapolicyd-path-hash" in tags:
+        return all(_linux_execution_rule(rule, tags) for rule in body["app_control"]["execution_rules"])
+    return False
+
+
+def _linux_execution_rule(rule: dict, tags: list[str]) -> bool:
+    value = rule.get("value", "")
+    if rule.get("if_present"):
+        return False
+    if rule.get("kind") == "hash":
+        return "app-control:fapolicyd-sha256" in tags and bool(re.fullmatch(r"[a-fA-F0-9]{64}", value))
+    return (rule.get("kind") == "path" and bool(re.fullmatch(r"/[A-Za-z0-9._/-]{0,511}", value))
+            and not any(part in (".", "..") for part in value.split("/")))
+
+
 def missing_tags(body: Any, host_tags: list[str], *, include_optional: bool = True) -> list[str]:
     # Branding is advisory. Older agents must still receive and enforce web actions.
     return [tag for tag in required_tags(body)
-            if tag not in host_tags and (include_optional or tag != BLOCK_PAGE_TAG)]
+            if tag not in host_tags and (include_optional or tag != BLOCK_PAGE_TAG)
+            and not _linux_supports(tag, body, host_tags)]

@@ -1,6 +1,6 @@
 # Manage your endpoints
 
-Enroll a Windows device, apply a policy to a test group, and verify the result on the device and the server.
+Enroll a Windows device, apply a policy to a test group, and verify the result on the device and the server. To evaluate other platforms, use the [Linux](linux.md) and [macOS](macos.md) lab guides.
 
 <div class="grid cards" markdown>
 

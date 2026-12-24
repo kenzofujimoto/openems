@@ -1,6 +1,8 @@
 //! Recoverable installer transaction. Tests use an isolated backend, never machine trust.
 
-use crate::authority::{self, Authority, TrustStore};
+#[cfg(windows)]
+use crate::authority::TrustStore;
+use crate::authority::{self, Authority};
 use crate::config::AgentConfig;
 use crate::error::{AgentError, Result};
 use serde::{Deserialize, Serialize};

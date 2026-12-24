@@ -91,8 +91,8 @@ flowchart LR
 | Plataforma ou integração | Situação |
 | --- | --- |
 | Windows | **1.0.0 x64** · Windows 11 Pro e Enterprise Evaluation · [Instalação e recuperação](docs/local-windows-pilot.md) [Pacotes e hashes](validation/windows-v1-rc2-candidate-2026-12-21.json) · [Critérios de lançamento](ACCEPTANCE.md) |
-| Linux | Agente e empacotamento disponíveis para avaliação. Aceite operacional em VM pendente. |
-| macOS | Implementação parcial. Network Extension e Endpoint Security em aberto. |
+| Linux | [Instalação e aceite em VM](docs/manual/linux.md) · [Requisitos dos serviços](deploy/linux/SUPPORT.md). Aceite operacional pendente. |
+| macOS | [Instalação e aceite em um Mac de laboratório](docs/manual/macos.md) · [Limites de compatibilidade](deploy/macos/SUPPORT.md). Network Extension e Endpoint Security em aberto. |
 | Extensão de navegador | Integração opcional com o agente em desenvolvimento. Depende do broker nativo. |
 
 **Aceites do agente Windows** · [11/11 cenários DNS e 6/6 navegações TLS](validation/windows-v1-rc2-web-2026-12-21/review-ba750e4f1e5b-2b12192f5993.json) · [8/8 regras ordenadas](validation/windows-v1-rc2-ordered-2026-12-21.json) · [5/5 testes de resiliência](validation/windows-v1-rc2-resilience-2026-12-21.json) · [8/8 verificações do catálogo](validation/windows-v1-rc2-catalog-2026-12-22.json) · [10/10 verificações de aplicativos](validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) · [8/8 verificações de USB físico](validation/windows-v1-rc2-usb-attempt4-2026-12-22.json)

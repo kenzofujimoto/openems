@@ -36,7 +36,7 @@ docker compose ps
 1. Confira se o servidor, o PostgreSQL e o Redis estão em execução. Se o servidor falhar, verifique a saída do Compose localmente antes de prosseguir.
 2. Abra [http://localhost:8013/panel/](http://localhost:8013/panel/) no mesmo computador e entre com o administrador gerado.
 3. Em **Visão geral**, confira os dados do seu laboratório. Em uma instalação nova, a lista de dispositivos pode estar vazia.
-4. [Crie um grupo de teste](grupos.md) e só então [instale o agente](windows.md).
+4. [Crie um grupo de teste](grupos.md) e escolha o procedimento para [Windows](windows.md), [Linux em VM](linux.md) ou [macOS em laboratório](macos.md).
 
 !!! warning "Se o agente estiver em outro computador"
     `localhost` aponta para o próprio dispositivo. Para um laboratório em rede, configure a origem HTTPS acessível ao agente em `OPENEMS_BASE_URL` e providencie um certificado confiável e o encaminhamento ao servidor. Alterar a variável sozinha não configura o TLS.

@@ -18,6 +18,20 @@ O [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) integrou a r
 
 Uma alteração integrada à `main` pode aparecer nos guias antes do próximo pacote publicado. Confira a revisão do servidor se a tela diferir das capturas.
 
+## Candidato 1.1.0 e próximos marcos
+
+O fluxo de empacotamento do candidato usa a versão de `app/__init__.py`. O valor `1.1.0` em um pacote identifica a revisão de referência do ciclo Windows. O aceite operacional e a autorização para distribuição exigem decisões separadas.
+
+| Meta | Escopo planejado |
+| --- | --- |
+| 1.1 | Windows e validação do candidato |
+| 1.2 | [Linux em VM](linux.md), com verificação dos serviços e da recuperação |
+| 1.3 | [macOS em laboratório](macos.md), com verificação de assinatura, instalação e remoção |
+| 1.4 | [Automação](api.md) |
+| 2.0 | Equivalência funcional entre plataformas, sujeita a testes por recurso |
+
+As metas indicam a sequência planejada. Consulte os resultados de cada plataforma antes de aplicar qualquer política.
+
 ## Após a versão 1.0.0
 
 O console atual oferece seleção de idioma e [inventário pesquisável](inventario.md). A [personalização da página de bloqueio](personalizacao.md) também exige um agente compatível. O MSI 1.0.0 usa a página integrada.

@@ -49,8 +49,8 @@ The React [console](web/) publishes a versioned policy to the [FastAPI server](a
 | Platform | Current scope |
 | --- | --- |
 | Windows x64 | [v1.0.0](https://github.com/kenzofujimoto/openems-server/releases/tag/v1.0.0) tested on Windows 11. The MSI is unsigned. Verify release hashes before using a disposable test machine. |
-| Linux | [Evaluation packages](deploy/linux/SUPPORT.md). Operational acceptance is pending. |
-| macOS | [Partial implementation](deploy/macos/SUPPORT.md). Network Extension and Endpoint Security remain open. |
+| Linux | [Installation and acceptance in a VM](docs/manual/en/linux.md) · [Backend requirements](deploy/linux/SUPPORT.md). Operational acceptance is pending. |
+| macOS | [Installation and acceptance on a lab Mac](docs/manual/en/macos.md) · [Compatibility limits](deploy/macos/SUPPORT.md). Network Extension and Endpoint Security remain open. |
 
 The `main` branch can include features newer than the published installer. Check the [changelog](CHANGELOG.md), [acceptance matrix](ACCEPTANCE.md) and [pilot evidence](validation/console-web-pilot-2026-12-23.json) before deployment.
 
