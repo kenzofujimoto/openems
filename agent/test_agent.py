@@ -173,8 +173,9 @@ def test_blockpage_embeds_only_validated_logo_and_escapes_all_text() -> None:
     assert f'src="data:image/png;base64,{logo}"' in page
     assert "#ffaa00" in page and "#123456" in page
     assert "http://" not in page and "https://" not in page
-    hidden = blockpage.render("", {**settings, "show_category": False}, category="hidden").decode()
-    assert "Category:" not in hidden and "this site" in hidden
+    assert "Category: &lt;category&gt;" in page
+    hidden = blockpage.render("", {**settings, "show_category": False}, category="Games").decode()
+    assert "Category:" not in hidden and "Games" not in hidden and "this site" in hidden
     with pytest.raises(ValueError):
         blockpage.render("example.com", {**settings, "logo_png": '" onerror="alert(1)'})
     with pytest.raises(ValueError):
