@@ -4,52 +4,101 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenEMS · Open-source endpoint management</title>
-  <meta name="description" content="Manage Windows web, application and USB policies from a self-hosted console. Explore the console and start a pilot.">
+  <meta name="description" content="Manage web, application and USB policies for Windows with a self-hosted console. Follow a rule from publication to device confirmation.">
   <link rel="icon" href="../brand/pulse.svg">
   <link rel="stylesheet" href="product.css">
+  <script defer src="product.js"></script>
+
 </head>
 <body>
-  <header>
-    <a class="brand" href="./"><img src="../brand/pulse.svg" width="44" height="44" alt="">OpenEMS</a>
-    <nav aria-label="Resources"><a href="../">Documentation</a><a href="../pt-br/" lang="pt-BR">Português</a><a href="https://github.com/kenzofujimoto/openems">GitHub ↗</a></nav>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="intro">
-        <div>
-          <h1>One policy.<br><span>Every device in view.</span></h1>
-          <p>Set rules for websites, apps and USB devices. See which endpoints applied them and which need attention.</p>
-          <div class="actions"><a href="../quickstart/">Get started ↗</a><a href="#console">Explore the console ↓</a></div>
-        </div>
-        <div class="orbit" aria-hidden="true">
-          <div class="signal"></div>
-          <img src="../brand/pulse.svg" width="116" height="116" alt="">
+<header class="wrap">
+  <a class="brand" href="./"><img src="../brand/pulse.svg" width="38" height="38" alt="">OpenEMS</a>
+  <nav aria-label="Main"><a href="#console">Product tour</a><a href="#platforms">Platforms</a><a href="../">Docs</a><a href="../pt-br/" lang="pt-BR">Português</a></nav>
+  <a class="github" href="https://github.com/kenzofujimoto/openems">GitHub ↗</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap intro">
+      <div>
+        <p class="label">Open-source endpoint management</p>
+        <h1>Set a policy.<br><span>Track its rollout.</span></h1>
+        <p class="lead">Control websites, apps and USB access from one self-hosted console. See which Windows devices applied your policy and which still need attention.</p>
+        <div class="actions"><a class="primary" href="../quickstart/">Start a pilot ↗</a><a href="#console">Tour the console ↓</a></div>
+      </div>
+      <div class="stage">
+        <div class="system" aria-hidden="true">
+          <div class="orbit far"><i></i><i></i></div>
+          <div class="orbit near"><i></i><i></i></div>
+          <div class="orbit core"></div>
+          <img class="wheel" src="../brand/pulse.svg" width="140" height="140" alt="">
+          <div class="sat web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>Web</div>
+          <div class="sat apps"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Apps</div>
+          <div class="sat usb"><svg viewBox="0 0 24 24"><path d="M8 9V2h8v7M6 9h12v10l-3 3H9l-3-3zM10 13h4"/></svg>USB</div>
         </div>
       </div>
-    </section>
-    <div class="platforms">
-      <a href="../install-windows/"><b>Windows</b> v1.0.0 · Released</a>
-      <a href="../install-linux/"><b>Linux</b> Lab preview</a>
-      <a href="../install-macos/"><b>macOS</b> Lab preview</a>
     </div>
-    <section id="console">
-      <h2>Follow a policy change</h2>
-      <div class="tour">
-        <div>
-          <h3>1. Choose a test group</h3>
-          <p>Start with a disposable machine. Check the device belongs to the intended <a href="../groups/">group</a>.</p>
-          <h3>2. Publish a rule</h3>
-          <p>Open <strong>Policies → Web filter</strong>. Add a test domain and review the changes before publishing.</p>
-          <h3>3. Verify the result</h3>
-          <p>Check the policy status on the device. Open the domain in a browser, then remove the test rule and verify access returns.</p>
-        </div>
-        <figure>
-          <a href="../images/en/overview.png"><img src="../images/en/overview.png" alt="OpenEMS dashboard showing policy coverage, daily blocks and recent events"></a>
-          <figcaption>Development console with simulated devices. Select the image to enlarge.</figcaption>
-        </figure>
+  </section>
+  <section class="wrap section" id="console">
+    <p class="label">Interactive demo</p>
+    <h2>Try the console.</h2>
+    <p>Follow a device check or take over at any time. All devices and policies are simulated. Refresh to reset your changes.</p>
+    <div class="demoBar">
+      <button hidden id="watch">▶ Watch walkthrough</button>
+      <button hidden id="free">Explore freely</button>
+      <a href="console/" target="_blank" rel="noopener">Full console ↗</a>
+    </div>
+    <div class="screen">
+      <iframe src="console/" title="OpenEMS interactive console with fictional devices" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <svg id="pointer" hidden="" viewBox="0 0 30 34" aria-hidden="true"><path d="M3 2L26 19L16 20L12 30Z" stroke="white" stroke-width="2" stroke-linejoin="round" fill="#164dec"/></svg>
+    </div>
+    <p id="hint" role="status">Select any control inside the console to explore.</p>
+  </section>
+  <section class="wrap section" id="guide">
+    <p class="label">Product tour</p>
+    <h2>Follow a policy from start to finish.</h2>
+    <div class="tour">
+      <div class="steps">
+        <a href="../images/en/overview.png" aria-current="step"><b>Check coverage</b>Find devices with pending updates or errors.</a>
+        <a href="../images/en/groups.png"><b>Choose a group</b>Start with one lab device in a dedicated group.</a>
+        <a href="../images/en/web.png"><b>Set a web rule</b>Add a test domain to the group’s web filter.</a>
+        <a href="../images/en/review.png"><b>Review changes</b>Check the policy diff before publishing.</a>
+        <a href="../images/en/devices.png"><b>Verify on the device</b>Check the applied status, then test the URL in a browser.</a>
       </div>
-    </section>
-  </main>
-  <footer><a href="../">Operator manual</a><a href="../automation/">Automation API</a><a href="https://github.com/kenzofujimoto/openems/releases">Releases ↗</a></footer>
+      <figure>
+        <a href="../images/en/overview.png"><img src="../images/en/overview.png" alt="Check coverage — OpenEMS overview"></a>
+        <figcaption aria-live="polite">Check coverage · Sample data · Select image to enlarge</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="cases">
+    <div class="wrap section">
+      <p class="label">In practice</p>
+      <h2>What would you like to control?</h2>
+      <div class="grid">
+        <article><h3>Web access</h3><p>Try a domain block in a pilot group. Check the message users see and test access again after removing the rule.</p><a href="../images/en/block.png">View a block page ↗</a></article>
+        <article><h3>Applications</h3><p>Check the software inventory before choosing an application to restrict. Test both a blocked launch and an allowed one.</p><a href="../images/en/apps.png">View app rules ↗</a></article>
+        <article><h3>USB devices</h3><p>Identify a test drive in inventory. Compare its behavior with an allowed drive before expanding the policy.</p><a href="../images/en/usb.png">View USB controls ↗</a></article>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section" id="platforms">
+    <p class="label">Agent availability</p>
+    <h2>Pick your test environment.</h2>
+    <div class="grid">
+      <article><h3>Windows</h3><p>Released · v1.0.0 · Unsigned MSI</p><a href="../install-windows/">Install the Windows agent →</a></article>
+      <article><h3>Linux</h3><p>Lab preview</p><a href="../install-linux/">Check Linux prerequisites →</a></article>
+      <article><h3>macOS</h3><p>Lab preview</p><a href="../install-macos/">Prepare a Mac lab →</a></article>
+    </div>
+  </section>
+  <section class="wrap faq">
+    <h2>Common questions</h2>
+    <div>
+      <details><summary>Where does my data live?</summary><p>You host the API and database on your infrastructure. Use the <a href="../quickstart/">quickstart</a> for a local evaluation.</p></details>
+      <details><summary>Can I automate policy changes?</summary><p>Yes. Start with the <a href="../automation/">automation guide</a> and review proposed changes in a test group before publishing.</p></details>
+      <details><summary>How can I contribute?</summary><p>OpenEMS is MIT licensed. Read the <a href="https://github.com/kenzofujimoto/openems/blob/main/CONTRIBUTING.md">contribution guide</a> for setup, tests and pull requests.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><b>OpenEMS</b><a href="../">Documentation</a><a href="../automation/">Automation API</a><a href="https://github.com/kenzofujimoto/openems/releases">Releases ↗</a></div></footer>
 </body>
 </html>
