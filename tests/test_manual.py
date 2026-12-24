@@ -25,15 +25,26 @@ def test_pages_are_listed_and_keep_local_links_inside_the_manual():
 
 
 def test_public_assets_have_descriptions_and_printable_captions():
-    assets = set()
-    for page in MANUAL.rglob("*.md"):
-        content = page.read_text(encoding="utf-8")
-        for figure in re.findall(r"<figure[^>]*>(.*?)</figure>", content, re.DOTALL):
-            image = re.search(r"!\[[^\]]+\]\((?:\.\./)?images/([\w-]+)\.png\)", figure)
-            assert image and re.search(r"<figcaption>.+</figcaption>", figure), page
-            assert (MANUAL / "images" / f"{image[1]}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-            assets.add(image[1])
-    assert assets >= {"overview", "devices", "groups", "web", "block", "review", "apps", "usb"}
+    required = {"overview", "devices", "groups", "web", "block", "review", "apps", "usb"}
+    for edition, prefix in ((MANUAL, "images/"), (MANUAL / "en", "../images/en/")):
+        assets = set()
+        for page in edition.glob("*.md"):
+            content = page.read_text(encoding="utf-8")
+            for figure in re.findall(r"<figure[^>]*>(.*?)</figure>", content, re.DOTALL):
+                image = re.search(r"!\[[^\]]+\]\(([^)]+)\)", figure)
+                assert image and re.search(r"<figcaption>.+</figcaption>", figure), page
+                assert image[1].startswith(prefix), page
+                path = edition / image[1]
+                assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), path
+                assets.add(path.stem)
+        assert assets >= required, edition
+    for name in required:
+        image = MANUAL / "images" / f"{name}.png"
+        assert image.read_bytes() != (image.parent / "en" / image.name).read_bytes(), name
+
+
+def test_english_readme_shows_the_english_dashboard():
+    assert "](docs/manual/images/en/overview.png)" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_streaming_example_imports_base_domains_in_wildcard_mode():

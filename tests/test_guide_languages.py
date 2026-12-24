@@ -20,7 +20,7 @@ def test_english_and_portuguese_cover_the_same_tasks():
         ), name
 
 
-def test_links_stay_in_each_edition_and_share_existing_images():
+def test_links_and_images_stay_in_each_edition():
     for edition, other in ((GUIDE, ENGLISH), (ENGLISH, GUIDE)):
         pages = list(edition.glob("*.md"))
         assert pages, edition
@@ -34,4 +34,5 @@ def test_links_stay_in_each_edition_and_share_existing_images():
                 if target.suffix == ".md":
                     assert target.parent == edition or target == other / page.name, (page, link)
                 else:
-                    assert target.parent == GUIDE / "images", (page, link)
+                    images = GUIDE / "images"
+                    assert target.parent == (images / "en" if edition == ENGLISH else images), (page, link)
