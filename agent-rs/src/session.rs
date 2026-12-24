@@ -121,14 +121,14 @@ pub fn notices_to_show(state: &SessionState, last_shown: Option<u64>, now: jiff:
 
 pub fn tooltip(state: &SessionState, now: jiff::Timestamp) -> String {
     if !state.protected {
-        return "RSM Endpoint: aguardando a política da empresa".into();
+        return "OpenEMS: aguardando a política da empresa".into();
     }
     match state.last_contact.as_deref().and_then(parse) {
-        Some(at) if now.as_second() - at.as_second() <= CONTACT_GRACE_SECONDS => "RSM Endpoint: proteção ativa".into(),
+        Some(at) if now.as_second() - at.as_second() <= CONTACT_GRACE_SECONDS => "OpenEMS: proteção ativa".into(),
         Some(at) => {
             let local = at.to_zoned(jiff::tz::TimeZone::system()).strftime("%d/%m %H:%M").to_string();
-            format!("RSM Endpoint: proteção ativa, sem contato com o servidor desde {local}")
+            format!("OpenEMS: proteção ativa, sem contato com o servidor desde {local}")
         }
-        None => "RSM Endpoint: proteção ativa, sem contato com o servidor".into(),
+        None => "OpenEMS: proteção ativa, sem contato com o servidor".into(),
     }
 }
