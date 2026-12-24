@@ -23,14 +23,15 @@ def artifact_tools():
     return module
 
 
-def fixture_packages(tmp_path):
+def fixture_packages(tmp_path, version="1.0.0"):
+    production, upgrade = artifact_tools().version_pair(version)
     for name in ("openems-agent.msi", "openems-agent-next.msi", "openems-agent.exe", "openems-session.exe"):
         (tmp_path / name).write_bytes(("inert test bytes for " + name).encode())
     agent_hash = hashlib.sha256((tmp_path / "openems-agent.exe").read_bytes()).hexdigest()
 
     def inspect(path):
         return {
-            "product_version": "1.0.1" if path.name.endswith("-next.msi") else "1.0.0",
+            "product_version": upgrade if path.name.endswith("-next.msi") else production,
             "upgrade_code": "0C684B18-7540-4865-9516-567A9E81AA61",
             "custom_actions": ["PrepareAgentSetup", "PrepareAgentRemoval"],
             "properties": ["SERVER", "INVITATION"],
@@ -41,10 +42,10 @@ def fixture_packages(tmp_path):
     return inspect
 
 
-def freeze(tmp_path, inspect=None):
-    default_inspect = fixture_packages(tmp_path)
+def freeze(tmp_path, inspect=None, *, version="1.0.0"):
+    default_inspect = fixture_packages(tmp_path, version)
     tool = artifact_tools()
-    manifest = tool.freeze_candidate(tmp_path, "a" * 40, "1.0.0", inspect or default_inspect)
+    manifest = tool.freeze_candidate(tmp_path, "a" * 40, version, inspect or default_inspect)
     path = tmp_path / "candidate-manifest.json"
     assert path.is_file()
     return tool, manifest, hashlib.sha256(path.read_bytes()).hexdigest()
@@ -469,7 +470,9 @@ def test_prebuilt_staging_copies_verified_bytes_and_never_runs_cargo_or_wix(tmp_
 
     source = tmp_path / "frozen"
     source.mkdir()
-    _, manifest, digest = freeze(source)
+    from app import __version__
+
+    _, manifest, digest = freeze(source, version=__version__)
     output = tmp_path / "staged"
     calls = []
 
