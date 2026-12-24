@@ -28,7 +28,7 @@ A manual move creates a hostname rule with priority `1`. If devices share a host
 
 ## Assign devices by hostname
 
-The **starts with** operator requires both the server and console changes from [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37). Use two lab devices without manual assignments. The comparison is case-insensitive.
+The **starts with** operator requires both the server and console changes from [PR #37](https://github.com/kenzofujimoto/openems/pull/37). Use two lab devices without manual assignments. The comparison is case-insensitive.
 
 <figure markdown="span">
 ![New rule dialog with a device name prefix and a preview of one group change](../images/en/groups.png)

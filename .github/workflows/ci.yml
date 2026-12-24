@@ -164,7 +164,7 @@ jobs:
       - name: Upgrade the public Windows 1.0.0 package and verify offline policy
         timeout-minutes: 8
         run: |
-          Invoke-WebRequest -Uri 'https://github.com/kenzofujimoto/openems-server/releases/download/v1.0.0/openems-agent.msi' -OutFile "$env:RUNNER_TEMP/baseline.msi"
+          Invoke-WebRequest -Uri 'https://github.com/kenzofujimoto/openems/releases/download/v1.0.0/openems-agent.msi' -OutFile "$env:RUNNER_TEMP/baseline.msi"
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
           $iis = Get-Service -Name W3SVC -ErrorAction SilentlyContinue
           $running = $iis -and $iis.Status -eq 'Running'

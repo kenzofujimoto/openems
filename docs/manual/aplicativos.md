@@ -32,4 +32,4 @@ Após liberar a execução, escolha uma amostra que acesse um serviço de teste 
 
 O programa deve abrir e falhar ao acessar o serviço. Para descartar uma queda do serviço, teste a mesma conexão com outro programa autorizado. Remova só o caminho adicionado, publique novamente e confirme a recuperação.
 
-O [roteiro de VM](https://github.com/kenzofujimoto/openems-server/blob/main/docs/vm-acceptance-guide.md) e o [recibo de aplicativos](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) detalham os cenários de homologação. O Windows Sandbox não oferece o ambiente de Code Integrity usado nesse ensaio.
+O [roteiro de VM](https://github.com/kenzofujimoto/openems/blob/main/docs/vm-acceptance-guide.md) e o [recibo de aplicativos](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) detalham os cenários de homologação. O Windows Sandbox não oferece o ambiente de Code Integrity usado nesse ensaio.

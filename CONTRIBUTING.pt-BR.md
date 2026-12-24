@@ -1,6 +1,6 @@
 # Contribuir com o OpenEMS
 
-[English](CONTRIBUTING.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Discussões](https://github.com/kenzofujimoto/openems-server/discussions)
+[English](CONTRIBUTING.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Discussões](https://github.com/kenzofujimoto/openems/discussions)
 
 Consulte o [índice de documentação](docs/README.md) para localizar o componente e a [matriz de aceite](ACCEPTANCE.md) para conferir o escopo dos testes. Para reportar vulnerabilidades em privado, siga a [política de segurança](SECURITY.md).
 

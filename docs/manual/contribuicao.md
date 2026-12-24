@@ -1,15 +1,15 @@
 # Contribuir com o OpenEMS
 
-Comece pelo [guia de contribuição](https://github.com/kenzofujimoto/openems-server/blob/main/CONTRIBUTING.md) e pelo [código de conduta](https://github.com/kenzofujimoto/openems-server/blob/main/CODE_OF_CONDUCT.md). Consulte o [roadmap](https://github.com/kenzofujimoto/openems-server/blob/main/ROADMAP.md) e procure relatos existentes antes de abrir um novo.
+Comece pelo [guia de contribuição](https://github.com/kenzofujimoto/openems/blob/main/CONTRIBUTING.md) e pelo [código de conduta](https://github.com/kenzofujimoto/openems/blob/main/CODE_OF_CONDUCT.md). Consulte o [roadmap](https://github.com/kenzofujimoto/openems/blob/main/ROADMAP.md) e procure relatos existentes antes de abrir um novo.
 
 ## Escolher o canal
 
 | Situação | Como encaminhar |
 | --- | --- |
-| Erro reproduzível | Use o [formulário de erro](https://github.com/kenzofujimoto/openems-server/issues/new?template=bug.yml) e informe versão, ambiente, passos mínimos e o resultado observado. |
-| Sugestão | Abra uma [proposta de recurso](https://github.com/kenzofujimoto/openems-server/issues/new?template=feature.yml). Explique quem precisa da mudança, a tarefa e como verificar o resultado. |
-| Instrução desatualizada | Use o [formulário de documentação](https://github.com/kenzofujimoto/openems-server/issues/new?template=documentation.yml). Inclua página, idioma, etapa e correção proposta. |
-| Suspeita de vulnerabilidade | Siga a [política de segurança](https://github.com/kenzofujimoto/openems-server/blob/main/SECURITY.md) e use o [canal privado](https://github.com/kenzofujimoto/openems-server/security/advisories/new). Evite detalhes sensíveis em relatos públicos. |
+| Erro reproduzível | Use o [formulário de erro](https://github.com/kenzofujimoto/openems/issues/new?template=bug.yml) e informe versão, ambiente, passos mínimos e o resultado observado. |
+| Sugestão | Abra uma [proposta de recurso](https://github.com/kenzofujimoto/openems/issues/new?template=feature.yml). Explique quem precisa da mudança, a tarefa e como verificar o resultado. |
+| Instrução desatualizada | Use o [formulário de documentação](https://github.com/kenzofujimoto/openems/issues/new?template=documentation.yml). Inclua página, idioma, etapa e correção proposta. |
+| Suspeita de vulnerabilidade | Siga a [política de segurança](https://github.com/kenzofujimoto/openems/blob/main/SECURITY.md) e use o [canal privado](https://github.com/kenzofujimoto/openems/security/advisories/new). Evite detalhes sensíveis em relatos públicos. |
 
 ## Descrever um caso reproduzível
 

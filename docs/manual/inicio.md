@@ -1,6 +1,6 @@
 # Abrir o console
 
-Para explorar os menus, use a simulação. Para cadastrar um dispositivo ou verificar uma política no Windows, inicie o servidor de laboratório. Os comandos partem da raiz de um clone do [OpenEMS](https://github.com/kenzofujimoto/openems-server).
+Para explorar os menus, use a simulação. Para cadastrar um dispositivo ou verificar uma política no Windows, inicie o servidor de laboratório. Os comandos partem da raiz de um clone do [OpenEMS](https://github.com/kenzofujimoto/openems).
 
 ## Explorar com dados fictícios
 

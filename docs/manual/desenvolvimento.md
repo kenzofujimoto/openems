@@ -1,6 +1,6 @@
 # Preparar o ambiente de desenvolvimento
 
-Use um clone do [repositório](https://github.com/kenzofujimoto/openems-server) e execute cada bloco a partir da raiz. Para explorar apenas a interface, siga a [simulação local](inicio.md). Para alterar um componente, escolha as verificações abaixo e consulte o [CI](https://github.com/kenzofujimoto/openems-server/blob/main/.github/workflows/ci.yml) para a suíte completa.
+Use um clone do [repositório](https://github.com/kenzofujimoto/openems) e execute cada bloco a partir da raiz. Para explorar apenas a interface, siga a [simulação local](inicio.md). Para alterar um componente, escolha as verificações abaixo e consulte o [CI](https://github.com/kenzofujimoto/openems/blob/main/.github/workflows/ci.yml) para a suíte completa.
 
 ## Servidor e políticas
 
@@ -38,7 +38,7 @@ cargo test --locked
 cd ..
 ```
 
-Para testes que instalam o MSI ou alteram políticas do Windows, use uma [VM descartável](https://github.com/kenzofujimoto/openems-server/blob/main/docs/vm-acceptance-guide.md) e confira a restauração do estado inicial. A execução dos testes unitários não cobre o efeito dos controles em um dispositivo real.
+Para testes que instalam o MSI ou alteram políticas do Windows, use uma [VM descartável](https://github.com/kenzofujimoto/openems/blob/main/docs/vm-acceptance-guide.md) e confira a restauração do estado inicial. A execução dos testes unitários não cobre o efeito dos controles em um dispositivo real.
 
 ## Manual
 

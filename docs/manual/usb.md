@@ -31,4 +31,4 @@ O agente usa a primeira regra que atender a todos os seletores preenchidos. **VI
 
 A ação padrão vale para armazenamento sem regra correspondente. Se o grupo já bloqueia armazenamento, uma exceção específica em **Permitir** deve ficar acima de regras mais amplas. Use **Subir** ou **Descer** para ajustar a ordem.
 
-Para restaurar a configuração anterior, remova a regra de teste ou recupere os valores e a posição originais. Confira a ação padrão, publique e valide a leitura e a escrita após o ACK. O [recibo de USB físico](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-usb-attempt4-2026-12-22.json) inclui verificações de liberação e remoção.
+Para restaurar a configuração anterior, remova a regra de teste ou recupere os valores e a posição originais. Confira a ação padrão, publique e valide a leitura e a escrita após o ACK. O [recibo de USB físico](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-usb-attempt4-2026-12-22.json) inclui verificações de liberação e remoção.

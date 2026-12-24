@@ -57,4 +57,4 @@ The first matching row wins. In a test profile, use **Advanced rule** and **Save
 
 The query for `a.example.net` succeeds and generates an event. The query for `b.example.net` is blocked. Use the arrows to reverse the order and publish again. The broader rule now blocks both names. Remove both rules and publish to restore the profile.
 
-This exercise adapts the [scope and precedence tests](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_ordered_domains.py). For time-based rules, see [categories and schedules](categorias.md).
+This exercise adapts the [scope and precedence tests](https://github.com/kenzofujimoto/openems/blob/main/tests/test_ordered_domains.py). For time-based rules, see [categories and schedules](categorias.md).

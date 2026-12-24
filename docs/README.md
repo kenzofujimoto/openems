@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md) · [Project](../README.md) · [Contribute](../CONTRIBUTING.md) · [Report a vulnerability](../SECURITY.md)
 
-Start with the [illustrated administration guide](https://kenzofujimoto.github.io/openems-server/). Follow a test device from [group assignment](manual/en/grupos.md) to [inventory](manual/en/inventario.md), then verify a [YouTube block](manual/en/youtube.md) and [category exceptions](manual/en/categorias.md).
+Start with the [illustrated administration guide](https://kenzofujimoto.github.io/openems/). Follow a test device from [group assignment](manual/en/grupos.md) to [inventory](manual/en/inventario.md), then verify a [YouTube block](manual/en/youtube.md) and [category exceptions](manual/en/categorias.md).
 
 Guide source · [English](manual/en/index.md) · [Português](manual/index.md)
 

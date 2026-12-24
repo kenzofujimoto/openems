@@ -1,15 +1,15 @@
 # Contribute to OpenEMS
 
-Start with the [contributing guide](https://github.com/kenzofujimoto/openems-server/blob/main/CONTRIBUTING.md) and [code of conduct](https://github.com/kenzofujimoto/openems-server/blob/main/CODE_OF_CONDUCT.md). Check the [roadmap](https://github.com/kenzofujimoto/openems-server/blob/main/ROADMAP.md) and search existing issues before opening a new one.
+Start with the [contributing guide](https://github.com/kenzofujimoto/openems/blob/main/CONTRIBUTING.md) and [code of conduct](https://github.com/kenzofujimoto/openems/blob/main/CODE_OF_CONDUCT.md). Check the [roadmap](https://github.com/kenzofujimoto/openems/blob/main/ROADMAP.md) and search existing issues before opening a new one.
 
 ## Choose a channel
 
 | Situation | How to report it |
 | --- | --- |
-| Reproducible bug | Use the [bug form](https://github.com/kenzofujimoto/openems-server/issues/new?template=bug.yml). Include versions, environment, minimal steps, and observed behavior. |
-| Suggestion | Open a [feature request](https://github.com/kenzofujimoto/openems-server/issues/new?template=feature.yml). Describe who needs the change, the task, and how to verify the outcome. |
-| Outdated instructions | Use the [documentation form](https://github.com/kenzofujimoto/openems-server/issues/new?template=documentation.yml). Include the page, language, step, and proposed correction. |
-| Suspected vulnerability | Follow the [security policy](https://github.com/kenzofujimoto/openems-server/blob/main/SECURITY.md) and use the [private reporting channel](https://github.com/kenzofujimoto/openems-server/security/advisories/new). Keep sensitive details out of public issues. |
+| Reproducible bug | Use the [bug form](https://github.com/kenzofujimoto/openems/issues/new?template=bug.yml). Include versions, environment, minimal steps, and observed behavior. |
+| Suggestion | Open a [feature request](https://github.com/kenzofujimoto/openems/issues/new?template=feature.yml). Describe who needs the change, the task, and how to verify the outcome. |
+| Outdated instructions | Use the [documentation form](https://github.com/kenzofujimoto/openems/issues/new?template=documentation.yml). Include the page, language, step, and proposed correction. |
+| Suspected vulnerability | Follow the [security policy](https://github.com/kenzofujimoto/openems/blob/main/SECURITY.md) and use the [private reporting channel](https://github.com/kenzofujimoto/openems/security/advisories/new). Keep sensitive details out of public issues. |
 
 ## Describe a reproducible case
 

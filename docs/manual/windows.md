@@ -1,19 +1,19 @@
 # Instalar e cadastrar o agente Windows
 
-Este roteiro cobre uma instalação nova do **OpenEMS 1.0.0 x64** em Windows 11 Pro ou Enterprise Evaluation. Em uma máquina já cadastrada, preserve a identidade e os modos ativos. Siga o [roteiro de atualização e recuperação](https://github.com/kenzofujimoto/openems-server/blob/main/docs/local-windows-pilot.md).
+Este roteiro cobre uma instalação nova do **OpenEMS 1.0.0 x64** em Windows 11 Pro ou Enterprise Evaluation. Em uma máquina já cadastrada, preserve a identidade e os modos ativos. Siga o [roteiro de atualização e recuperação](https://github.com/kenzofujimoto/openems/blob/main/docs/local-windows-pilot.md).
 
 ## Preparar a máquina
 
 1. Use uma VM de laboratório com acesso administrativo, ponto de restauração ou snapshot e uma forma de recuperar o acesso local. Confirme que você consegue autorizar uma desinstalação.
 2. Registre o DNS dos adaptadores, o estado do arquivo `hosts`, as raízes de confiança do usuário e da máquina e as políticas de aplicativos e USB. Guarde essas informações em local protegido para comparar após a remoção.
 3. Confirme que o [grupo Piloto](grupos.md) está publicado sem restrições. Confira as regras automáticas e se o Windows alcança a origem HTTPS do servidor.
-4. Obtenha o MSI pelos [downloads do projeto](https://github.com/kenzofujimoto/openems-server/releases) ou com o operador do servidor. Para o pacote configurado, confira o MSI após extrair o arquivo, antes de executar o script.
+4. Obtenha o MSI pelos [downloads do projeto](https://github.com/kenzofujimoto/openems/releases) ou com o operador do servidor. Para o pacote configurado, confira o MSI após extrair o arquivo, antes de executar o script.
 
 ```powershell
 Get-FileHash -LiteralPath .\openems-agent.msi -Algorithm SHA256
 ```
 
-Compare o resultado com o hash do MSI de produção no [recibo da versão 1.0.0](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-candidate-2026-12-21.json). Se houver diferença, interrompa a instalação. O MSI dessa versão está sem assinatura de distribuição.
+Compare o resultado com o hash do MSI de produção no [recibo da versão 1.0.0](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-candidate-2026-12-21.json). Se houver diferença, interrompa a instalação. O MSI dessa versão está sem assinatura de distribuição.
 
 ## Escolher o tipo de instalação
 

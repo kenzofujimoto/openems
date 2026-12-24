@@ -4,11 +4,11 @@
 
 ## Choose the right channel
 
-- Use [Discussions](https://github.com/kenzofujimoto/openems-server/discussions) for questions, troubleshooting and early design proposals.
-- [Open an issue](https://github.com/kenzofujimoto/openems-server/issues/new/choose) for a reproducible bug, a feature request or a correction to the guides. Search existing reports first.
-- Report a suspected vulnerability through [private reporting](https://github.com/kenzofujimoto/openems-server/security/advisories/new). Keep credentials, device identifiers and real endpoint logs out of public issues.
+- Use [Discussions](https://github.com/kenzofujimoto/openems/discussions) for questions, troubleshooting and early design proposals.
+- [Open an issue](https://github.com/kenzofujimoto/openems/issues/new/choose) for a reproducible bug, a feature request or a correction to the guides. Search existing reports first.
+- Report a suspected vulnerability through [private reporting](https://github.com/kenzofujimoto/openems/security/advisories/new). Keep credentials, device identifiers and real endpoint logs out of public issues.
 
-For a first change, try a [good first issue](https://github.com/kenzofujimoto/openems-server/labels/good%20first%20issue). Ask before starting a large change so maintainers can discuss scope, compatibility and rollback with you.
+For a first change, try a [good first issue](https://github.com/kenzofujimoto/openems/labels/good%20first%20issue). Ask before starting a large change so maintainers can discuss scope, compatibility and rollback with you.
 
 ## Develop locally
 

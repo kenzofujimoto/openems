@@ -23,7 +23,7 @@ Este segundo exercício requer **modo DNS**. O [ensaio por categoria no Windows 
 
 Uma página de vídeo pode exibir título e miniatura mesmo com a reprodução bloqueada. O objetivo aqui é identificar qual consulta DNS impede a reprodução e testar uma exceção no grupo `Piloto`.
 
-No [ensaio registrado em Chrome e Firefox](https://github.com/kenzofujimoto/openems-server/blob/main/validation/second-machine-browsers-2026-10-28.json), a página abriu e o vídeo só avançou depois da liberação da rede de distribuição de mídia. O procedimento abaixo adapta o [roteiro original](https://github.com/kenzofujimoto/openems-server/blob/main/docs/second-machine-acceptance.md) à tabela de domínios do console.
+No [ensaio registrado em Chrome e Firefox](https://github.com/kenzofujimoto/openems/blob/main/validation/second-machine-browsers-2026-10-28.json), a página abriu e o vídeo só avançou depois da liberação da rede de distribuição de mídia. O procedimento abaixo adapta o [roteiro original](https://github.com/kenzofujimoto/openems/blob/main/docs/second-machine-acceptance.md) à tabela de domínios do console.
 
 ### 1. Confirmar a classificação
 

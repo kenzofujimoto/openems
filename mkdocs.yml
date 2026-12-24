@@ -1,7 +1,7 @@
 site_name: OpenEMS
 site_description: Manage Windows endpoints and evaluate OpenEMS on Linux and macOS.
-site_url: https://kenzofujimoto.github.io/openems-server/
-repo_url: https://github.com/kenzofujimoto/openems-server
+site_url: https://kenzofujimoto.github.io/openems/
+repo_url: https://github.com/kenzofujimoto/openems
 docs_dir: docs/manual
 theme:
   name: material

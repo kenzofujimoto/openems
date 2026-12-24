@@ -43,11 +43,11 @@ Cadastre uma máquina Windows, aplique uma política ao grupo de teste e confira
 | Componente | Escopo deste guia |
 | --- | --- |
 | Agente Windows **1.0.0 x64** | Versão estável de referência. O piloto cobriu Windows 11 Pro e a VM usou Enterprise Evaluation. O MSI está sem assinatura de distribuição. |
-| Console da `main` | Os menus e as capturas refletem as mudanças integradas pelo [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37). A versão do MSI identifica o agente. O servidor e o console podem ter versões diferentes. |
+| Console da `main` | Os menus e as capturas refletem as mudanças integradas pelo [PR #37](https://github.com/kenzofujimoto/openems/pull/37). A versão do MSI identifica o agente. O servidor e o console podem ter versões diferentes. |
 | Código atual | [Pesquise o inventário](inventario.md) no console. Para [personalizar a página de bloqueio](personalizacao.md), use um agente compatível com a personalização por grupo. |
 | Exemplos de teste | Os exercícios adaptam cenários de homologação. Uma captura do simulador ilustra o procedimento e usa dados fictícios. Para validar a aplicação, repita o teste no seu ambiente. |
 
-Consulte os [pacotes publicados](https://github.com/kenzofujimoto/openems-server/releases) e a [matriz de aceite](https://github.com/kenzofujimoto/openems-server/blob/main/ACCEPTANCE.md) antes de escolher uma versão.
+Consulte os [pacotes publicados](https://github.com/kenzofujimoto/openems/releases) e a [matriz de aceite](https://github.com/kenzofujimoto/openems/blob/main/ACCEPTANCE.md) antes de escolher uma versão.
 
 ## Outros procedimentos
 

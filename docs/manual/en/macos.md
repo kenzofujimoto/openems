@@ -125,4 +125,4 @@ python3 -B -m deploy.lab_check macos --phase after-removal --baseline "${BASELIN
 
 Keep private enrollment and state directories protected. A retained installer receipt can outlive the files. Confirm the absence of the process, binary, and service definition independently.
 
-Record the OS and architecture, package hash, signing and notarization results, policy versions, ACKs, reboot, release, and restoration outcomes. Keep real identifiers, addresses, tokens, keychain details, and raw logs private. Review [macOS delivery limits](https://github.com/kenzofujimoto/openems-server/blob/main/deploy/macos/SUPPORT.md) and [release scope](releases.md) before reporting any acceptance result.
+Record the OS and architecture, package hash, signing and notarization results, policy versions, ACKs, reboot, release, and restoration outcomes. Keep real identifiers, addresses, tokens, keychain details, and raw logs private. Review [macOS delivery limits](https://github.com/kenzofujimoto/openems/blob/main/deploy/macos/SUPPORT.md) and [release scope](releases.md) before reporting any acceptance result.

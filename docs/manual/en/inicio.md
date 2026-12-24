@@ -1,6 +1,6 @@
 # Open the console
 
-Use the simulator to explore the menus. Start a lab server to enroll a device or verify a policy on Windows. Run the commands from the root of your [OpenEMS](https://github.com/kenzofujimoto/openems-server) checkout.
+Use the simulator to explore the menus. Start a lab server to enroll a device or verify a policy on Windows. Run the commands from the root of your [OpenEMS](https://github.com/kenzofujimoto/openems) checkout.
 
 ## Explore the console with sample data
 

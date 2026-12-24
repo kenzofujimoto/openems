@@ -1,19 +1,19 @@
 # Install and enroll the Windows agent
 
-This guide covers a fresh installation of **OpenEMS 1.0.0 x64** on Windows 11 Pro or Enterprise Evaluation. If the machine is already enrolled, preserve its identity and active modes. Follow the [upgrade and recovery procedure](https://github.com/kenzofujimoto/openems-server/blob/main/docs/local-windows-pilot.md).
+This guide covers a fresh installation of **OpenEMS 1.0.0 x64** on Windows 11 Pro or Enterprise Evaluation. If the machine is already enrolled, preserve its identity and active modes. Follow the [upgrade and recovery procedure](https://github.com/kenzofujimoto/openems/blob/main/docs/local-windows-pilot.md).
 
 ## Prepare the machine
 
 1. Use a lab VM with administrator access, a restore point or snapshot, and a way to recover local access. Confirm that you can authorize an uninstall.
 2. Record each adapter's DNS settings, the `hosts` file state, the trusted roots for the user and machine, and the application and USB policies. Store this baseline securely for comparison after removal.
 3. Check that the [Piloto group](grupos.md) has a published profile with no restrictions. Review automatic rules and verify that Windows can reach the server's HTTPS origin.
-4. Obtain the MSI from [project releases](https://github.com/kenzofujimoto/openems-server/releases) or the server operator. If using a configured package, verify the MSI after extraction and before running the script.
+4. Obtain the MSI from [project releases](https://github.com/kenzofujimoto/openems/releases) or the server operator. If using a configured package, verify the MSI after extraction and before running the script.
 
 ```powershell
 Get-FileHash -LiteralPath .\openems-agent.msi -Algorithm SHA256
 ```
 
-Compare the result with the production MSI hash in the [1.0.0 release record](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-candidate-2026-12-21.json). Stop if the hashes differ. The MSI for this release is unsigned.
+Compare the result with the production MSI hash in the [1.0.0 release record](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-candidate-2026-12-21.json). Stop if the hashes differ. The MSI for this release is unsigned.
 
 ## Choose an installation method
 

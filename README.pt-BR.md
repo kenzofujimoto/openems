@@ -1,14 +1,16 @@
+<img src="docs/manual/brand/pulse.svg" width="58" alt="">
+
 # OpenEMS
 
-[English](README.md) · [Manual em português](https://kenzofujimoto.github.io/openems-server/pt-br/)
+[Produto](https://kenzofujimoto.github.io/openems/product/) | [English](README.md) · [Manual em português](https://kenzofujimoto.github.io/openems/pt-br/)
 
 **Servidor e agente de código aberto para gerenciar endpoints e aplicar políticas de rede, aplicativos e USB.**
 
-[![CI da main](https://github.com/kenzofujimoto/openems-server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/ci.yml)
-[![Security da main](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml)
+[![CI da main](https://github.com/kenzofujimoto/openems/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems/actions/workflows/ci.yml)
+[![Security da main](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-26725D)](LICENSE)
 
-[Manual ilustrado](https://kenzofujimoto.github.io/openems-server/pt-br/) · [Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+[Manual ilustrado](https://kenzofujimoto.github.io/openems/pt-br/) · [Downloads](https://github.com/kenzofujimoto/openems/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
 
 ![Painel de demonstração do OpenEMS com métricas de aplicação de políticas e gráfico de bloqueios por dia](docs/assets/panel-overview-demo.png)
 
@@ -22,15 +24,15 @@
 
 ## Comece pelo painel
 
-O [guia de administração](https://kenzofujimoto.github.io/openems-server/pt-br/) acompanha a versão atual do console e o agente Windows 1.0.0. As capturas usam dados fictícios. Os roteiros incluem as verificações feitas no laboratório e como desfazer cada alteração.
+O [guia de administração](https://kenzofujimoto.github.io/openems/pt-br/) acompanha a versão atual do console e o agente Windows 1.0.0. As capturas usam dados fictícios. Os roteiros incluem as verificações feitas no laboratório e como desfazer cada alteração.
 
 | Quero… | Procedimento |
 | --- | --- |
-| Mover uma máquina ou criar uma regra por prefixo | [Grupos e dispositivos](https://kenzofujimoto.github.io/openems-server/grupos/) |
-| Consultar o inventário e personalizar a página de bloqueio por grupo | [Inventário](https://kenzofujimoto.github.io/openems-server/inventario/) · [Personalização](https://kenzofujimoto.github.io/openems-server/personalizacao/) requer agente posterior ao 1.0.0 |
-| Bloquear o YouTube e voltar à política anterior | [Teste no Chrome e Firefox](https://kenzofujimoto.github.io/openems-server/youtube/) |
-| Bloquear categorias com uma exceção | [Jogos, Compras e Áudio e vídeo](https://kenzofujimoto.github.io/openems-server/categorias/) |
-| Integrar um chamado sem entregar credenciais a um modelo | [Exemplo de automação](https://kenzofujimoto.github.io/openems-server/api/) e [contrato da CLI](docs/automation.md) |
+| Mover uma máquina ou criar uma regra por prefixo | [Grupos e dispositivos](https://kenzofujimoto.github.io/openems/grupos/) |
+| Consultar o inventário e personalizar a página de bloqueio por grupo | [Inventário](https://kenzofujimoto.github.io/openems/inventario/) · [Personalização](https://kenzofujimoto.github.io/openems/personalizacao/) requer agente posterior ao 1.0.0 |
+| Bloquear o YouTube e voltar à política anterior | [Teste no Chrome e Firefox](https://kenzofujimoto.github.io/openems/youtube/) |
+| Bloquear categorias com uma exceção | [Jogos, Compras e Áudio e vídeo](https://kenzofujimoto.github.io/openems/categorias/) |
+| Integrar um chamado sem entregar credenciais a um modelo | [Exemplo de automação](https://kenzofujimoto.github.io/openems/api/) e [contrato da CLI](docs/automation.md) |
 
 ### Bloquear um site por grupo
 
@@ -103,7 +105,7 @@ flowchart LR
 
 O instalador está sem assinatura de distribuição. O [piloto físico](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) confirmou a atualização, o inventário e a política. [Reinício verificado](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) com os dois bloqueios HTTPS ativos. [Remoção e reinstalação](validation/windows-v1-rc2-pilot-2026-12-23.json) concluídas com código MSI 0. O cadastro e a política foram preservados.
 
-Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](ROADMAP.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems-server/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
+Veja a [matriz de aceite](ACCEPTANCE.md), o [roadmap desktop](ROADMAP.md) e o [PR de homologação Windows](https://github.com/kenzofujimoto/openems/pull/13) para acompanhar evidências, pendências e o alcance de cada teste.
 
 ## Documentação e contribuição
 

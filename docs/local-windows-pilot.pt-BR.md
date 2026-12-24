@@ -2,7 +2,7 @@
 
 [English](local-windows-pilot.md)
 
-**OpenEMS 1.0.0 x64** · [Piloto físico no Windows 11 Pro](../validation/windows-v1-rc2-pilot-2026-12-23.json) · [Testes em VM](vm-acceptance-guide.pt-BR.md) · [Downloads](https://github.com/kenzofujimoto/openems-server/releases)
+**OpenEMS 1.0.0 x64** · [Piloto físico no Windows 11 Pro](../validation/windows-v1-rc2-pilot-2026-12-23.json) · [Testes em VM](vm-acceptance-guide.pt-BR.md) · [Downloads](https://github.com/kenzofujimoto/openems/releases)
 
 O piloto usou Windows 11 Pro x64 e a VM usou Windows 11 Enterprise Evaluation. O aceite não cobre outras edições do Windows. A imagem do servidor é Linux amd64.
 

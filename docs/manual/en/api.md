@@ -42,4 +42,4 @@ The preview queries the server without publishing. With `unchanged`, the request
 3. With the read credential, pass the same proposal to `--status`. If a transport error occurs, check the status before retrying publication.
 4. With `pending`, wait for acknowledgments. With `agent_error`, [investigate the error](diagnostico.md). With `acknowledged`, verify the [effect on Windows](dominios.md). If another version replaced the change (`superseded`), review the current profile.
 
-The CLI accepts only simple blocks. Empty groups, incompatible profiles, and location policies require manual review. See [ticket automation with approval](https://github.com/kenzofujimoto/openems-server/blob/main/docs/automation.md) for the full procedure.
+The CLI accepts only simple blocks. Empty groups, incompatible profiles, and location policies require manual review. See [ticket automation with approval](https://github.com/kenzofujimoto/openems/blob/main/docs/automation.md) for the full procedure.

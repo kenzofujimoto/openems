@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/kenzofujimoto/openems-server/security/advisories/new). Do not file a public issue. Include the affected component, version or revision, reproducible steps and expected impact. Use test accounts and devices. Remove real personal data, credentials, enrollment tokens and private keys.
+Use [GitHub private vulnerability reporting](https://github.com/kenzofujimoto/openems/security/advisories/new). Do not file a public issue. Include the affected component, version or revision, reproducible steps and expected impact. Use test accounts and devices. Remove real personal data, credentials, enrollment tokens and private keys.
 
 We aim to acknowledge reports within three business days, provide an initial severity assessment within seven days, and address high or critical issues as soon as possible. Advisories accompany fixes. Good-faith research that respects third-party data, avoids denial of service and allows time for remediation is welcome under the policy below.
 
@@ -20,7 +20,7 @@ Só a `main` recebe correções. Os pacotes do agente (MSI/DEB) suportados são 
 
 ## Reportar uma vulnerabilidade
 
-Não abra issue pública. Use o reporte privado do GitHub em <https://github.com/kenzofujimoto/openems-server/security/advisories/new> e informe:
+Não abra issue pública. Use o reporte privado do GitHub em <https://github.com/kenzofujimoto/openems/security/advisories/new> e informe:
 - componente (servidor, painel, agente Windows/Linux, instalador);
 - versão ou revisão;
 - passos para reproduzir;
