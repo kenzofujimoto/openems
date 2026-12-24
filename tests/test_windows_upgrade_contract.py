@@ -40,3 +40,14 @@ def test_installer_diagnostics_never_copy_private_lines(tmp_path):
     assert failure_stage(log) == "PrepareAgentSetup"
     log.write_text("INVITATION=secret\n", encoding="utf-16")
     assert failure_stage(log) == "unknown"
+
+
+def test_offline_check_requires_a_new_service_process_without_direct_stop():
+    from tests.windows_upgrade import service_pid
+
+    assert service_pid("STATE : 4 RUNNING\n  PID  : 4212\n FLAGS :") == 4212
+    for value in ("PID : 0", "Access is denied", "PID : 23x"):
+        with pytest.raises(RuntimeError):
+            service_pid(value)
+    test = (Path(__file__).parent / "windows_upgrade.py").read_text(encoding="utf-8")
+    assert 'sc("stop"' not in test and 'msiexec("/fa"' in test
