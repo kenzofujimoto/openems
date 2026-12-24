@@ -1,22 +1,19 @@
-# F2 — página local de bloqueio em HTTPS
+# Local HTTPS block page
 
-Recorte aprovado: atender somente domínios explicitamente bloqueados pela política válida do agente. O filtro DNS avançado, categorias, SafeSearch e políticas de navegador permanecem nas próximas entregas da F2.
+[Português (Brasil)](https-blockpage.pt-BR.md) · [Documentation](../README.md)
 
-## Contrato de segurança
+The agent can display a local explanation for a blocked domain. It listens on loopback and serves the page directly. It never forwards the request to the destination. The original design targeted explicitly blocked domains. The [web action contract](../web-filter-actions-contract.md) describes how current policies make decisions.
 
-- HTTP e HTTPS escutam somente no loopback. Falha ao abrir a porta deve aparecer antes da aplicação de uma configuração dependente desse listener.
-- O servidor TLS exige SNI autorizado pela política atual. Domínios permitidos, IPs, nomes inválidos e conexões sem SNI não recebem certificado. A autorização também vale ao reutilizar certificados em cache e ao processar o pedido HTTP.
-- O Host do pedido deve corresponder ao SNI. O servidor só responde com a página local: não conecta ao site de origem nem encaminha tráfego.
-- Cada máquina possui uma CA própria. A chave permanece local, protegida por DPAPI de máquina e acesso restrito ao SYSTEM no Windows. Certificado público pode ser exportado; chave privada não.
-- Estado corrompido, certificado incompatível ou falha de proteção não provocam regeneração silenciosa da CA nem fallback para chave desprotegida.
-- Instalar confiança é uma ação administrativa explícita. Iniciar o serviço não instala uma CA automaticamente.
-- Remoção e rollback só podem afetar o certificado identificado como pertencente a esta instalação. Falhas devem preservar informação suficiente para repetir a limpeza.
-- Certificados, conexões e leituras possuem limites. Alterar ou remover a política revoga a autorização local para os nomes removidos.
+## Trust boundaries
 
-## Validação
+- The required listener must be ready before a dependent configuration takes effect. Limit certificate issuance, connections and reads.
+- Check the requested TLS server name against the current policy, including on a certificate cache hit. Reject missing names, invalid names, IP literals and allowed names. Require the HTTP Host to match the TLS name. Recheck authorization after policy changes.
+- Each installation owns its certificate authority. On Windows the private key stays on the machine under machine DPAPI and restricted access. Only the public certificate can be exported.
+- A corrupt state file, incompatible certificate or protection failure requires investigation. Avoid silently replacing the CA or storing a plaintext key.
+- Trust installation requires an explicit administrative choice. Cleanup must identify and remove only the installation's own certificate. Preserve enough state to retry after a failure.
 
-Testes primeiro, incluindo assinatura e validação real da cadeia TLS com uma raiz de teste, SNI/Host recusados, mudança de política, persistência da CA, adulteração e desligamento dos listeners. Portas efêmeras, arquivos temporários e store de confiança injetável evitam mudar o ambiente de desenvolvimento.
+## Check behavior
 
-Instalação/remoção real da CA, serviço e MSI exige ambiente Windows descartável. Nenhuma CA será instalada nesta máquina durante os testes automatizados. O aceite em Chrome, Edge e Firefox depende dessa validação em ambiente descartável e das configurações de confiança de cada navegador; não é comprovado apenas por um cliente TLS de teste.
+Unit tests use temporary files, ephemeral ports, isolated trust stores and a test root. Check real TLS chain validation, rejection of mismatched names, changes to the active policy, CA persistence and listener shutdown.
 
-Não haverá push, disparo manual de CI ou publicação de MSI nesta entrega local. Commits usam `[skip ci]`, conforme o handoff.
+For real Windows trust-store changes use the [disposable lab procedure](../vm-acceptance-guide.md). Verify the specific browser, a permitted control site and exact restoration of both trust stores. A TLS probe alone cannot demonstrate browser acceptance. [Example test](../manual/youtube.md).

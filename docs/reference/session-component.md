@@ -1,41 +1,18 @@
-# F5 parte 5c — componente de sessão e reboot com serviço desativado
+# Windows user session component
 
-Fecha a F5 (`roadmap-v2.md`: "componente de sessão iniciado a cada logon de usuário") e a pendência da F1 ("tarefa no logon, notificações"). Aprovado pelo usuário em 2026-10-25 junto com o restante do roadmap ("faça tudo menos a 9"); as decisões abaixo seguem as recomendações.
+[Português (Brasil)](session-component.pt-BR.md) · [Documentation](../README.md)
 
-## O que entrega
+The Windows service runs enforcement. The separate `openems-session.exe` process displays a tray icon and notices in each active console or RDP session. Closing the tray component leaves the service running.
 
-- **`openems-session.exe`**, um segundo executável, sem janela de console (subsistema Windows), que roda na sessão de cada usuário:
-  - ícone na área de notificação com o estado: "proteção ativa" ou "sem contato com o servidor desde HH:MM";
-  - balão de aviso quando o serviço registra algo que o usuário precisa saber. Hoje: aplicativo encerrado pela política. As fases F3 (aplicativos) e F4 (USB) acrescentam os seus avisos pelo mesmo caminho.
-- **O serviço abre o componente** em toda sessão interativa ativa (console ou RDP) a cada ciclo (15 s). Isso cobre o logon, as sessões já abertas na instalação, o reboot e um componente encerrado pelo usuário.
-- **Reboot com o serviço desativado pelo registro:** a tarefa watchdog já roda no boot; a 5c acrescenta o aceite em Sandbox que prova que ela restaura o tipo de início e inicia o serviço depois de `Start=4` no registro e reboot.
+## Lifecycle
 
-## Decisões
+- Every 15 seconds the service looks for active interactive sessions and starts missing components using the session user's token. This also covers sessions that were open during installation. A session-local mutex prevents duplicate instances.
+- Only the service writes `session.json` alongside `state.json`. The component reads it every five seconds. The file contains the protection state, last server contact and up to 20 timestamped notices with increasing IDs. Keep notices limited to information needed by the user.
+- The component tracks the last displayed ID in memory. At startup it only shows recent notices from the last minute. Users who turned off notifications may see only the icon.
+- Normal service shutdown stops the components before MSI upgrade or removal. The component also handles Windows close and end-session messages. No component runs at the sign-in screen.
 
-| # | Decisão | Escolha | Alternativa descartada |
-|---|---|---|---|
-| 1 | Como iniciar na sessão | O serviço (SYSTEM) usa `WTSEnumerateSessions`, `WTSQueryUserToken` e `CreateProcessAsUser` para abrir `openems-session.exe` em cada sessão ativa que ainda não o tem | Tarefa agendada no logon para o grupo Usuários: não cobre sessões já abertas na instalação, depende de mais um objeto que um administrador apaga, e um `.exe` de console abriria uma janela preta |
-| 2 | Canal serviço → sessão | Arquivo `session.json` ao lado do `state.json`, gravado só pelo serviço, legível por Usuários (`D:P(A;;FA;;;SY)(A;;FR;;;BA)(A;;FR;;;BU)`). O componente lê a cada 5 s | Pipe nomeado ou RPC: mais código e mais superfície de ataque, sem ganho para avisos que toleram 5 s de atraso |
-| 3 | Conteúdo | Estado (protegido, último contato com o servidor) e até 20 avisos com id crescente, hora, tipo e texto em português. **Nenhum dado pessoal**: só o nome do aplicativo (e, na F4, o produto USB) | Mostrar domínios bloqueados: a página de bloqueio já informa no navegador |
-| 4 | Avisos repetidos | O componente guarda em memória o último id mostrado. Na partida, só mostra avisos dos últimos 60 s, para não despejar o histórico a cada logon | Gravar o último id visto em disco: exigiria escrita do usuário em pasta protegida |
-| 5 | Atualização e remoção | Na parada normal, o serviço encerra os componentes de todas as sessões; o upgrade e a remoção do MSI param o serviço antes de trocar arquivos, então o `.exe` não fica em uso. O componente também sai sozinho em `WM_CLOSE`, `WM_QUERYENDSESSION` e `WM_ENDSESSION` (Restart Manager) | Deixar o Windows Installer pedir reboot (3010) |
-| 6 | Instância única | Mutex `Local\openems-session` por sessão | — |
-| 7 | Proteção | O componente é do usuário e só informa: se ele o encerrar, o serviço o abre de novo no ciclo seguinte. Não é evento de adulteração | Registrar como adulteração: geraria ruído no painel por algo que não desliga proteção nenhuma |
+## Check behavior
 
-## Testes
+In a disposable Windows lab, confirm the tray process appears after installation and returns within 30 seconds after being closed. Confirm a blocked application produces a notice. The diagnostic command `openems-session --print` reports the status and notices without opening the UI.
 
-- Rust: quadro de avisos (limite, ids, arquivo), escolha do que mostrar, texto da dica e do balão, linha de comando do processo da sessão.
-- Nativo (Python): o agente em `run` encerra um aplicativo bloqueado e grava o aviso em `session.json`; `openems-session --print` mostra o estado e os avisos que exibiria, sem interface.
-- MSI: o pacote instala `openems-session.exe` e a compilação passa.
-- **Aceite em Sandbox** (`deploy/test-session-sandbox.ps1`, duas fases com reboot, como o de resiliência):
-  1. depois da instalação, `openems-session.exe` roda na sessão do usuário do Sandbox;
-  2. encerrado, volta em até 30 s;
-  3. um aplicativo bloqueado é encerrado e o aviso chega ao `session.json`;
-  4. upgrade com o componente aberto termina com 0 (sem pedido de reboot);
-  5. `Start=4` no registro, serviço encerrado e reboot: depois do boot, o serviço está rodando de novo com início automático, o servidor simulado recebe `service_config_restored` ou `service_started_by_watchdog`, e o componente está aberto;
-  6. a remoção termina com 0 e não deixa componente rodando nem o `.exe`.
-
-## Limites
-
-- O balão usa a API clássica (`Shell_NotifyIcon`). No Windows 10 e 11 ele aparece como notificação do sistema; se o usuário desligar as notificações, só o ícone fica.
-- Sessões sem usuário interativo (serviços, tela de logon) não recebem o componente.
+Use the [session harness](../../deploy/test-session-sandbox.ps1) to verify upgrade with a running component, actual reboot recovery and removal. Require MSI exit code 0 and verify that the component and executable are absent after removal. The [Portuguese design record](session-component.pt-BR.md) includes ACLs, process APIs, recovery events and trade-offs.
