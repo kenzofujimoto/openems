@@ -7,13 +7,13 @@ export function BlockPagePreview({ page }: { page: BlockPage }) {
   const { primary_color: primary, secondary_color: secondary } = page;
   return <section aria-label={t("Prévia da página de bloqueio")} className="min-w-0">
     <p className="mb-2 text-sm font-medium text-ink">{t("Prévia")}</p>
-    <div className="overflow-hidden rounded-lg border border-line bg-[#f6f7f9] text-[#515356]">
+    <div className="overflow-hidden rounded-lg border border-line bg-[#f6f7f9] text-base leading-[1.6] text-[#515356]">
       <svg aria-hidden className="h-1.5 w-full" viewBox="0 0 100 6" preserveAspectRatio="none">
         <rect width="10" height="6" fill="#888b8d" />
         <rect x="10" width="20" height="6" fill={secondary} />
         <rect x="30" width="70" height="6" fill={primary} />
       </svg>
-      <div className="flex flex-wrap items-center gap-3 px-5 py-6">
+      <div className="flex flex-wrap items-center gap-3 p-6">
         {page.logo_png
           ? <img src={"data:image/png;base64," + page.logo_png} alt={page.organization} className="h-10 max-w-40 object-contain" />
           : <ShieldCheck size={40} color={primary} aria-hidden />}
@@ -22,7 +22,7 @@ export function BlockPagePreview({ page }: { page: BlockPage }) {
             lengthAdjust="spacingAndGlyphs">{page.organization}</text>
         </svg>
       </div>
-      <div className="mx-4 my-5 rounded-2xl border border-[#e7e9ec] bg-white px-5 py-10 text-center wrap-anywhere">
+      <div className="m-6 rounded-2xl border border-[#e7e9ec] bg-white px-6 py-8 text-center wrap-anywhere">
         <div className="mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-[#e7f6f3]">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden>
             <rect x="4" y="10.5" width="16" height="10" rx="2.5" stroke={primary} strokeWidth="1.8" />
@@ -32,7 +32,7 @@ export function BlockPagePreview({ page }: { page: BlockPage }) {
         </div>
         <h3 className="text-[28px] font-medium tracking-tight text-[#1f2428]">{page.title}</h3>
         <span className="my-4 inline-block rounded-lg border border-[#e7e9ec] bg-[#f6f7f9] px-3.5 py-2 font-mono text-[15px] text-[#1f2428]">example.com</span>
-        {page.show_category && <p className="mb-5 font-medium text-[#1f2428]">Social media</p>}
+        {page.show_category && <p className="-mt-2 mb-5 font-medium text-[#1f2428]">Category: Social media</p>}
         <p className="whitespace-pre-line">{page.message}</p>
         {page.contact && <p className="mt-2">{page.contact}</p>}
       </div>

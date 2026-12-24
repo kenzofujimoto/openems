@@ -82,13 +82,14 @@ function Editor({ profile, ...props }: EditorProps) {
           {t("Exibir categoria")}
         </label>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="block min-w-0 flex-1">{t("Logo PNG")}
-            <input type="file" accept="image/png" className="mt-1 block w-full text-xs file:mr-2 file:rounded-sm file:border file:border-control file:px-2 file:py-2"
+          <label className="flex min-w-0 cursor-pointer items-center gap-2">{t("Logo PNG")}
+            <input type="file" accept="image/png" className="peer sr-only" aria-label={t("Logo PNG")}
               onChange={event => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
                 if (file) void load(file);
               }} />
+            <span className="rounded-sm border border-control bg-surface px-2.5 py-1.5 text-[13px] font-medium hover:bg-rsm-blue-soft peer-focus-visible:outline">{t("Escolher PNG")}</span>
           </label>
           {(page.logo_png || logoError) && <Button size="sm" onClick={() => { update({ logo_png: "" }); setLogoError(false); }}>{t("Remover logo")}</Button>}
         </div>

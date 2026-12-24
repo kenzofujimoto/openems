@@ -797,6 +797,7 @@ const english = {
   "Rodapé": "Footer",
   "Cor primária": "Primary color",
   "Cor secundária": "Secondary color",
+  "Escolher PNG": "Choose PNG",
   "Logo PNG": "PNG logo",
   "Remover logo": "Remove logo",
   "Usar modelo RSM": "Use RSM template",
