@@ -29,3 +29,14 @@ def test_upgrade_runs_before_the_standard_msi_tests():
     workflow = (Path(__file__).parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     assert workflow.index("tests/windows_upgrade.py") < workflow.index("Contract, service and MSI installation tests")
     assert "/releases/download/v1.0.0/openems-agent.msi" in workflow
+
+
+def test_installer_diagnostics_never_copy_private_lines(tmp_path):
+    from tests.windows_upgrade import failure_stage
+
+    log = tmp_path / "msi.log"
+    log.write_text("INVITATION=secret\nAction ended 10:00:00: PrepareAgentSetup. Return value 3.\n"
+                   "Action ended 10:00:00: INSTALL. Return value 3.\n", encoding="utf-16")
+    assert failure_stage(log) == "PrepareAgentSetup"
+    log.write_text("INVITATION=secret\n", encoding="utf-16")
+    assert failure_stage(log) == "unknown"
