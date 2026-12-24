@@ -11,6 +11,7 @@ describe("authentication", () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
     expect(screen.getByText("OpenEMS")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByAltText("")).toHaveAttribute("src", "/panel/brand/pulse.svg");
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
@@ -209,6 +210,7 @@ describe("navigation", () => {
     const nav = within(await screen.findByRole("navigation", { name: "Principal" }));
     const header = within(screen.getByRole("banner", { name: "OpenEMS" }));
     expect(header.getByText("OpenEMS")).toBeInTheDocument();
+    expect(header.getByAltText("")).toHaveAttribute("src", "/panel/brand/pulse.svg");
     expect(header.getByText("Gerenciamento de dispositivos")).toBeInTheDocument();
     expect(screen.getByText("Políticas / Filtro web")).toBeInTheDocument();
     const toggle = nav.getByRole("button", { name: "Políticas", expanded: true });
