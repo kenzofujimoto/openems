@@ -97,6 +97,16 @@ fn flush_dns_with(run: impl Fn(&str, &[&str]) -> std::io::Result<std::process::O
     let Some((program, args)) = command else { return Ok(()) };
     match run(program, &args) {
         Ok(output) if output.status.success() => Ok(()),
+        // Some hosts-mode installations ship resolvectl without running resolved.
+        #[cfg(target_os = "linux")]
+        Ok(_) => {
+            let state = run("systemctl", &["show", "systemd-resolved.service", "-p", "ActiveState", "--value"])?;
+            if state.status.success() && state.stdout.trim_ascii() == b"inactive" {
+                return Ok(());
+            }
+            Err(AgentError::Local("DNS cache flush failed".into()))
+        }
+        #[cfg(not(target_os = "linux"))]
         Ok(_) => Err(AgentError::Local("DNS cache flush failed".into())),
         // Linux without systemd-resolved has no cache to flush.
         Err(error) if error.kind() == std::io::ErrorKind::NotFound && !cfg!(windows) => Ok(()),
