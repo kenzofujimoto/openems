@@ -23,7 +23,7 @@ use windows_service::{define_windows_service, service_dispatcher};
 pub const SERVICE_NAME: &str = "openems-agent";
 /// SYSTEM task that starts the service again if it was disabled or stopped (tamper-protection.md, decision 3).
 pub const WATCHDOG_TASK: &str = "openems-agent watchdog";
-const DISPLAY_NAME: &str = "openems endpoint agent";
+const DISPLAY_NAME: &str = "OpenEMS Endpoint Agent";
 const DESCRIPTION: &str = "Applies OpenEMS endpoint policies and reports their status to the management server.";
 
 static CONFIG_PATH: OnceLock<PathBuf> = OnceLock::new();

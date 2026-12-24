@@ -62,7 +62,7 @@ mod tray {
         NIF_ICON, NIF_INFO, NIF_TIP, NIIF_INFO, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW, Shell_NotifyIconW,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, IDI_SHIELD, LoadIconW, MSG, PostQuitMessage,
+        CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, LoadIconW, MSG, PostQuitMessage,
         RegisterClassW, RegisterWindowMessageW, SetTimer, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_ENDSESSION,
         WM_QUERYENDSESSION, WM_TIMER, WNDCLASSW, WS_OVERLAPPED,
     };
@@ -105,8 +105,8 @@ mod tray {
     fn add_icon(tray: &Tray) {
         let mut data = icon_data(tray.window);
         data.uFlags = NIF_ICON | NIF_TIP;
-        // SAFETY: the shield is a shared system icon; null module means a predefined icon.
-        data.hIcon = unsafe { LoadIconW(std::ptr::null_mut(), IDI_SHIELD) };
+        // SAFETY: resource 101 in this module is the shared Relay icon from installer/relay.rc.
+        data.hIcon = unsafe { LoadIconW(GetModuleHandleW(std::ptr::null()), 101_usize as *const u16) };
         copy_into(&mut data.szTip, &tray.tip);
         // SAFETY: data is fully initialised for NIM_ADD.
         unsafe { Shell_NotifyIconW(NIM_ADD, &data) };

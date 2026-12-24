@@ -905,6 +905,7 @@ dependencies = [
  "base64",
  "clap",
  "fastrand",
+ "find-msvc-tools",
  "gethostname",
  "hex",
  "hickory-proto",
