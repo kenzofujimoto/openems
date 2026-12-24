@@ -41,3 +41,15 @@ def test_guide_navigation_and_shortcuts():
     assert "ctrlKey" in script and "metaKey" in script
     assert "innerHTML" not in script
     assert "docs/theme/" in read(".github/workflows/manual.yml")
+
+
+def test_desktop_roadmap_has_distinct_release_gates_and_a_linked_decision():
+    roadmap = read("ROADMAP.md")
+    milestones = re.findall(r"^## (v[0-9]+\.[0-9]+\.[0-9]+) ", roadmap, re.MULTILINE)
+    assert len(milestones) == len(set(milestones)) >= 5
+    for block in re.split(r"^## v", roadmap, flags=re.MULTILINE)[1:]:
+        assert "Release gate" in block and "- [ ]" in block
+    decision = "docs/decisions/0001-desktop-platforms.md"
+    assert f"]({decision})" in roadmap
+    for platform in ("Windows", "Linux", "macOS"):
+        assert platform in read(decision)
