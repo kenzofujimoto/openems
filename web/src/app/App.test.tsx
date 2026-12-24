@@ -102,7 +102,7 @@ describe("endpoints", () => {
     await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
     expect(screen.getAllByRole("row")).toHaveLength(endpoints.length + 1);
 
-    await user.type(screen.getByRole("searchbox", { name: "Buscar endpoints" }), "auditoria");
+    await user.type(screen.getByRole("searchbox", { name: "Buscar endpoints" }), "audit");
     expect(screen.getAllByRole("row")).toHaveLength(4);
 
     await user.click(screen.getByRole("button", { name: "Abrir LAB-SP-002" }));

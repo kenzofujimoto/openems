@@ -44,16 +44,16 @@ interface Seed {
 }
 
 const SEEDS: Seed[] = [
-  { devid: "RSM-SP-001", hostname: "NB-FINANCEIRO-01", os: "Windows 11 Pro", vdom: "Default", state: "applied", seen: 1 },
-  { devid: "RSM-SP-002", hostname: "NB-AUDITORIA-07", os: "Windows 11 Pro", vdom: "Strict", state: "error", seen: 1 },
-  { devid: "RSM-RJ-003", hostname: "DT-RECEPCAO-02", os: "Windows 10 Pro", vdom: "Default", state: "pending", seen: 2 },
-  { devid: "RSM-SP-004", hostname: "NB-TAX-12", os: "Windows 11 Pro", vdom: "Default", state: "applied", seen: 1 },
-  { devid: "RSM-SP-005", hostname: "NB-CONSULTORIA-03", os: "macOS 15", vdom: "Default", state: "applied", seen: 3 },
-  { devid: "RSM-BH-006", hostname: "NB-AUDITORIA-11", os: "Windows 11 Pro", vdom: "Strict", state: "applied", seen: 1 },
-  { devid: "RSM-SP-007", hostname: "DT-TI-01", os: "Ubuntu 24.04", vdom: "Default", state: "applied", seen: 1 },
-  { devid: "RSM-POA-008", hostname: "NB-TAX-04", os: "Windows 11 Pro", vdom: "Default", state: "offline", seen: 600 },
-  { devid: "RSM-SP-009", hostname: "NB-RH-02", os: "Windows 10 Pro", vdom: "Default", state: "applied", seen: 1 },
-  { devid: "RSM-SP-010", hostname: "NB-AUDITORIA-15", os: "Windows 11 Pro", vdom: "Strict", state: "applied", seen: 2 },
+  { devid: "LAB-SP-001", hostname: "FIN-LAPTOP-01", os: "Windows 11 Pro", vdom: "Default", state: "applied", seen: 1 },
+  { devid: "LAB-SP-002", hostname: "AUDIT-LAPTOP-07", os: "Windows 11 Pro", vdom: "Strict", state: "error", seen: 1 },
+  { devid: "LAB-RJ-003", hostname: "DESK-LOBBY-02", os: "Windows 10 Pro", vdom: "Default", state: "pending", seen: 2 },
+  { devid: "LAB-SP-004", hostname: "TAX-LAPTOP-12", os: "Windows 11 Pro", vdom: "Default", state: "applied", seen: 1 },
+  { devid: "LAB-SP-005", hostname: "LAB-SUPPORT-03", os: "macOS 15", vdom: "Default", state: "applied", seen: 3 },
+  { devid: "LAB-BH-006", hostname: "AUDIT-LAPTOP-11", os: "Windows 11 Pro", vdom: "Strict", state: "applied", seen: 1 },
+  { devid: "LAB-SP-007", hostname: "LAB-IT-01", os: "Ubuntu 24.04", vdom: "Default", state: "applied", seen: 1 },
+  { devid: "LAB-POA-008", hostname: "TAX-LAPTOP-04", os: "Windows 11 Pro", vdom: "Default", state: "offline", seen: 600 },
+  { devid: "LAB-SP-009", hostname: "LAB-HR-02", os: "Windows 10 Pro", vdom: "Default", state: "applied", seen: 1 },
+  { devid: "LAB-SP-010", hostname: "AUDIT-LAPTOP-15", os: "Windows 11 Pro", vdom: "Strict", state: "applied", seen: 2 },
 ];
 
 export const endpoints: MockEndpoint[] = SEEDS.map((seed, index) => {
@@ -69,7 +69,7 @@ export const endpoints: MockEndpoint[] = SEEDS.map((seed, index) => {
     effective_vdom: seed.vdom,
     status: "registered",
     online: seed.state !== "offline",
-    host_tags: [...(seed.devid === "RSM-RJ-003" ? [] : ["block-page:v1"]), "usb-control:v1", "app-control:wdac", "app-control:network", "web-filter:v2", "web-filter:categories",
+    host_tags: [...(seed.devid === "LAB-RJ-003" ? [] : ["block-page:v1"]), "usb-control:v1", "app-control:wdac", "app-control:network", "web-filter:v2", "web-filter:categories",
       "web-filter:actions", "web-filter:domain-rules:v1", "web-filter:monitor", "web-filter:dns", `vdom:${seed.vdom}`, applied ? "web-filter:2-blocked" : "web-filter:0-blocked"],
     config_version: applied ? 3 : 2,
     current_config_version: 3,
@@ -80,7 +80,7 @@ export const endpoints: MockEndpoint[] = SEEDS.map((seed, index) => {
     last_seen: minutesAgo(seed.seen),
     desired_profile: { vdom: seed.vdom, version: 3, digest },
     // An agent that predates categories and the local resolver.
-    missing_capabilities: seed.devid === "RSM-RJ-003" ? ["web-filter:categories", "web-filter:dns"] : [],
+    missing_capabilities: seed.devid === "LAB-RJ-003" ? ["web-filter:categories", "web-filter:dns"] : [],
   };
 });
 
@@ -107,13 +107,13 @@ export const overview = {
 };
 
 export const events = [
-  { id: "evt-6", at: minutesAgo(2), devid: "RSM-SP-002", kind: "policy_error", detail: "enforcement failed: PermissionError" },
-  { id: "evt-5", at: minutesAgo(9), devid: "RSM-SP-004", kind: "web_block", detail: "tiktok.com",
+  { id: "evt-6", at: minutesAgo(2), devid: "LAB-SP-002", kind: "policy_error", detail: "enforcement failed: PermissionError" },
+  { id: "evt-5", at: minutesAgo(9), devid: "LAB-SP-004", kind: "web_block", detail: "tiktok.com",
     reason: "category", category: "social", category_label: "Redes sociais", count: 12 },
-  { id: "evt-4", at: minutesAgo(18), devid: "RSM-SP-009", kind: "usb_block", detail: "SanDisk Ultra (VID 0781 / PID 5581)" },
-  { id: "evt-3", at: minutesAgo(41), devid: "RSM-SP-001", kind: "app_block", detail: "utorrent.exe" },
-  { id: "evt-2", at: minutesAgo(65), devid: "RSM-BH-006", kind: "tamper", detail: "DNS settings reverted" },
-  { id: "evt-1", at: minutesAgo(120), devid: "RSM-SP-005", kind: "web_block", detail: "facebook.com",
+  { id: "evt-4", at: minutesAgo(18), devid: "LAB-SP-009", kind: "usb_block", detail: "SanDisk Ultra (VID 0781 / PID 5581)" },
+  { id: "evt-3", at: minutesAgo(41), devid: "LAB-SP-001", kind: "app_block", detail: "utorrent.exe" },
+  { id: "evt-2", at: minutesAgo(65), devid: "LAB-BH-006", kind: "tamper", detail: "DNS settings reverted" },
+  { id: "evt-1", at: minutesAgo(120), devid: "LAB-SP-005", kind: "web_block", detail: "facebook.com",
     reason: "rule", category: null, category_label: null, count: 1 },
 ];
 
@@ -123,12 +123,12 @@ export const profiles: Profile[] = [
 ];
 
 export const rules: AssignmentRule[] = [
-  { id: "auditoria-strict", target_vdom: "Strict", priority: 10, enabled: true, conditions: [{ field: "hostname", op: "contains", value: "AUDITORIA" }] },
+  { id: "audit-strict", target_vdom: "Strict", priority: 10, enabled: true, conditions: [{ field: "hostname", op: "contains", value: "AUDIT" }] },
 ];
 
 export const audit = [
   { ts: minutesAgo(31), actor: "labadmin", action: "profile.publish", target: "Default", metadata: { version: 3 } },
-  { ts: minutesAgo(32), actor: "labadmin", action: "rule.add", target: "auditoria-strict", metadata: { target_vdom: "Strict", priority: 10 } },
+  { ts: minutesAgo(32), actor: "labadmin", action: "rule.add", target: "audit-strict", metadata: { target_vdom: "Strict", priority: 10 } },
 ];
 
 export const session = { username: "labadmin", role: "admin", csrf_token: "mock-csrf-token" } as const;
