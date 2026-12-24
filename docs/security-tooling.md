@@ -1,44 +1,28 @@
-# Scanners e gates de segurança
+# Check a change before submitting it
 
-Um comando roda localmente os mesmos gates do CI (`.github/workflows/security.yml`). Cada scanner roda num contêiner fixado por digest; só Docker, Git e Python 3.11+ são necessários no host, e `cargo-deny` para o gate de dependências.
+[Português (Brasil)](security-tooling.pt-BR.md) · [Documentation](README.md)
+
+Use Docker, Git and Python 3.11 or later. The dependency check also requires `cargo-deny`. Review the [scanner runner](../tools/security_scan.py) and [CI configuration](../.github/workflows/security.yml) for pinned images and arguments.
 
 ```powershell
-python tools/security_scan.py                  # todos os gates estáticos
-python tools/security_scan.py --only sast      # um gate
-python tools/security_scan.py --dast           # inclui o DAST (pilha descartável)
+python tools/security_scan.py
+python tools/security_scan.py --only sast
+python tools/security_scan.py --dast
 ```
 
-Os relatórios (JSON, SARIF, HTML do ZAP e SBOM) ficam em `.venv/security-reports/<data>/`, fora do Git. O código de saída é 1 quando algum gate falha.
+The first command runs the static checks, the second selects one check, and the last includes a disposable integration stack. Keep reports in `.venv/security-reports/` outside Git. A failed check returns exit code 1. Use the [private reporting procedure](../SECURITY.md) for sensitive findings.
 
-| Gate | Ferramentas | Bloqueia |
-|---|---|---|
-| `secrets` | gitleaks em todo o histórico | qualquer segredo fora da allowlist `.gitleaks.toml` (só os vetores gerados de teste) |
-| `sast` | Semgrep (default, OWASP Top 10, Python, TS, React, Rust, Dockerfile, Actions, secrets) + regras próprias em `.semgrep/` | severidade ERROR; WARNING/INFO vão para o SARIF |
-| `dependencies` | pip-audit (lock com hashes e dev), osv-scanner (`requirements.txt`, `web/package-lock.json`, `agent-rs/Cargo.lock`), cargo-deny (`agent-rs/deny.toml`) | qualquer advisory conhecido; licença fora da lista; registry/git desconhecido |
-| `container` | hadolint, Trivy config e imagem, SBOM CycloneDX | aviso do hadolint; misconfig HIGH/CRITICAL; vulnerabilidade HIGH/CRITICAL **com correção** na imagem |
-| `workflows` | actionlint, zizmor | erro de sintaxe/expressão; achado médio ou maior do zizmor |
-| `dast` | ZAP baseline e API scan ativo autenticado (OpenAPI gerado do código) | alerta Low ou maior não aceito; exceção não tratada no servidor |
+| Check | Failure conditions |
+| --- | --- |
+| Secrets | Gitleaks finds an unapproved secret in history |
+| Static analysis | Semgrep reports an error. See SARIF for warnings and informational findings |
+| Dependencies | pip-audit, OSV-Scanner or cargo-deny finds an advisory, disallowed license or unrecognized source |
+| Containers | Hadolint warnings, high or critical misconfiguration or a fixable high or critical image vulnerability. The run also produces a CycloneDX SBOM |
+| Workflows | actionlint detects an invalid workflow or zizmor reports a medium or higher finding |
+| Disposable stack | An unaccepted ZAP finding of Low or higher or an unhandled server exception |
 
-No CI rodam também:
-- **CodeQL** (`security-extended`: Python, TS, Actions e Rust);
-- **OpenSSF Scorecard**;
-- **dependency-review** nos PRs;
-- `npm audit --omit=dev`;
-- **Dependabot** semanal para pip, npm, cargo, Docker e Actions.
+Additional checks include CodeQL, dependency review, npm audit, OpenSSF Scorecard, test coverage, Clippy, Ruff and ESLint. Check the relevant workflow for its trigger. Use `python -m pip install pre-commit` and `pre-commit install` to enable local hooks.
 
-O CI de qualidade continua cobrindo testes, cobertura mínima (`tools/check_quality.py`), clippy com `-D warnings`, ruff (inclui as regras de segurança `S`) e ESLint com `eslint-plugin-security` e zero avisos.
+## Maintenance
 
-## Exceções
-
-Achados revisados entram em `security/accepted-findings.json` com motivo e data de validade. Uma exceção vencida reprova o scan e obriga uma nova revisão. Não silencie um scanner com `# nosec`/`noqa` sem o motivo na mesma linha.
-
-## Atualizar versões
-
-- **Actions:** fixadas por SHA, com a versão em comentário. O Dependabot propõe as atualizações.
-- **Imagens dos scanners** (`IMAGES` em `tools/security_scan.py`): atualizar o digest deliberadamente e rodar o scan inteiro.
-- **Lock Python:** `requirements.txt` é gerado do `requirements.in` com o comando descrito no cabeçalho do `.in`. Os testes recusam lock desatualizado ou sem hash.
-- **Bases da imagem:** fixadas por digest no `Dockerfile`; o Dependabot cobre o ecossistema `docker`.
-
-## Hooks locais
-
-`pip install pre-commit` e `pre-commit install` ativam o ruff, o gitleaks das mudanças em stage, o ESLint do painel e o `cargo fmt` em cada commit.
+Document reviewed exceptions with rationale and expiry in [accepted findings](../security/accepted-findings.json). Expired exceptions require review. Explain any inline suppression. Keep actions pinned by commit, images by digest and Python dependencies by hash. Follow the regeneration instructions in [requirements.in](../requirements.in) and rerun the complete checks after scanner upgrades.

@@ -28,7 +28,7 @@ A movimentação manual cria uma regra pelo nome da máquina com prioridade `1`.
 
 ## Atribuir por nome do dispositivo
 
-O operador **começar com** requer o console e o servidor da prévia. Use duas máquinas de laboratório sem atribuição manual. A comparação ignora diferenças entre letras maiúsculas e minúsculas.
+O operador **começar com** requer as mudanças do [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) no console e no servidor. Use duas máquinas de laboratório sem atribuição manual. A comparação ignora diferenças entre letras maiúsculas e minúsculas.
 
 <figure markdown="span">
 ![Tela de grupos com os grupos de dispositivos e as opções para atribuição automática](images/groups.png)
@@ -37,8 +37,10 @@ O operador **começar com** requer o console e o servidor da prévia. Use duas m
 
 1. Abra **Grupos → Regras automáticas → Nova regra**.
 2. Em **Se**, selecione **Nome do dispositivo** e **começar com**. Informe `FIN-`. Neste exemplo, `FIN-01` deve corresponder e `LAB-01` deve ficar de fora.
-3. Em **Então**, defina **Grupo de destino** como `Piloto`. Verifique na prévia se apenas as máquinas de teste mudariam de grupo.
+3. Em **Então**, selecione `Piloto` em **Mover para o grupo**. Verifique na prévia se apenas as máquinas de teste mudariam de grupo.
 4. Em **Opções avançadas**, confira a prioridade. O menor número tem precedência. A primeira regra ativa que atender a todas as condições define o grupo efetivo.
 5. Clique em **Salvar regra**. Confira os dois dispositivos em **Dispositivos**, inclusive o que deveria ficar de fora.
+
+Ao remover todas as condições, o console pede a confirmação de uma regra global. Mantenha a condição de nome neste exercício.
 
 Para voltar ao estado anterior, remova a regra de teste ou restaure as condições originais. Confira os grupos recalculados e as versões aplicadas. [Veja como investigar uma confirmação pendente](diagnostico.md).

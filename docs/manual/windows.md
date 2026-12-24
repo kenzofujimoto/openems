@@ -23,7 +23,7 @@ Em **Configurações → Convites e instalador Windows**, defina **Grupo do conv
 
 Quando o servidor dispõe do MSI e da URL pública, clique em **Baixar pacote configurado**. O ZIP já contém um convite. Extraia-o em uma pasta protegida, confira o hash do MSI e execute `.\install.ps1` como administrador. Depois, remova as cópias do pacote e do script que contêm o convite.
 
-O pacote da prévia informa servidor, convite e grupo ao instalador. Para os exercícios de categorias e página HTTPS, use a instalação com os modos explícitos a seguir em uma máquina nova.
+O pacote configurado informa servidor, convite e grupo ao instalador. Para os exercícios de categorias e página HTTPS, use a instalação com os modos explícitos a seguir em uma máquina nova.
 
 ### Instalação com filtro DNS e página HTTPS
 

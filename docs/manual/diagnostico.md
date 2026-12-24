@@ -18,7 +18,7 @@ Comece por uma única máquina. Compare o grupo efetivo, a versão publicada e a
 
 ## Correlacionar os registros
 
-1. Em **Dispositivos**, abra a máquina e use **Abrir ficha completa** para conferir o estado do agente e o inventário.
+1. Em **Dispositivos**, abra a máquina e use **Abrir ficha completa** para conferir o estado do agente e o [inventário](inventario.md).
 2. Em **Auditoria**, procure a ação `profile.publish`, o grupo e a versão. Ela identifica a publicação administrativa.
 3. Em **Eventos**, selecione o dispositivo, o tipo e o detalhe da tentativa. Compare o horário do teste e a quantidade de ocorrências. Uma consulta DNS pode vir de um aplicativo ou de pré-carregamento.
 4. As duas telas mostram até mil registros recentes. A exportação respeita os filtros. Antes de compartilhar um relatório, retire nomes de usuários, identificadores, domínios internos e credenciais.

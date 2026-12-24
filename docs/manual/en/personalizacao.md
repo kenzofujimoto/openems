@@ -1,0 +1,34 @@
+# Customize the block page by group
+
+!!! warning "Development preview"
+    Branding is under development on `feature/international-console` and requires compatible console, server, and agent versions. Windows agent 1.0.0 cannot apply custom branding. Use a lab VM running the preview agent to verify the result.
+
+A block page can explain why access was denied and how to request a review. The group profile controls the text and appearance. The [web filter](dominios.md) still determines whether to block the domain.
+
+## Prepare a sample for the Piloto group
+
+1. Open **Settings → Block page**. Select the [test group](grupos.md) and check which devices use the profile. Record the current values for rollback.
+2. Choose a short title and explain how to request a review. Use an approved organizational contact channel. Anyone who opens the page can see the text.
+3. Check color contrast and message readability. If you include a logo, choose a PNG image you have permission to distribute.
+
+| Field in the `block_page` profile | Example | Limit or format |
+| --- | --- | --- |
+| Organization (`organization`) | IT Lab | 100 characters |
+| Title (`title`) | Access blocked | 100 characters |
+| Message (`message`) | Your group's policy restricts access to this domain. | 500 characters |
+| Contact (`contact`) | Open a ticket in the support portal. | 160 characters |
+| Footer (`footer`) | Network use policy | 160 characters |
+| Primary and secondary colors (`primary_color`, `secondary_color`) | `#123254` and `#006ABF` | `#RRGGBB` |
+| Logo (`logo_png`) | Organization PNG | Up to 48 KiB and 1024 × 512 pixels. The profile carries the PNG as Base64. |
+| Show category (`show_category`) | Enabled | Displays the category when available. |
+
+## Verify the result on the device
+
+1. Apply the change to the test profile. Check the published version and wait for the compatible agent to acknowledge it.
+2. Open a fresh browser session and visit a lab domain that is already blocked. For HTTPS, verify trust in the local certificate authority. Check the domain, title, message, contact information, and colors.
+3. To test category display, use a [category block](categorias.md). An explicit domain rule can produce a decision without a category.
+4. Confirm that an allowed domain remains accessible and another group retains its previous page. The local page may return HTTP `200` even when the site is blocked. Check the content.
+
+## Restore the previous page
+
+Restore the original values in the same profile and verify the new version on the device. Without custom settings, the preview uses the neutral OpenEMS page in English. If you added a block just for this test, remove that rule too and [verify the rollback](diagnostico.md).

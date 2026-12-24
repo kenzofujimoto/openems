@@ -1,6 +1,6 @@
 # Consultar a API e simular um chamado
 
-Use a API de administração para conferir o estado do servidor. A CLI da prévia também permite simular um chamado de bloqueio de domínio para um único grupo publicado.
+Use a API de administração para conferir o estado do servidor. A CLI disponível na `main` também permite simular um chamado de bloqueio de domínio para um único grupo publicado.
 
 ## Consultar a quantidade de dispositivos
 
@@ -42,4 +42,4 @@ A simulação consulta o servidor sem publicar. Com `unchanged`, o pedido já es
 3. Com a credencial de leitura, envie a mesma proposta a `--status`. Se houver erro de transporte, consulte o estado antes de repetir uma publicação.
 4. Com `pending`, aguarde as confirmações. Com `agent_error`, [investigue o erro](diagnostico.md). Com `acknowledged`, valide o [efeito no Windows](dominios.md). Se a versão tiver sido substituída (`superseded`), revise o perfil atual.
 
-A CLI aceita somente bloqueios simples. Grupos vazios, perfis incompatíveis ou políticas por local exigem revisão manual. Para o procedimento completo, consulte [Automação de chamados com aprovação](https://github.com/kenzofujimoto/openems-server/blob/4121b0392c2abee99bf7d18e1a5d804a588eb9f9/docs/automation.md).
+A CLI aceita somente bloqueios simples. Grupos vazios, perfis incompatíveis ou políticas por local exigem revisão manual. Para o procedimento completo, consulte [Automação de chamados com aprovação](https://github.com/kenzofujimoto/openems-server/blob/main/docs/automation.md).

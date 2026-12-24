@@ -1,0 +1,27 @@
+name: Suggest a feature
+description: Suggest a feature for OpenEMS.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep credentials, customer data and private logs out of public issues.
+        [Report a security issue privately](https://github.com/kenzofujimoto/openems-server/security/advisories/new).
+  - type: textarea
+    id: field-1
+    attributes:
+      label: Problem and affected users
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Proposed outcome and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: Alternatives and compatibility
+    validations:
+      required: false
