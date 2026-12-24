@@ -94,3 +94,7 @@ Consulte o [roadmap atual](../ROADMAP.md), o [histórico de versões](../CHANGEL
 - [Diagnóstico de aplicação local](history/plans/catalog-local-enforcement-diagnostics-plan.md)
 - [Referência de rede do catálogo](history/plans/catalog-network-baseline-order-plan.md)
 - [Evidências de limpeza do catálogo](history/plans/catalog-cleanup-evidence-plan.md)
+
+## Decisões de arquitetura
+
+- [0001 — Agente e aceite por sistema operacional (em inglês)](decisions/0001-desktop-platforms.md)
