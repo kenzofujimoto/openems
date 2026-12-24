@@ -1,6 +1,9 @@
 """Read-only lifecycle probes, with no service manager or installed agent required."""
 import json
 import subprocess
+import stat
+from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -139,10 +142,9 @@ def test_rejects_unsafe_baselines(monkeypatch, capsys, target):
 ])
 def test_rejects_wrong_or_missing_runtime(monkeypatch, capsys, target, command, result, live):
     lab = Lab(target)
-    lab.calls[command] = result
     if live:
         lab.installed()
-        lab.calls[command] = result
+    lab.calls[command] = result
     assert not call(monkeypatch, capsys, lab, "before-removal" if live else "before-install",
                     baseline="a" * 64, version="1.1.0")["ready"]
 
@@ -155,3 +157,72 @@ def test_linux_dns_must_be_restored(monkeypatch, capsys):
     lab.paths.remove(DNS)
     lab.files["/etc/resolv.conf"] = b"nameserver 127.0.0.1\n"
     assert not call(monkeypatch, capsys, lab, "after-removal", baseline=baseline)["ready"]
+
+
+@pytest.mark.parametrize("data", [
+    b"nameserver 8.8.8.8\n",
+    b"# nameserver 127.0.0.53\n",
+    b"nameserver 127.0.0.53\nnameserver 192.0.2.1\n",
+])
+def test_rejects_non_stub_linux_baseline(monkeypatch, capsys, data):
+    lab = Lab("linux")
+    lab.files["/etc/resolv.conf"] = data
+    assert not call(monkeypatch, capsys, lab)["ready"]
+
+
+def test_intel_mac_and_unrecognized_launchctl_errors(monkeypatch, capsys):
+    lab = Lab("macos")
+    lab.machine = "x86_64"
+    lab.calls["sysctl", "-in", "sysctl.proc_translated"] = ""
+    assert call(monkeypatch, capsys, lab)["ready"]
+    lab.calls["launchctl", "print", "system/com.openems.agent"] = (113, "", "permission error")
+    assert not call(monkeypatch, capsys, lab)["ready"]
+
+
+def test_unsafe_installation_paths_never_qualify(monkeypatch):
+    def probe_mode(mode, uid=0):
+        monkeypatch.setattr(Path, "lstat", lambda path: SimpleNamespace(st_mode=mode, st_uid=uid))
+
+    probe_mode(stat.S_IFREG | 0o755)
+    assert lab_check.Probe.present(LINUX)
+    probe_mode(stat.S_IFDIR | 0o700)
+    assert lab_check.Probe.present("/etc/openems")
+    for mode, uid, path in [(stat.S_IFLNK | 0o777, 0, MAC), (stat.S_IFREG | 0o775, 0, LINUX),
+                            (stat.S_IFREG | 0o755, 1000, HELPER), (stat.S_IFDIR | 0o750, 0, "/etc/openems")]:
+        probe_mode(mode, uid)
+        with pytest.raises(PermissionError):
+            lab_check.Probe.present(path)
+
+
+def test_command_boundary_never_inherits_credentials_or_path(monkeypatch):
+    def run(command, **kwargs):
+        assert command == ("systemctl", "is-active", "systemd-resolved.service")
+        assert kwargs["env"] == {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
+        assert kwargs["stdin"] == subprocess.DEVNULL
+        assert kwargs["timeout"] == 10
+        assert not kwargs.get("shell")
+        return subprocess.CompletedProcess(command, 0, "active\n", "")
+
+    monkeypatch.setenv("OPENEMS_INVITATION", SECRET)
+    monkeypatch.setattr(subprocess, "run", run)
+    assert lab_check.Probe.run("systemctl", "is-active", "systemd-resolved.service") == (0, "active", "")
+
+
+def test_baseline_reader_limits_and_platform_identification(tmp_path, monkeypatch):
+    probe = lab_check.Probe
+    candidate = tmp_path / "fixture"
+    assert not probe.present(str(candidate))
+    for contents in [b"", b"x" * (4 * 1024 * 1024 + 1)]:
+        candidate.write_bytes(contents)
+        with pytest.raises(ValueError):
+            probe.read(str(candidate))
+    with pytest.raises(ValueError):
+        probe.read(str(tmp_path))
+    candidate.write_bytes(HOSTS)
+    assert probe.read(str(candidate)) == HOSTS
+    monkeypatch.setattr(lab_check.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(lab_check.platform, "freedesktop_os_release", lambda: {"ID": "debian", "VERSION_ID": "13"})
+    assert probe().os_version == "13"
+    monkeypatch.setattr(lab_check.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(lab_check.platform, "mac_ver", lambda: ("15.1", (), ""))
+    assert probe().os_version == "15.1"
