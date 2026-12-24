@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -28,7 +29,7 @@ export function ThemeToggle() {
   }
 
   const Icon = theme === "light" ? Moon : Sun;
-  const label = theme === "light" ? "Ativar modo escuro" : "Ativar modo claro";
+  const label = theme === "light" ? t("Ativar modo escuro") : t("Ativar modo claro");
   return (
     <>
       <button
@@ -42,7 +43,7 @@ export function ThemeToggle() {
       </button>
       {storageError && (
         <span role="status" className="absolute top-full right-2 border border-line bg-surface p-2 text-xs text-ink shadow-sm">
-          Preferência válida nesta sessão.
+          {t("Preferência válida nesta sessão.")}
         </span>
       )}
     </>

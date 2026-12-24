@@ -9,7 +9,7 @@ describe("endpoint directory", () => {
   it("combines group, status and search without keeping hidden bulk targets", async () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
-    const selection = await screen.findByRole("checkbox", { name: "Selecionar NB-FINANCEIRO-01" });
+    const selection = await screen.findByRole("checkbox", { name: "Selecionar FIN-LAPTOP-01" });
     await user.click(selection);
     const toolbar = within(screen.getByRole("group", { name: "Busca e filtros" }));
     expect(toolbar.getByLabelText("Sistema operacional")).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe("endpoint directory", () => {
     await user.type(screen.getByRole("searchbox", { name: "Buscar endpoints" }), "11");
     await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
     expect(screen.getAllByRole("row")).toHaveLength(11);
-    expect(screen.getByRole("checkbox", { name: "Selecionar NB-FINANCEIRO-01" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Selecionar FIN-LAPTOP-01" })).not.toBeChecked();
   });
 
   it("distinguishes ungrouped devices, empty published groups and all groups", async () => {
@@ -34,7 +34,7 @@ describe("endpoint directory", () => {
     renderApp("/endpoints");
     const groups = await screen.findByRole("combobox", { name: "Filtrar por grupo" });
     await user.selectOptions(groups, within(groups).getByRole("option", { name: "Sem grupo (1)" }));
-    expect(screen.getByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir LAB-SP-001" })).toBeInTheDocument();
     expect(screen.getAllByRole("row")).toHaveLength(2);
     await user.selectOptions(groups, within(groups).getByRole("option", { name: "Default (0)" }));
     expect(screen.getByText("Nenhum endpoint corresponde aos filtros.")).toBeInTheDocument();
@@ -45,14 +45,14 @@ describe("endpoint directory", () => {
   it("keeps stale device names visible but pauses moves until a retry succeeds", async () => {
     const user = userEvent.setup();
     const { queryClient } = renderApp("/endpoints");
-    const move = await screen.findByLabelText("Grupo de NB-FINANCEIRO-01");
+    const move = await screen.findByLabelText("Grupo de FIN-LAPTOP-01");
     await waitFor(() => expect(move).toBeEnabled());
     server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.error(), { once: true }));
     await queryClient.refetchQueries({ queryKey: ["endpoints"] });
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Sem conexão com o servidor.");
     expect(alert).toHaveTextContent(/desatualizados/i);
-    expect(screen.getByText("NB-FINANCEIRO-01")).toBeVisible();
+    expect(screen.getByText("FIN-LAPTOP-01")).toBeVisible();
     expect(move).toBeDisabled();
     await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(move).toBeEnabled());
@@ -63,10 +63,10 @@ describe("endpoint directory", () => {
     server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({ ...session, role: "viewer" })));
     const user = userEvent.setup();
     renderApp("/endpoints?status=unknown");
-    await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
     await user.click(screen.getByRole("button", { name: "Incompatível" }));
     expect(screen.getAllByRole("row")).toHaveLength(2);
-    const row = screen.getByRole("row", { name: /RSM-RJ-003/ });
+    const row = screen.getByRole("row", { name: /LAB-RJ-003/ });
     expect(row).toHaveTextContent("7.4.0");
     expect(row).toHaveTextContent("Incompatível");
     expect(screen.queryByRole("checkbox")).toBeNull();
@@ -79,13 +79,13 @@ describe("endpoint directory", () => {
       ? HttpResponse.json({ ok: true }) : new HttpResponse(null, { status: 500 })));
     const user = userEvent.setup();
     renderApp("/endpoints");
-    const first = await screen.findByRole("checkbox", { name: "Selecionar NB-FINANCEIRO-01" });
-    const second = screen.getByRole("checkbox", { name: "Selecionar NB-AUDITORIA-07" });
+    const first = await screen.findByRole("checkbox", { name: "Selecionar FIN-LAPTOP-01" });
+    const second = screen.getByRole("checkbox", { name: "Selecionar AUDIT-LAPTOP-07" });
     await user.click(first);
     await user.click(second);
     await user.selectOptions(screen.getByLabelText("Mover selecionados para o grupo"), "Strict");
     await user.click(screen.getByRole("button", { name: "Mover selecionados" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("NB-AUDITORIA-07");
+    expect(await screen.findByRole("alert")).toHaveTextContent("AUDIT-LAPTOP-07");
     expect(first).not.toBeChecked();
     expect(second).toBeChecked();
   });

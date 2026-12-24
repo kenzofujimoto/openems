@@ -1,5 +1,6 @@
 //! Policy validation, a port of agent/policy.py checked against shared vectors.
 
+use crate::block_page_policy::BlockPage;
 use crate::canonical::canonical_json;
 use crate::error::{AgentError, Result};
 use serde_json::{Map, Value};
@@ -547,9 +548,14 @@ fn validate_app_extensions(settings: &mut Map<String, Value>) -> Result<()> {
 
 /// Validate and normalize a policy body; unknown sections pass through untouched.
 pub fn validate_policy(body: &Value) -> Result<Value> {
+    policy_with_page(body).map(|(normalized, _)| normalized)
+}
+
+fn policy_with_page(body: &Value) -> Result<(Value, Option<BlockPage>)> {
     let Some(object) = body.as_object() else {
         return Err(invalid("policy body must be an object"));
     };
+    let page = object.get("block_page").map(BlockPage::parse).transpose()?;
     let mut normalized = object.clone();
     let sections: [(&str, &str, Normalizer); 3] = [
         ("web_filter", "blocked", normalize_domain_rule),
@@ -592,7 +598,7 @@ pub fn validate_policy(body: &Value) -> Result<Value> {
     if let Some(settings) = normalized.get_mut("usb_control") {
         validate_usb(settings)?;
     }
-    Ok(Value::Object(normalized))
+    Ok((Value::Object(normalized), page))
 }
 
 /// Minutes since midnight for a strict `HH:MM` value.
@@ -840,6 +846,7 @@ impl BlockReason {
 /// Validated web filter: unscheduled rules, scheduled windows in the policy timezone and SafeSearch.
 #[derive(Debug, Clone, Default)]
 pub struct WebFilter {
+    pub(crate) page: Option<BlockPage>,
     blocked: Vec<String>,
     allowed: Vec<String>,
     domain_rules: Vec<(String, WebAction)>,
@@ -908,6 +915,7 @@ impl WebFilter {
         }
         let safe = settings.get("safe_search");
         Ok(WebFilter {
+            page: None,
             blocked: rules.blocked,
             allowed: rules.allowed,
             domain_rules: settings
@@ -1152,8 +1160,13 @@ impl Assignment {
 
     /// Full web filter (schedules, SafeSearch); a release yields an empty filter.
     pub fn web_filter(&self) -> Result<WebFilter> {
-        let body = self.effective_body()?;
-        WebFilter::from_settings(body.get("web_filter").unwrap_or(&Value::Null))
+        let Some(body) = self.body.as_ref().filter(|_| !self.unassigned) else {
+            return Ok(WebFilter::default());
+        };
+        let (body, page) = policy_with_page(&Value::Object(body.clone()))?;
+        let mut filter = WebFilter::from_settings(body.get("web_filter").unwrap_or(&Value::Null))?;
+        filter.page = page;
+        Ok(filter)
     }
 
     /// Web filter rules including the allow list; a release yields no rules.

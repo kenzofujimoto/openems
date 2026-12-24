@@ -21,7 +21,7 @@ Abra o endereço que o Vite exibir com o caminho `/panel/`. Confira a indicaçã
 
 ## Mudar o idioma do console
 
-Na prévia em desenvolvimento na branch `feature/international-console`, abra **Idioma** no cabeçalho e escolha **English** ou **Português (BR)**. O navegador armazena a preferência localmente. Se o armazenamento estiver indisponível, a escolha vale para a sessão atual. O seletor de idioma do manual é independente do console.
+Abra **Idioma** no cabeçalho e escolha **English** ou **Português (BR)**. O navegador armazena a preferência localmente. Se o armazenamento estiver indisponível, a escolha vale para a sessão atual. O seletor de idioma do manual é independente do console.
 
 ## Iniciar um servidor de laboratório
 

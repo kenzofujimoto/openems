@@ -559,7 +559,7 @@ def test_agent_stop_closes_block_page_listener(tmp_path, monkeypatch):
     from unittest.mock import Mock
 
     page = Mock()
-    monkeypatch.setattr(a, "start_block_page", lambda port: page)
+    monkeypatch.setattr(a, "start_block_page", lambda port, provider: page)
     stop = threading.Event()
     stop.set()
     cfg = a.AgentConfig(
@@ -571,6 +571,47 @@ def test_agent_stop_closes_block_page_listener(tmp_path, monkeypatch):
     a.run(cfg, stop_event=stop)
     page.shutdown.assert_called_once()
     page.server_close.assert_called_once()
+
+
+def test_local_block_page_tracks_only_applied_policy_and_restores_offline(tmp_path, monkeypatch):
+    import urllib.request
+
+    assigned = [profile()]
+    custom = {"organization": "Team A", "title": "Restricted", "message": "See support",
+              "primary_color": "#ff8800", "secondary_color": "#ff9900", "show_category": True}
+    assigned[0]["body"]["block_page"] = custom
+    assigned[0]["digest"] = a.policy_digest(assigned[0]["body"])
+    calls = []
+    engine = runtime(tmp_path, monkeypatch, fake_server(assigned, calls))
+    engine.cfg.block_page = True
+    engine.cycle(now=0)
+    assert any("block-page:v1" in data["tags"] for url, data, _ in calls if url.endswith("/host_tags/"))
+    restored = a.AgentRuntime(engine.cfg)
+    server = a.start_block_page(0, restored.block_page)
+    try:
+        def read_page():
+            url = f"http://127.0.0.1:{server.server_port}/"
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=3) as response:
+                assert "default-src 'none'" in response.headers["Content-Security-Policy"]
+                assert response.headers["X-Content-Type-Options"] == "nosniff"
+                return response.read().decode()
+
+        assert "Team A" in read_page()
+        assigned[0] = profile(vdom="Other")
+        assigned[0]["body"]["block_page"] = {**custom, "organization": "Team B"}
+        assigned[0]["digest"] = a.policy_digest(assigned[0]["body"])
+        with monkeypatch.context() as patch:
+            patch.setattr(a, "enforce", lambda *args: (_ for _ in ()).throw(OSError("unavailable")))
+            restored.cycle(now=2)
+        assert "Team A" in read_page()
+        restored.cycle(now=4)
+        assert "Team B" in read_page()
+        assigned[0] = {"vdom": "Other", "version": 0, "digest": "", "body": None, "unassigned": True}
+        restored.cycle(now=6)
+        assert "Access blocked" in read_page() and "Team B" not in read_page()
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 def test_process_listing_and_exact_kill_commands_are_checked(monkeypatch):

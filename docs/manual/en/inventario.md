@@ -6,12 +6,11 @@ Use inventory to identify an executable or USB device before changing a policy. 
 
 1. Under **Devices**, search for the device by name or ID. Check the effective group and last contact time.
 2. Open the device's side panel or select **Open full details**. In the full record, select **Inventory**. Find **Agent inventory** and check **Last collected**.
-3. In the console merged into `main` through [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37), expand **Applications** or **USB devices**. Check the application's version and path or the drive's manufacturer, product, and serial number.
+3. Select the **Applications** or **USB** tab. Check the application's version and path or the drive's manufacturer, product, and serial number.
 
 ## Find and inspect an item
 
-!!! info "Development preview"
-    The tabs, search, filters, and pagination below are under development on `feature/international-console`. The 1.0.0 MSI installs the agent independently of the console.
+If you still see expandable lists, update the console. Installing an agent MSI does not update the console.
 
 <figure markdown="span">
 ![Agent inventory showing the Applications and USB tabs, search field, Running filter, and pagination](../images/en/inventory.png)

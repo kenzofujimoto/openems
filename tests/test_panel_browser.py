@@ -42,29 +42,53 @@ def server():
 
 def login(page, origin, username="operator", password="e2e-test-password", path="/panel/"):
     page.goto(origin + path)
+    page.get_by_role("combobox", name=re.compile(r"^(Language|Idioma)$")).select_option("pt-BR")
     page.get_by_label("Usuário", exact=True).fill(username)
     page.get_by_label("Senha", exact=True).fill(password)
     page.get_by_role("button", name="Entrar", exact=True).click()
-    expect(page.get_by_role("button", name=re.compile(username))).to_be_visible()
+    expect(page.get_by_role("banner").get_by_role("button", name=re.compile(username))).to_be_visible()
+
+
+def test_language_choice_survives_navigation_and_reload(page, server):
+    _, origin, _, _ = server
+    page.set_default_timeout(5000)
+    login(page, origin)
+    expect(page.locator("html")).to_have_attribute("lang", "pt-BR")
+    page.get_by_role("combobox", name="Idioma", exact=True).select_option("en")
+    page.get_by_role("link", name="Devices", exact=True).click()
+    expect(page.get_by_role("button", name="Open browser-pc", exact=True)).to_be_visible()
+    page.reload()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.get_by_role("heading", name="Devices", exact=True)).to_be_visible()
+    page.get_by_role("combobox", name="Language", exact=True).select_option("pt-BR")
+    page.reload()
+    expect(page.get_by_role("heading", name="Dispositivos", exact=True)).to_be_visible()
 
 
 def test_real_cookie_login_error_and_csrf_logout(page, server):
     _, origin, _, _ = server
     page.goto(origin + "/panel/")
-    page.get_by_label("Usuário", exact=True).fill("operator")
-    page.get_by_label("Senha", exact=True).fill("incorrect-password")
-    page.get_by_role("button", name="Entrar", exact=True).click()
-    expect(page.get_by_role("alert")).to_contain_text("Usuário ou senha inválidos")
-    page.get_by_label("Senha", exact=True).fill("e2e-test-password")
-    page.get_by_role("button", name="Entrar", exact=True).click()
-    expect(page.get_by_role("heading", name="Visão geral", exact=True)).to_be_visible()
+    language = page.get_by_role("combobox", name=re.compile(r"^(Language|Idioma)$"))
+    if language.input_value() == "pt-BR":
+        expect(page.get_by_role("heading", name="Entrar", exact=True)).to_be_visible()
+        language.select_option("en")
+    expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+    page.get_by_label("Username", exact=True).fill("operator")
+    page.get_by_label("Password", exact=True).fill("incorrect-password")
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(page.get_by_role("alert")).to_contain_text("Invalid username or password")
+    page.get_by_label("Password", exact=True).fill("e2e-test-password")
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible()
     assert any(cookie["name"] == "openems_session" and cookie["httpOnly"] for cookie in page.context.cookies())
-    assert set(page.evaluate("Object.keys(localStorage)")) <= {"openems-theme"}, "credentials must not be stored in JavaScript storage"
+    keys = set(page.evaluate("Object.keys(localStorage)"))
+    assert keys <= {"openems-theme", "openems-locale"}, "credentials must not be stored in JavaScript storage"
+    assert page.evaluate("localStorage.getItem('openems-locale')") in (None, "en")
     page.get_by_role("button", name=re.compile("operator")).click()
     with page.expect_request("**/api/v1/auth/logout") as request:
-        page.get_by_role("menuitem", name="Sair").click()
+        page.get_by_role("menuitem", name="Sign out").click()
     assert request.value.headers.get("x-csrf-token")
-    expect(page.get_by_role("heading", name="Entrar", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
 
 
 def test_real_policy_publication_preserves_other_sections_and_uses_csrf(page, server):
@@ -221,3 +245,44 @@ def test_viewer_has_no_policy_writes_and_mobile_navigation_retains_theme(page, s
     navigation.get_by_role("link", name="Auditoria", exact=True).click()
     expect(page.get_by_role("heading", name="Auditoria", exact=True)).to_be_visible()
     expect(page.get_by_role("dialog")).not_to_be_visible()
+
+
+def test_group_block_page_preview_publication_and_restore(page, server):
+    _, origin, client, _ = server
+    page.set_default_timeout(7000)
+    login(page, origin, path="/panel/settings")
+    preview = page.get_by_role("region", name="Prévia da página de bloqueio")
+    expect(preview.get_by_text("Access blocked")).to_be_visible()
+    page.get_by_role("button", name="Usar modelo RSM").click()
+    image = preview.get_by_role("img", name="RSM Brasil")
+    expect(image).to_be_visible()
+    expect(image).to_have_js_property("complete", True)
+    assert image.evaluate("node => node.naturalWidth") > 0
+    page.get_by_label("Título", exact=True).fill("<strong>Restricted</strong>")
+    expect(preview.get_by_text("<strong>Restricted</strong>")).to_be_visible()
+    assert preview.locator("strong").count() == 0
+    page.get_by_label("Exibir categoria", exact=True).uncheck()
+    expect(preview.get_by_text("Category: Social media")).to_have_count(0)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("combobox", name="Idioma", exact=True).select_option("en")
+    expect(page.get_by_label("Organization", exact=True)).to_have_value("RSM Brasil")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("button", name="Publish policy").click()
+    dialog = page.get_by_role("dialog", name="Review publication")
+    expect(dialog).to_contain_text("Default")
+    expect(dialog).to_contain_text("1.0.0")
+    dialog.get_by_role("button", name="Confirm publication").click()
+    expect(page.get_by_text("Profile Default v2", exact=False)).to_be_visible()
+    saved = client.get("/api/v1/profiles").json()[0]
+    assert saved["body"]["block_page"]["title"] == "<strong>Restricted</strong>"
+    assert saved["body"]["block_page"]["show_category"] is False
+    assert saved["body"]["block_page"]["logo_png"].startswith("iVBORw")
+    assert saved["body"]["web_filter"]["blocked"] == ["old.example"]
+    assert saved["body"]["app_control"]["blocked"] == ["legacy.exe"]
+    page.reload()
+    expect(page.get_by_label("Organization", exact=True)).to_have_value("RSM Brasil")
+    page.get_by_role("button", name="Restore OpenEMS defaults").click()
+    page.get_by_role("button", name="Publish policy").click()
+    page.get_by_role("button", name="Confirm publication").click()
+    expect(page.get_by_text("Profile Default v3", exact=False)).to_be_visible()
+    assert "block_page" not in client.get("/api/v1/profiles").json()[0]["body"]

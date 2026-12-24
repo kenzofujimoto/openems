@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { blockPageSchema } from "./blockPage";
 import { apiFetch } from "./api";
 
-export const policyBodySchema = z.record(z.string(), z.unknown());
+export const policyBodySchema = z.object({ block_page: blockPageSchema.optional() }).catchall(z.unknown());
 export const profileSchema = z.object({ vdom: z.string(), version: z.number().int(), digest: z.string(), body: policyBodySchema, updated_at: z.string().optional() });
 export type Profile = z.infer<typeof profileSchema>;
 export type PolicyBody = z.infer<typeof policyBodySchema>;

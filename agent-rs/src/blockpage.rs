@@ -1,6 +1,5 @@
-//! Local RSM-branded block page for domains redirected to 127.0.0.1.
-//! Same markup as agent/blockpage.py; everything is inline so it works offline.
-
+//! Offline HTTP and HTTPS responses for domains redirected to loopback.
+use crate::block_page_policy::BlockPage;
 use crate::error::Result;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -11,26 +10,7 @@ use std::time::Duration;
 use crate::https_blockpage::BlockedDomains;
 use crate::runtime::StopSignal;
 
-const LOGO: &[u8] = include_bytes!("../assets/rsm-logo.png");
-
-const PAGE: &str = include_str!("blockpage.html");
-
-fn base64(data: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let bytes = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
-        let triple = u32::from(bytes[0]) << 16 | u32::from(bytes[1]) << 8 | u32::from(bytes[2]);
-        for index in 0..4 {
-            if index <= chunk.len() {
-                out.push(TABLE[(triple >> (18 - 6 * index) & 0x3f) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
+const SHIELD: &str = r#"<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>"#;
 
 fn escape_html(text: &str) -> String {
     text.chars().fold(String::with_capacity(text.len()), |mut out, character| {
@@ -47,10 +27,80 @@ fn escape_html(text: &str) -> String {
 }
 
 pub fn render(host: &str, category: Option<&str>) -> String {
-    let host = if host.is_empty() { "este site".to_owned() } else { escape_html(host) };
+    render_policy(&BlockPage::default(), host, category)
+}
+
+pub(crate) fn render_policy(page: &BlockPage, host: &str, category: Option<&str>) -> String {
+    let host = if host.is_empty() { "this site".to_owned() } else { escape_html(host) };
     let category = category
-        .map_or_else(String::new, |label| format!("<div class=\"category\">Categoria: {}</div>", escape_html(label)));
-    PAGE.replace("{logo}", &base64(LOGO)).replace("{host}", &host).replace("{category}", &category)
+        .filter(|_| page.show_category)
+        .map_or_else(String::new, |label| format!("<div class=\"category\">Category: {}</div>", escape_html(label)));
+    let contact =
+        if page.contact.is_empty() { String::new() } else { format!("<p>{}</p>", escape_html(&page.contact)) };
+    let footer =
+        if page.footer.is_empty() { String::new() } else { format!("<footer>{}</footer>", escape_html(&page.footer)) };
+    let logo = if page.logo_png.is_empty() {
+        SHIELD.to_owned()
+    } else {
+        format!("<img src=\"data:image/png;base64,{}\" alt=\"\">", page.logo_png)
+    };
+    // A single formatting pass keeps placeholder-like text inside user-supplied values literal.
+    format!(
+        include_str!("blockpage.html"),
+        organization = escape_html(&page.organization),
+        title = escape_html(&page.title),
+        message = escape_html(&page.message),
+        primary = page.primary_color,
+        secondary = page.secondary_color,
+        logo = logo,
+        host = host,
+        category = category,
+        contact = contact,
+        footer = footer
+    )
+}
+
+pub(crate) fn response(status: &str, body: &str) -> String {
+    format!(
+        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
+         Content-Security-Policy: default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'\r\n\
+         Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+}
+
+pub(crate) fn english_category(id: &str) -> Option<&'static str> {
+    let label = match id {
+        "adult" => "Adult content",
+        "dating" => "Dating",
+        "gambling" => "Gambling",
+        "malware" => "Malware",
+        "phishing" => "Phishing",
+        "hacking" => "Hacking",
+        "proxy" => "VPN and proxies",
+        "drugs" => "Drugs",
+        "violence" => "Violence and hate",
+        "weapons" => "Dangerous materials",
+        "warez" => "Piracy",
+        "games" => "Games",
+        "streaming" => "Audio and video",
+        "filehosting" => "File hosting and downloads",
+        "social" => "Social media",
+        "chat" => "Chat and messaging",
+        "webmail" => "Webmail",
+        "shopping" => "Shopping",
+        "sports" => "Sports",
+        "press" => "News",
+        "ads" => "Advertising",
+        "ai" => "Artificial intelligence",
+        "bank" => "Banking",
+        "financial" => "Financial services",
+        "jobsearch" => "Jobs",
+        "webhosting" => "Web hosting",
+        "celebrity" => "Celebrities",
+        _ => return None,
+    };
+    Some(label)
 }
 
 fn host_header(request: &str) -> String {
@@ -80,11 +130,8 @@ fn serve(mut stream: TcpStream, blocked: &BlockedDomains) {
     let length = stream.read(&mut buffer).unwrap_or(0);
     let request = String::from_utf8_lossy(&buffer[..length]);
     let host = host_header(&request);
-    let body = render(&host, blocked.category_label(&host));
-    let response = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    );
+    let body = blocked.blocked_page(&host).unwrap_or_else(|| render(&host, None));
+    let response = response("200 OK", &body);
     let _ = stream.write_all(response.as_bytes());
 }
 
@@ -124,18 +171,13 @@ mod tests {
     #[test]
     fn page_is_branded_offline_and_escapes_hosts() {
         let page = render("<script>alert(1)</script>", None);
-        assert!(page.contains("Acesso bloqueado") && page.contains("#009cde") && page.contains("Prelo"));
-        assert!(page.contains("data:image/png;base64,iVBORw0KGgo"));
+        assert!(page.contains("Access blocked") && page.contains("#087e72") && page.contains("#13b89b"));
+        assert!(page.contains("<footer>OpenEMS</footer>") && page.contains("<header><svg"));
+        assert!(page.contains("Your organization has blocked access to this site."));
+        assert!(page.contains("Contact your IT team if you need access."));
+        assert!(!page.contains("RSM"));
         assert!(page.contains("&lt;script&gt;") && !page.contains("<script>"));
         assert!(!page.contains("http://") && !page.contains("https://"));
-    }
-
-    #[test]
-    fn base64_matches_rfc_4648() {
-        assert_eq!(base64(b""), "");
-        assert_eq!(base64(b"f"), "Zg==");
-        assert_eq!(base64(b"fo"), "Zm8=");
-        assert_eq!(base64(b"foobar"), "Zm9vYmFy");
     }
 
     #[test]

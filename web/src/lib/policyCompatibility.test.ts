@@ -47,3 +47,13 @@ it("checks capabilities that active catalog decisions can generate", () => {
   expect(requiredTags({ app_catalog: { actions: { "category:games": "block", "app:b": "block_network" } } }))
     .toEqual(["app-control:wdac", "app-control:network"]);
 });
+
+it("reports older agents for branding without making the optional feature block publication", () => {
+  const body = { block_page: {
+    organization: "Example", title: "Blocked", message: "Restricted",
+    primary_color: "#123456", secondary_color: "#abcdef", show_category: true,
+  } };
+  expect(requiredTags(body)).toEqual(["block-page:v1"]);
+  expect(incompatibleMembers([host], body)).toEqual([]);
+  expect(incompatibleMembers([host], { ...body, usb_control: { default_action: "block" } })[0]?.missing).toEqual(["usb-control:v1"]);
+});

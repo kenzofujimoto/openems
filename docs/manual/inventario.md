@@ -6,12 +6,11 @@ Use o inventário para identificar o executável ou o dispositivo USB antes de a
 
 1. Em **Dispositivos**, procure a máquina pelo nome ou ID. Confira o grupo efetivo e o último contato.
 2. Abra o painel lateral da máquina ou selecione **Abrir ficha completa**. Localize **Inventário do agente** e confira **Última coleta**.
-3. No console integrado à `main` pelo [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37), expanda **Aplicativos** ou **Dispositivos USB**. Confira a versão e o caminho do programa ou a combinação de fabricante, produto e número de série da unidade.
+3. Selecione a aba **Aplicativos** ou **USB**. Confira a versão e o caminho do programa ou a combinação de fabricante, produto e número de série da unidade.
 
 ## Buscar e inspecionar um item
 
-!!! info "Prévia em desenvolvimento"
-    As abas, a busca, os filtros e a paginação abaixo pertencem à branch `feature/international-console`. Instalar o MSI 1.0.0 não atualiza o console.
+Se você ainda vê listas expansíveis, atualize o console. Instalar o MSI do agente não atualiza o console.
 
 | Aba | Campos pesquisáveis | Filtro de estado |
 | --- | --- | --- |

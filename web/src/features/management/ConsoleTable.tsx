@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import { FIELD_CLASS } from "@/features/locations/LocationDialog";
@@ -46,5 +47,5 @@ export function ConsoleTable({ caption, columns, children }: ConsoleTableProps) 
 }
 
 export function TableCount({ shown, total, noun }: { shown: number; total: number; noun: string }) {
-  return <p aria-live="polite" className="border-t border-line px-4 py-2.5 text-xs tabular-nums text-ink-muted">{shown} de {total} {noun}</p>;
+  return <p aria-live="polite" className="border-t border-line px-4 py-2.5 text-xs tabular-nums text-ink-muted">{shown} {t("de")} {total} {noun}</p>;
 }

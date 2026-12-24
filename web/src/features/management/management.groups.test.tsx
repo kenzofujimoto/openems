@@ -9,7 +9,7 @@ async function openRules() {
   const user = userEvent.setup();
   renderApp("/groups");
   await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
-  await screen.findByRole("button", { name: "Editar regra auditoria-strict" });
+  await screen.findByRole("button", { name: "Editar regra audit-strict" });
   return user;
 }
 
@@ -21,15 +21,15 @@ describe("group workflows", () => {
     expect(screen.queryByLabelText("Buscar regras")).toBeNull();
     expect(screen.queryByText("Salvar regra")).toBeNull();
     await user.click(screen.getByRole("link", { name: "Mover dispositivos" }));
-    expect(await screen.findByLabelText("Grupo de NB-FINANCEIRO-01")).toBeEnabled();
+    expect(await screen.findByLabelText("Grupo de FIN-LAPTOP-01")).toBeEnabled();
   });
 
   it("previews AND matches and actual moves with earlier rules, then saves a prefix with automatic defaults", async () => {
     let saved: unknown;
     server.use(
       http.get("*/api/v1/endpoints/index", () => HttpResponse.json([
-        endpoints[0], { ...endpoints[1], effective_vdom: "Default" }, endpoints[2], endpoints[4],
-        { ...endpoints[3], status: "unregistered" },
+        endpoints[0], { ...endpoints[1], hostname: "FIN-AUDIT-07", effective_vdom: "Default" }, endpoints[2], { ...endpoints[4], hostname: "FIN-SUPPORT-03" },
+        { ...endpoints[3], hostname: "FIN-TAX-12", status: "unregistered" },
       ])),
       http.get("*/api/v1/assignment_rules", () => HttpResponse.json([
         { ...rules[0], target_vdom: "Default" },
@@ -48,7 +48,7 @@ describe("group workflows", () => {
     expect(screen.getByLabelText("Prioridade")).not.toBeVisible();
     expect(screen.getByLabelText("Identificador da regra")).not.toBeVisible();
     expect(screen.getByLabelText("Operador da condição 1")).toHaveDisplayValue("começar com");
-    await user.type(screen.getByLabelText("Valor da condição 1"), "nb-");
+    await user.type(screen.getByLabelText("Valor da condição 1"), "fin-");
     await user.selectOptions(screen.getByLabelText("Grupo de destino"), "Strict");
     await user.click(screen.getByRole("button", { name: "Adicionar condição" }));
     await user.selectOptions(screen.getByLabelText("Campo da condição 2"), "os");
@@ -57,12 +57,12 @@ describe("group workflows", () => {
     const preview = screen.getByRole("region", { name: "Prévia" });
     expect(preview).toHaveTextContent("2 correspondências");
     expect(preview).toHaveTextContent("1 mudança de grupo");
-    expect(preview).toHaveTextContent("NB-FINANCEIRO-01");
-    expect(preview).not.toHaveTextContent("NB-AUDITORIA-07");
+    expect(preview).toHaveTextContent("FIN-LAPTOP-01");
+    expect(preview).not.toHaveTextContent("FIN-AUDIT-07");
     await user.click(screen.getByRole("button", { name: "Salvar regra" }));
     await waitFor(() => expect(saved).toEqual({
       id: expect.stringMatching(/^rule-.+/), target_vdom: "Strict", enabled: true, priority: 100,
-      conditions: [{ field: "hostname", op: "starts_with", value: "nb-" }, { field: "os", op: "contains", value: "windows" }],
+      conditions: [{ field: "hostname", op: "starts_with", value: "fin-" }, { field: "os", op: "contains", value: "windows" }],
     }));
     expect(await screen.findByText(/Regra .* salva\./)).toBeVisible();
     expect(screen.queryByText("Salvar regra")).toBeNull();
@@ -82,7 +82,7 @@ describe("group workflows", () => {
     await user.click(screen.getByText("Opções avançadas"));
     const id = screen.getByLabelText("Identificador da regra");
     await user.clear(id);
-    await user.type(id, "auditoria-strict");
+    await user.type(id, "audit-strict");
     expect(screen.getByText(/identificador já existe/i)).toBeVisible();
     expect(save).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
@@ -95,7 +95,7 @@ describe("group workflows", () => {
       http.post("*/api/v1/assignment_rules", () => HttpResponse.error()),
     );
     const user = await openRules();
-    await user.click(screen.getByRole("button", { name: "Editar regra auditoria-strict" }));
+    await user.click(screen.getByRole("button", { name: "Editar regra audit-strict" }));
     await user.click(screen.getByLabelText("Regra ativa"));
     expect(screen.getByRole("region", { name: "Prévia" })).toHaveTextContent("Strict → Default");
     await user.click(screen.getByRole("button", { name: "Salvar regra" }));

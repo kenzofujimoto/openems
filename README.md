@@ -36,6 +36,7 @@ Open the local URL printed by Vite under `/panel/`. For a live lab, follow the [
 | Task | Guide |
 | --- | --- |
 | Enroll a pilot machine, assign devices by hostname and check the effective policy | [Groups and devices](https://kenzofujimoto.github.io/openems-server/groups/) |
+| Search [inventory](https://kenzofujimoto.github.io/openems-server/inventory/) and customize the offline page for a group | [Block page editor](https://kenzofujimoto.github.io/openems-server/branding/) · Requires a newer agent than 1.0.0 for branding |
 | Block a domain, check Chrome and Firefox, then restore access | [YouTube walkthrough](https://kenzofujimoto.github.io/openems-server/youtube-test/) |
 | Schedule category restrictions and allow an exception | [Web filtering](https://kenzofujimoto.github.io/openems-server/categories/) |
 | Review applications and restrict removable media | [Applications](https://kenzofujimoto.github.io/openems-server/applications/) · [USB storage](https://kenzofujimoto.github.io/openems-server/usb-storage/) |

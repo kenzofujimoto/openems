@@ -212,6 +212,8 @@ def create_app(service: EmsService | None = None, saml_sp: SamlSp | None = None,
         response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
         response.headers['Permissions-Policy'] = _PERMISSIONS_POLICY
         response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        if request.url.path.startswith('/panel/'):
+            response.headers['Content-Security-Policy'] += "; img-src 'self' data:"
         if request.url.path.startswith(('/api/', '/fct/api/', '/fct_saml/')):
             response.headers['Cache-Control'] = 'no-store'
         return response
@@ -673,7 +675,7 @@ def create_app(service: EmsService | None = None, saml_sp: SamlSp | None = None,
 
     def require_action_capabilities(body: Any, endpoint: Endpoint) -> None:
         if 'web-filter:actions' in required_tags(body):
-            missing = missing_tags(body, endpoint.host_tags)
+            missing = missing_tags(body, endpoint.host_tags, include_optional=False)
             if missing:
                 raise HTTPException(status_code=409, detail={
                     'message': 'agent does not support the required web policy actions', 'missing_capabilities': missing,

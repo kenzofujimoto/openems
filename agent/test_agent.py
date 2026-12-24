@@ -145,26 +145,38 @@ def test_enforce_block_page_uses_loopback(tmp_path, monkeypatch) -> None:
     assert "127.0.0.1 blocked.test" in hosts.read_text(encoding="utf-8")
 
 
-def test_blockpage_render_is_branded() -> None:
+def test_blockpage_render_is_neutral_and_offline() -> None:
     import blockpage
 
     page = blockpage.render("example.com").decode("utf-8")
-    assert "Acesso bloqueado" in page
+    assert "Access blocked" in page
+    assert "Your organization has blocked access to this site." in page
+    assert "Contact your IT team if you need access." in page
     assert "example.com" in page
-    assert "RSM" in page
+    assert "OpenEMS" in page and "RSM" not in page
+    assert "#087e72" in page.lower() and "#13b89b" in page.lower()
+    assert "<img" not in page and "http://" not in page and "https://" not in page
 
 
-def test_blockpage_uses_rsm_identity_offline() -> None:
-    import base64
-    import re
-
+def test_blockpage_embeds_only_validated_logo_and_escapes_all_text() -> None:
     import blockpage
+    import pytest
 
-    page = blockpage.render("example.com").decode("utf-8")
-    # The official logo is embedded so the page works with no network access.
-    match = re.search(r'<img[^>]+src="data:image/png;base64,([A-Za-z0-9+/=]+)"[^>]*alt="RSM"', page)
-    assert match is not None
-    assert base64.b64decode(match.group(1)).startswith(b"\x89PNG\r\n\x1a\n")
-    assert "#009cde" in page.lower() and "#3f9c35" in page.lower()
-    assert "Prelo" in page and "Noto Sans" in page
+    logo = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    settings = {"organization": "A&B", "title": "No <script>", "message": "Não <img>",
+                "contact": "<team>", "footer": "<fake>", "logo_png": logo,
+                "primary_color": "#ffaa00", "secondary_color": "#123456", "show_category": True}
+    page = blockpage.render("<site>", settings, category="<category>").decode()
+    assert "A&amp;B" in page and "Não &lt;img&gt;" in page
+    for text in ("script", "team", "fake", "site", "category"):
+        assert f"&lt;{text}&gt;" in page and f"<{text}>" not in page
+    assert f'src="data:image/png;base64,{logo}"' in page
+    assert "#ffaa00" in page and "#123456" in page
     assert "http://" not in page and "https://" not in page
+    assert "Category: &lt;category&gt;" in page
+    hidden = blockpage.render("", {**settings, "show_category": False}, category="Games").decode()
+    assert "Category:" not in hidden and "Games" not in hidden and "this site" in hidden
+    with pytest.raises(ValueError):
+        blockpage.render("example.com", {**settings, "logo_png": '" onerror="alert(1)'})
+    with pytest.raises(ValueError):
+        blockpage.render("example.com", {**settings, "primary_color": "</style>"})

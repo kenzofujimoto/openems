@@ -4,7 +4,7 @@ This is a working plan. The [changelog](CHANGELOG.md) distinguishes released bui
 
 ## Current priorities
 
-- **Administration.** Make device inventory searchable, translate the console and support a per-group block page that works offline. Test new agents alongside v1.0.0.
+- **Administration.** Verify the bilingual console, searchable inventory and offline branding with mixed groups of updated agents and v1.0.0 devices before packaging the next MSI.
 - **Documentation.** Keep English and Brazilian Portuguese task guides aligned with the console. Add real test cases with redacted or simulated data.
 - **Distribution.** Verify MSI upgrade and rollback on clean Windows systems and evaluate distribution signing. Publish the precise tested artifact and its hashes.
 

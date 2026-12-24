@@ -17,7 +17,7 @@ function backend() {
   server.use(
     http.get("*/api/v1/profiles", () => HttpResponse.json([{ vdom: "Default", version: 1, digest: "a".repeat(64), body: {} }])),
     http.post("*/api/v1/profiles/:vdom", async ({ request }) => { writes.push(await request.json()); return HttpResponse.json({ vdom: "Default", version: 2, digest: "b".repeat(64), warnings: [] }); }),
-    http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "RSM-SP-001", collected_at: null, applications: [{ name: "Tool", path: "C:\\Tools\\tool.exe", publisher: "Publisher", sha256: "c".repeat(64), version: "1", running: false }], usb_devices: [usbDevice] })),
+    http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "LAB-SP-001", collected_at: null, applications: [{ name: "Tool", path: "C:\\Tools\\tool.exe", publisher: "Publisher", sha256: "c".repeat(64), version: "1", running: false }], usb_devices: [usbDevice] })),
   );
   return writes;
 }

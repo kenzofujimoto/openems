@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Activity, ChevronDown, LayoutDashboard, Menu, Monitor, ScrollText, Settings, ShieldCheck, Users, X } from "lucide-react";
@@ -8,22 +9,22 @@ import { useEndpoints } from "@/lib/queries";
 import { summarize } from "@/lib/status";
 
 const overview = [
-  { to: "/", label: "Visão geral", icon: LayoutDashboard },
-  { to: "/endpoints", label: "Dispositivos", icon: Monitor },
+  { to: "/", get label() { return t("Visão geral"); }, icon: LayoutDashboard },
+  { to: "/endpoints", get label() { return t("Dispositivos"); }, icon: Monitor },
 ];
 
 const policies = [
-  { to: "/policies/web", label: "Filtro web" },
-  { to: "/policies/apps", label: "Aplicativos" },
+  { to: "/policies/web", get label() { return t("Filtro web"); } },
+  { to: "/policies/apps", get label() { return t("Aplicativos"); } },
   { to: "/policies/usb", label: "USB" },
-  { to: "/policies/locations", label: "Locais de rede" },
+  { to: "/policies/locations", get label() { return t("Locais de rede"); } },
 ];
 
 const management = [
-  { to: "/groups", label: "Grupos", icon: Users },
-  { to: "/events", label: "Eventos", icon: Activity },
-  { to: "/audit", label: "Auditoria", icon: ScrollText },
-  { to: "/settings", label: "Configurações", icon: Settings },
+  { to: "/groups", get label() { return t("Grupos"); }, icon: Users },
+  { to: "/events", get label() { return t("Eventos"); }, icon: Activity },
+  { to: "/audit", get label() { return t("Auditoria"); }, icon: ScrollText },
+  { to: "/settings", get label() { return t("Configurações"); }, icon: Settings },
 ];
 
 const items = [...overview, ...management];
@@ -32,8 +33,8 @@ export function Breadcrumb() {
   const route = useRouterState({ select: (state): string => state.matches.at(-1)?.routeId ?? "" });
   const policy = policies.find((item) => item.to === route);
   const section = items.find((item) => item.to === route);
-  const path = route === "/endpoints/$devid" ? "Dispositivos / Ficha completa"
-    : policy ? `Políticas / ${policy.label}`
+  const path = route === "/endpoints/$devid" ? t("Dispositivos / Ficha completa")
+    : policy ? `${t("Políticas /")} ${policy.label}`
     : section ? `Console / ${section.label}` : null;
   return path ? <p className="mb-1.5 text-xs text-ink-muted">{path}</p> : null;
 }
@@ -55,7 +56,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     );
   }
   return (
-    <nav aria-label={onNavigate ? "Navegação móvel" : "Principal"} className="py-2 text-sm">
+    <nav aria-label={onNavigate ? t("Navegação móvel") : t("Principal")} className="py-2 text-sm">
       <ul>
         {overview.map(topLevel)}
         <li>
@@ -67,7 +68,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(row, inPolicies ? "bg-rsm-blue-soft font-semibold text-rsm-blue-dark" : "font-medium")}
           >
             <ShieldCheck aria-hidden="true" className="size-[17px]" />
-            Políticas
+            {t("Políticas")}
             <ChevronDown aria-hidden="true" className={cn("ml-auto size-4", !expanded && "-rotate-90")} />
           </button>
           <ul id={policyId} hidden={!expanded}>
@@ -92,11 +93,11 @@ function Coverage() {
   return (
     <footer className="mt-auto border-t border-line p-4 text-xs text-ink-muted">
       <div className="flex items-center justify-between gap-1 font-medium text-ink-soft">
-        <span>Cobertura de política</span>
+        <span>{t("Cobertura de política")}</span>
         <span>{percent}%</span>
       </div>
-      <progress aria-label="Cobertura de política" value={applied} max={total} className="my-2 block h-1 w-full" />
-      <p>{applied} de {total} {applied === 1 ? "confirmou" : "confirmaram"} a política</p>
+      <progress aria-label={t("Cobertura de política")} value={applied} max={total} className="my-2 block h-1 w-full" />
+      <p>{applied} {t("de")} {total} {applied === 1 ? t("confirmou") : t("confirmaram")} {t("a política")}</p>
     </footer>
   );
 }
@@ -115,7 +116,7 @@ export function MobileNavigation() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button type="button" className="grid size-9 place-items-center rounded-sm hover:bg-white/15 md:hidden" aria-label="Abrir navegação">
+        <button type="button" className="grid size-9 place-items-center rounded-sm hover:bg-white/15 md:hidden" aria-label={t("Abrir navegação")}>
           <Menu aria-hidden="true" className="size-5" />
         </button>
       </Dialog.Trigger>
@@ -123,12 +124,12 @@ export function MobileNavigation() {
         <Dialog.Overlay className="fixed inset-0 z-40 bg-rsm-navy/40" />
         <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[90vw] overflow-y-auto border-r border-line bg-surface shadow-xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
-            <Dialog.Title className="font-semibold">Navegação</Dialog.Title>
+            <Dialog.Title className="font-semibold">{t("Navegação")}</Dialog.Title>
             <Dialog.Close asChild>
-              <Button size="sm" variant="ghost" aria-label="Fechar navegação"><X aria-hidden="true" className="size-5" /></Button>
+              <Button size="sm" variant="ghost" aria-label={t("Fechar navegação")}><X aria-hidden="true" className="size-5" /></Button>
             </Dialog.Close>
           </div>
-          <Dialog.Description className="sr-only">Selecione uma seção do painel.</Dialog.Description>
+          <Dialog.Description className="sr-only">{t("Selecione uma seção do painel.")}</Dialog.Description>
           <Navigation onNavigate={() => setOpen(false)} />
           <Coverage />
         </Dialog.Content>

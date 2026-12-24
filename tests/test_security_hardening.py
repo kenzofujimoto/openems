@@ -66,3 +66,13 @@ def test_tls_proxy_forwards_the_validated_host_and_security_headers():
     assert "proxy_set_header Host $host;" in nginx and "$http_host" not in nginx
     for header in ("X-Content-Type-Options", "Cross-Origin-Opener-Policy", "Permissions-Policy"):
         assert f"add_header {header}" in nginx
+
+
+def test_only_panel_images_may_embed_local_logo_data():
+    for path in ("/panel/", "/panel/settings", "/api/v1/endpoints/index"):
+        header = client().get(path).headers["Content-Security-Policy"]
+        directives = [item.strip() for item in header.split(";")]
+        assert "default-src 'self'" in directives
+        assert "script-src 'self'" in directives
+        data_rules = [item for item in directives if "data:" in item]
+        assert data_rules == (["img-src 'self' data:"] if path.startswith("/panel/") else [])

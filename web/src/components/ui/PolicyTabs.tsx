@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -12,10 +13,10 @@ export function PolicyTabs({ labels, children }: PolicyTabsProps) {
 
   return (
     <div className="min-w-0 rounded-sm border border-line bg-surface">
-      <div role="tablist" aria-label="Seções da política" className="flex gap-1 overflow-x-auto border-b border-line px-1 sm:px-3">
+      <div role="tablist" aria-label={t("Seções da política")} className="flex gap-1 overflow-x-auto border-b border-line px-1 sm:px-3">
         {labels.map((label, index) => (
           <button
-            key={label}
+            key={index}
             type="button"
             role="tab"
             id={`${id}-tab-${index}`}
@@ -45,15 +46,15 @@ export function PolicyTabs({ labels, children }: PolicyTabsProps) {
           </button>
         ))}
       </div>
-      {labels.map((label, index) => (
+      {children.map((panel, index) => (
         <div
-          key={label}
+          key={index}
           role="tabpanel"
           id={`${id}-panel-${index}`}
           aria-labelledby={`${id}-tab-${index}`}
           hidden={index !== selected}
         >
-          {children[index]}
+          {panel}
         </div>
       ))}
     </div>

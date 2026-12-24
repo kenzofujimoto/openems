@@ -9,6 +9,7 @@ function list(value: unknown): unknown[] { return Array.isArray(value) ? value :
 // Mirror app.capabilities.required_tags for the candidate body, before the API commits a revision.
 export function requiredTags(body: PolicyBody): string[] {
   const tags: string[] = [];
+  if (body.block_page) tags.push("block-page:v1");
   const usb = fields(body.usb_control);
   const apps = fields(body.app_control);
   if (list(usb.rules).length || (usb.default_action ?? "allow") !== "allow") tags.push("usb-control:v1");
@@ -41,7 +42,8 @@ export function groupMembers(endpoints: Endpoint[], vdom: string) {
 }
 
 export function incompatibleMembers(members: Endpoint[], body: PolicyBody) {
-  const tags = requiredTags(body);
+  // Older agents ignore optional appearance settings. Enforcement requirements still apply.
+  const tags = requiredTags(body).filter(tag => tag !== "block-page:v1");
   return members.flatMap(({ devid, hostname, host_tags }) => {
     const missing = tags.filter(tag => !host_tags.includes(tag));
     return missing.length ? [{ devid, hostname, missing }] : [];

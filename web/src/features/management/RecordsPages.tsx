@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/locale";
+import { t } from "@/lib/messages";
 import { useState } from "react";
 import { Download, FilterX } from "lucide-react";
 import { ErrorNotice, InfoNotice, PageHeader } from "@/components/PageHeader";
@@ -12,19 +14,19 @@ import type { EventKind, FleetEvent } from "@/lib/schemas";
 import { ConsoleTable, TableCount, TableSearch, TableTools } from "./ConsoleTable";
 
 const KINDS: Record<EventKind, string> = {
-  web_block: "Site bloqueado",
-  web_monitor: "Domínio monitorado",
-  app_block: "Aplicativo bloqueado",
-  app_network_block: "Conexão do aplicativo bloqueada",
-  app_control_applied: "Política de aplicativos aplicada",
-  app_network_policy: "Regra de rede aplicada",
-  usb_block: "USB bloqueado",
-  usb_read_only: "USB em somente leitura",
-  tamper: "Tentativa de adulteração",
-  policy_error: "Erro de política",
+  get web_block() { return t("Site bloqueado"); },
+  get web_monitor() { return t("Domínio monitorado"); },
+  get app_block() { return t("Aplicativo bloqueado"); },
+  get app_network_block() { return t("Conexão do aplicativo bloqueada"); },
+  get app_control_applied() { return t("Política de aplicativos aplicada"); },
+  get app_network_policy() { return t("Regra de rede aplicada"); },
+  get usb_block() { return t("USB bloqueado"); },
+  get usb_read_only() { return t("USB em somente leitura"); },
+  get tamper() { return t("Tentativa de adulteração"); },
+  get policy_error() { return t("Erro de política"); },
 };
-const EVENT_COLUMNS = ["Data", "Endpoint", "Tipo", "Detalhe", "Origem", "Ocorrências"];
-const AUDIT_COLUMNS = ["Data", "Usuário", "Ação", "Alvo", "Metadados"];
+const eventColumns = () => [t("Data"), t("Endpoint"), t("Tipo"), t("Detalhe"), t("Origem"), t("Ocorrências")];
+const auditColumns = () => [t("Data"), t("Usuário"), t("Ação"), t("Alvo"), t("Metadados")];
 
 function CsvExport({ disabled, download }: { disabled: boolean; download: () => void }) {
   const [failed, setFailed] = useState(false);
@@ -38,14 +40,14 @@ function CsvExport({ disabled, download }: { disabled: boolean; download: () => 
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {failed ? <span role="alert" className="text-sm text-danger">Não foi possível exportar. Tente de novo.</span> : null}
-      <Button disabled={disabled} onClick={exportRows}><Download className="size-4" aria-hidden="true" />Exportar CSV</Button>
+      {failed ? <span role="alert" className="text-sm text-danger">{t("Não foi possível exportar. Tente de novo.")}</span> : null}
+      <Button disabled={disabled} onClick={exportRows}><Download className="size-4" aria-hidden="true" />{t("Exportar CSV")}</Button>
     </div>
   );
 }
 
 function ClearFilters({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
-  return <Button disabled={disabled} onClick={onClick}><FilterX aria-hidden="true" className="size-4" />Limpar filtros</Button>;
+  return <Button disabled={disabled} onClick={onClick}><FilterX aria-hidden="true" className="size-4" />{t("Limpar filtros")}</Button>;
 }
 
 function RecordFilter({ label, all, options, value, onChange }: {
@@ -78,6 +80,7 @@ function eventTone(kind: EventKind) {
 }
 
 export function EventsPage() {
+  useLocale();
   const events = useEvents(1000);
   const overview = useOverview();
   const [kind, setKind] = useState("");
@@ -92,27 +95,27 @@ export function EventsPage() {
 
   function download() {
     downloadCsv("openems-events.csv", [
-      EVENT_COLUMNS,
+      eventColumns(),
       ...rows.map((row) => [row.at, row.devid, row.type, row.description, row.origin, row.occurrences]),
     ]);
   }
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Eventos" description="Até mil registros recentes. A exportação inclui apenas os resultados dos filtros."
+      <PageHeader title={t("Eventos")} description={t("Até mil registros recentes. A exportação inclui apenas os resultados dos filtros.")}
         actions={<CsvExport disabled={!rows.length} download={download} />} />
-      {events.isError ? <ErrorNotice message="Não foi possível carregar os eventos." onRetry={() => void events.refetch()} /> : null}
+      {events.isError ? <ErrorNotice message={t("Não foi possível carregar os eventos.")} onRetry={() => void events.refetch()} /> : null}
       <Card>
         <TableTools>
-          <select aria-label="Tipo de evento" className={`${FIELD_CLASS} sm:w-auto sm:max-w-64`} value={kind} onChange={(event) => setKind(event.target.value)}>
-            <option value="">Todos os tipos</option>
+          <select aria-label={t("Tipo de evento")} className={`${FIELD_CLASS} sm:w-auto sm:max-w-64`} value={kind} onChange={(event) => setKind(event.target.value)}>
+            <option value="">{t("Todos os tipos")}</option>
             {Object.entries(KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          <RecordFilter label="Dispositivo" all="Todos os dispositivos" options={all.map((event) => event.devid)} value={device} onChange={setDevice} />
-          <TableSearch label="Buscar eventos" placeholder="Dispositivo, tipo ou detalhe" value={search} onChange={setSearch} />
+          <RecordFilter label={t("Dispositivo")} all={t("Todos os dispositivos")} options={all.map((event) => event.devid)} value={device} onChange={setDevice} />
+          <TableSearch label={t("Buscar eventos")} placeholder={t("Dispositivo, tipo ou detalhe")} value={search} onChange={setSearch} />
           <ClearFilters disabled={!kind && !search && !device} onClick={() => { setKind(""); setSearch(""); setDevice(""); }} />
         </TableTools>
-        <ConsoleTable caption="Eventos dos endpoints" columns={EVENT_COLUMNS}>
+        <ConsoleTable caption={t("Eventos dos endpoints")} columns={eventColumns()}>
           {rows.map((row) => (
             <tr key={row.id}>
               <td className="whitespace-nowrap text-ink-muted">{formatDateTime(row.at)}</td>
@@ -124,21 +127,21 @@ export function EventsPage() {
             </tr>
           ))}
         </ConsoleTable>
-        {events.isPending ? <p role="status" className="p-4">Carregando eventos…</p> : null}
-        {events.data === null ? <p className="p-4 text-sm">O servidor não oferece o histórico de eventos.</p> : null}
-        {events.data && !rows.length ? <p className="p-4 text-sm text-ink-muted">Nenhum evento corresponde aos filtros.</p> : null}
-        {events.data ? <TableCount shown={rows.length} total={all.length} noun="eventos" /> : null}
+        {events.isPending ? <p role="status" className="p-4">{t("Carregando eventos…")}</p> : null}
+        {events.data === null ? <p className="p-4 text-sm">{t("O servidor não oferece o histórico de eventos.")}</p> : null}
+        {events.data && !rows.length ? <p className="p-4 text-sm text-ink-muted">{t("Nenhum evento corresponde aos filtros.")}</p> : null}
+        {events.data ? <TableCount shown={rows.length} total={all.length} noun={t("eventos")} /> : null}
       </Card>
       <InfoNotice>
-        Os registros de uso dos dispositivos contêm dados pessoais. Consultas DNS não comprovam visitas nem identificam a pessoa.
-        O monitoramento registra a consulta sem bloquear o domínio.
-        {overview.data?.retention_days !== undefined ? ` Retenção no servidor de ${overview.data.retention_days} dias.` : " A retenção é definida no servidor."}
+        {t("Os registros de uso dos dispositivos contêm dados pessoais. Consultas DNS não comprovam visitas nem identificam a pessoa. O monitoramento registra a consulta sem bloquear o domínio.")}
+        {overview.data?.retention_days !== undefined ? ` ${t("Retenção no servidor de")} ${overview.data.retention_days} ${t("dias.")}` : ` ${t("A retenção é definida no servidor.")}`}
       </InfoNotice>
     </div>
   );
 }
 
 export function AuditPage() {
+  useLocale();
   const audit = useAudit();
   const [search, setSearch] = useState("");
   const [action, setAction] = useState("");
@@ -149,23 +152,23 @@ export function AuditPage() {
 
   function download() {
     downloadCsv("openems-audit.csv", [
-      AUDIT_COLUMNS,
+      auditColumns(),
       ...rows.map((entry) => [entry.ts, entry.actor, entry.action, entry.target, JSON.stringify(entry.metadata)]),
     ]);
   }
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Auditoria" description="Até mil ações administrativas recentes. A exportação inclui apenas os resultados dos filtros."
+      <PageHeader title={t("Auditoria")} description={t("Até mil ações administrativas recentes. A exportação inclui apenas os resultados dos filtros.")}
         actions={<CsvExport disabled={!rows.length} download={download} />} />
-      {audit.isError ? <ErrorNotice message="Não foi possível carregar a auditoria." onRetry={() => void audit.refetch()} /> : null}
+      {audit.isError ? <ErrorNotice message={t("Não foi possível carregar a auditoria.")} onRetry={() => void audit.refetch()} /> : null}
       <Card>
         <TableTools>
-          <RecordFilter label="Ação administrativa" all="Todas as ações" options={all.map((entry) => entry.action)} value={action} onChange={setAction} />
-          <TableSearch label="Buscar auditoria" placeholder="Usuário, ação, alvo ou metadados" value={search} onChange={setSearch} />
+          <RecordFilter label={t("Ação administrativa")} all={t("Todas as ações")} options={all.map((entry) => entry.action)} value={action} onChange={setAction} />
+          <TableSearch label={t("Buscar auditoria")} placeholder={t("Usuário, ação, alvo ou metadados")} value={search} onChange={setSearch} />
           <ClearFilters disabled={!action && !search} onClick={() => { setSearch(""); setAction(""); }} />
         </TableTools>
-        <ConsoleTable caption="Ações administrativas" columns={AUDIT_COLUMNS}>
+        <ConsoleTable caption={t("Ações administrativas")} columns={auditColumns()}>
           {rows.map((entry, index) => (
             <tr key={`${entry.ts}:${index}`}>
               <td className="whitespace-nowrap text-ink-muted">{formatDateTime(entry.ts)}</td>
@@ -174,16 +177,16 @@ export function AuditPage() {
               <td className="max-w-56 break-words">{entry.target || "—"}</td>
               <td>
                 <details>
-                  <summary className="cursor-pointer whitespace-nowrap text-rsm-blue-dark">Ver metadados</summary>
+                  <summary className="cursor-pointer whitespace-nowrap text-rsm-blue-dark">{t("Ver metadados")}</summary>
                   <pre className="mt-2 max-w-md overflow-x-auto text-xs break-all whitespace-pre-wrap">{JSON.stringify(entry.metadata, null, 2)}</pre>
                 </details>
               </td>
             </tr>
           ))}
         </ConsoleTable>
-        {audit.isPending ? <p role="status" className="p-4">Carregando auditoria…</p> : null}
-        {audit.data && !rows.length ? <p className="p-4 text-sm text-ink-muted">Nenhuma ação corresponde aos filtros.</p> : null}
-        {audit.data ? <TableCount shown={rows.length} total={all.length} noun="registros" /> : null}
+        {audit.isPending ? <p role="status" className="p-4">{t("Carregando auditoria…")}</p> : null}
+        {audit.data && !rows.length ? <p className="p-4 text-sm text-ink-muted">{t("Nenhuma ação corresponde aos filtros.")}</p> : null}
+        {audit.data ? <TableCount shown={rows.length} total={all.length} noun={t("registros")} /> : null}
       </Card>
     </div>
   );

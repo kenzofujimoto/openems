@@ -116,7 +116,7 @@ describe("policy publication safeguards", () => {
     await user.selectOptions(await screen.findByLabelText("Ação padrão para armazenamento"), "block");
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("NB-FINANCEIRO-01");
+    expect(alert).toHaveTextContent("FIN-LAPTOP-01");
     expect(alert).toHaveTextContent("usb-control:v1");
     expect(screen.queryByRole("button", { name: "Confirmar publicação" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Descartar alterações" }));

@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/Button";
 
@@ -9,8 +10,8 @@ export function ConfirmDialog({ title, message, confirm, pending, error, onClose
     <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto rounded-lg border border-line bg-surface p-4 shadow-xl">
       <Dialog.Title className="text-lg font-medium">{title}</Dialog.Title>
       <Dialog.Description className="mt-2 text-sm break-words text-ink-soft">{message}</Dialog.Description>
-      {error ? <p role="alert" className="mt-3 text-sm text-danger">Não foi possível concluir. Tente de novo.</p> : null}
-      <div className="mt-4 flex flex-wrap justify-end gap-2"><Button disabled={pending} onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={pending} onClick={onConfirm}>{pending ? "Aguarde…" : confirm}</Button></div>
+      {error ? <p role="alert" className="mt-3 text-sm text-danger">{t("Não foi possível concluir. Tente de novo.")}</p> : null}
+      <div className="mt-4 flex flex-wrap justify-end gap-2"><Button disabled={pending} onClick={onClose}>{t("Cancelar")}</Button><Button variant="primary" disabled={pending} onClick={onConfirm}>{pending ? t("Aguarde…") : confirm}</Button></div>
     </Dialog.Content>
   </Dialog.Portal></Dialog.Root>;
 }

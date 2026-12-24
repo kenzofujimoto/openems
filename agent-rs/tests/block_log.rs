@@ -146,6 +146,6 @@ fn the_block_page_names_the_category() {
     assert_eq!(domains.category_label("www.example.com"), None, "rules have no category");
     assert_eq!(domains.category_label("example.org"), None);
     let page = openems_agent::blockpage::render("api.steampowered.com", Some("Jogos <b>"));
-    assert!(page.contains("Categoria: Jogos &lt;b&gt;"));
-    assert!(!openems_agent::blockpage::render("www.example.com", None).contains("Categoria:"));
+    assert!(page.contains("Category: Jogos &lt;b&gt;"));
+    assert!(!openems_agent::blockpage::render("www.example.com", None).contains("Category:"));
 }

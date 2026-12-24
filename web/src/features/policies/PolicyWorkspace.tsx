@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useBlocker } from "@tanstack/react-router";
 import { Send, Undo2 } from "lucide-react";
@@ -14,7 +15,7 @@ import { PublicationReview } from "./PublicationReview";
 
 export { FIELD_CLASS };
 type Publication = NonNullable<ReturnType<typeof usePublishProfile>["data"]>;
-interface EditorProps { profile: Profile | undefined; vdom: string; readonly: boolean }
+export interface EditorProps { profile: Profile | undefined; vdom: string; readonly: boolean }
 interface WorkspaceActions {
   reload: (publication?: Publication) => void;
   guard: (check: () => boolean) => void;
@@ -38,7 +39,7 @@ function Editor({ initial, children, vdom, readonly }: Omit<EditorProps, "profil
   return children({ profile, vdom, readonly });
 }
 
-export function PolicyWorkspace({ title, description, children }: { title: string; description: string; children: (props: EditorProps) => ReactNode }) {
+export function PolicyWorkspace({ title, description, publishedOnly = false, children }: { publishedOnly?: boolean; title: string; description: string; children: (props: EditorProps) => ReactNode }) {
   const profiles = useProfiles();
   const [vdom, setVdom] = useState(storedGroup);
   const [revision, setRevision] = useState(0);
@@ -61,14 +62,15 @@ export function PolicyWorkspace({ title, description, children }: { title: strin
   const complete = published && members.length > 0 && !devices.isError && members.every(member => confirmedFor(member, published));
   return <div className="min-w-0 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>
-      <p className="sr-only">{description}</p>
-      {profiles.data ? <GroupPicker published={profiles.data} value={vdom} onChange={select} readonly={readonly} /> : null}
+      {publishedOnly ? <h2 className="text-base font-semibold">{title}</h2> : <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>}
+      {!publishedOnly && <p className="sr-only">{description}</p>}
+      {profiles.data ? <GroupPicker published={profiles.data} value={vdom} onChange={select} readonly={readonly || publishedOnly} /> : null}
     </div>
-    {profiles.isError ? <ErrorNotice message="Não foi possível carregar as políticas." onRetry={() => void profiles.refetch()} /> : null}
-    {profiles.isPending ? <p role="status">Carregando políticas…</p> : null}
+    {publishedOnly && <p className="text-sm text-ink-soft">{description}</p>}
+    {profiles.isError ? <ErrorNotice message={t("Não foi possível carregar as políticas.")} onRetry={() => void profiles.refetch()} /> : null}
+    {profiles.isPending ? <p role="status">{t("Carregando políticas…")}</p> : null}
     {published ? <div role="status" className="rounded-sm border border-line bg-surface px-3 py-2 text-sm">
-      Perfil {published.vdom} v{published.version} publicado · {complete ? "aplicação confirmada" : devices.isSuccess && !members.length ? "sem dispositivos no grupo" : "aguardando confirmação dos agentes"}.
+      {t("Perfil")} {published.vdom} v{published.version} {t("publicado ·")} {complete ? t("aplicação confirmada") : devices.isSuccess && !members.length ? t("sem dispositivos no grupo") : t("aguardando confirmação dos agentes")}.
       {published.warnings.length ? <ul className="text-warning">{published.warnings.map(warning => <li key={warning.devid}>{warning.devid}: {warning.missing.join(", ")}</li>)}</ul> : null}
     </div> : null}
     {profiles.data ? <Workspace.Provider value={{ reload, guard: callback => { check.current = callback; } }}>
@@ -82,11 +84,12 @@ function prepare(profile: Profile | undefined, section: string, build: () => Rec
     const built: PolicyBody = { ...profile?.body, [section]: build() };
     return { body: extend ? extend(built) : built, error: "" };
   } catch (error) {
-    return { body: null, error: error instanceof Error ? error.message : "Confira os valores da política." };
+    return { body: null, error: error instanceof Error ? error.message : t("Confira os valores da política.") };
   }
 }
 
-export function PolicyForm({ profile, vdom, section, readonly, build, extend, children }: EditorProps & {
+export function PolicyForm({ profile, vdom, section, readonly, build, extend, submitDisabled = false, children }: EditorProps & {
+  submitDisabled?: boolean;
   section: string; build: () => Record<string, unknown>; extend?: (body: PolicyBody) => PolicyBody; children: ReactNode;
 }) {
   const publish = usePublishProfile();
@@ -103,8 +106,8 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
   const conflict = publish.error instanceof ApiError && [409, 412].includes(publish.error.status);
   const members = groupMembers(endpoints.data ?? [], vdom);
   const dnsCount = members.filter(member => member.host_tags.includes("web-filter:dns")).length;
-  const mode = !members.length ? "" : !dnsCount ? "Modo hosts · sem DNS local" : dnsCount === members.length ? "DNS local" : "Modos mistos";
-  const canLeave = () => !busy && (!dirty || window.confirm("Descartar as alterações não publicadas deste grupo?"));
+  const mode = !members.length ? "" : !dnsCount ? t("Modo hosts · sem DNS local") : dnsCount === members.length ? t("DNS local") : t("Modos mistos");
+  const canLeave = () => !busy && (!dirty || window.confirm(t("Descartar as alterações não publicadas deste grupo?")));
   useBlocker({ shouldBlockFn: () => !canLeave(), enableBeforeUnload: busy || dirty });
   useEffect(() => { guard(canLeave); });
 
@@ -121,8 +124,8 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
     if (incompatible.length) {
       const missingDns = incompatible.some(item => item.missing.includes("web-filter:dns"));
       setValidation([
-        "Publicação bloqueada. Há dispositivos sem suporte às regras.",
-        missingDns ? "Use bloqueios simples ou configure o DNS local nos agentes." : "Revise as regras ou atualize os agentes.",
+        t("Publicação bloqueada. Há dispositivos sem suporte às regras."),
+        missingDns ? t("Use bloqueios simples ou configure o DNS local nos agentes.") : t("Revise as regras ou atualize os agentes."),
         ...incompatible.map(item => `${item.hostname || item.devid} (${item.missing.join(", ")})`),
       ].join(" "));
       return;
@@ -130,7 +133,7 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
     const targets = JSON.stringify(fresh.map(member => member.client_id).sort());
     if (!confirmed) { setReview({ body, targets }); return; }
     if (review?.targets !== targets) {
-      setValidation("Os dispositivos do grupo mudaram. Revise a publicação novamente.");
+      setValidation(t("Os dispositivos do grupo mudaram. Revise a publicação novamente."));
       return;
     }
     publish.mutate({ vdom, body, digest: profile?.digest }, { onSuccess: data => reload(data) });
@@ -138,23 +141,23 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
 
   return <form className="min-w-0 space-y-3" onSubmit={event => {
     event.preventDefault();
-    if (readonly || busy || review || !vdom.trim()) return;
+    if (readonly || submitDisabled || busy || review || !vdom.trim()) return;
     if (!candidate.body) { setValidation(candidate.error); return; }
     void verify(candidate.body);
   }}>
-    <PolicySummary profile={profile} section={section} members={members} verified={endpoints.isSuccess} />
-    {endpoints.isError ? <ErrorNotice message="Não foi possível verificar os dispositivos do grupo." onRetry={() => void endpoints.refetch()} /> : null}
+    {section !== "block_page" && <PolicySummary profile={profile} section={section} members={members} verified={endpoints.isSuccess} />}
+    {endpoints.isError ? <ErrorNotice message={t("Não foi possível verificar os dispositivos do grupo.")} onRetry={() => void endpoints.refetch()} /> : null}
     <fieldset disabled={busy} className="min-w-0 space-y-3">{children}</fieldset>
     {!readonly ? <div className="sticky bottom-0 z-10 space-y-2 border-t border-line bg-canvas py-2">
       {validation || publish.isError ? <div role="alert" className="max-h-32 overflow-y-auto rounded-sm bg-danger-soft p-3 text-sm wrap-anywhere text-danger">
-        {validation || (conflict ? "A política foi alterada por outro administrador. Recarregue antes de publicar." : "Não foi possível publicar a política. Confira os valores e tente de novo.")}
-        {conflict ? <Button className="ml-3" onClick={async () => { if ((await profiles.refetch()).isSuccess) reload(); }}>Recarregar política</Button> : null}
+        {validation || (conflict ? t("A política foi alterada por outro administrador. Recarregue antes de publicar.") : t("Não foi possível publicar a política. Confira os valores e tente de novo."))}
+        {conflict ? <Button className="ml-3" onClick={async () => { if ((await profiles.refetch()).isSuccess) reload(); }}>{t("Recarregar política")}</Button> : null}
       </div> : null}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-xs text-ink-soft">{section === "web_filter" && mode ? `${mode} · ` : ""}{dirty ? "Alterações não publicadas" : "Revise antes de publicar"}</span>
-        <Button disabled={busy} onClick={() => reload()}><Undo2 aria-hidden size={15} />Descartar alterações</Button>
-        <Button type="submit" variant="primary" disabled={busy || !vdom.trim() || !endpoints.isSuccess || profiles.isError || conflict}>
-          <Send aria-hidden size={15} />{publish.isPending ? "Publicando…" : "Publicar política"}
+        <span className="mr-auto text-xs text-ink-soft">{section === "web_filter" && mode ? `${mode} · ` : ""}{dirty ? t("Alterações não publicadas") : t("Revise antes de publicar")}</span>
+        <Button disabled={busy} onClick={() => reload()}><Undo2 aria-hidden size={15} />{t("Descartar alterações")}</Button>
+        <Button type="submit" variant="primary" disabled={busy || submitDisabled || !vdom.trim() || !endpoints.isSuccess || profiles.isError || conflict}>
+          <Send aria-hidden size={15} />{publish.isPending ? t("Publicando…") : t("Publicar política")}
         </Button>
       </div>
     </div> : null}
@@ -165,5 +168,5 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
 
 export function InventorySelector({ devid, onChange }: { devid: string; onChange: (devid: string) => void }) {
   const endpoints = useEndpoints();
-  return <div className="mb-4"><label className="block max-w-sm text-sm text-ink-soft">Endpoint do inventário<select className={`mt-1 ${FIELD_CLASS}`} value={devid || endpoints.data?.[0]?.devid || ""} onChange={(event) => onChange(event.target.value)}>{endpoints.data?.map((endpoint) => <option key={endpoint.devid} value={endpoint.devid}>{endpoint.hostname || endpoint.devid}</option>)}</select></label>{endpoints.isError ? <ErrorNotice message="Não foi possível carregar os endpoints." onRetry={() => void endpoints.refetch()} /> : null}</div>;
+  return <div className="mb-4"><label className="block max-w-sm text-sm text-ink-soft">{t("Endpoint do inventário")}<select className={`mt-1 ${FIELD_CLASS}`} value={devid || endpoints.data?.[0]?.devid || ""} onChange={(event) => onChange(event.target.value)}>{endpoints.data?.map((endpoint) => <option key={endpoint.devid} value={endpoint.devid}>{endpoint.hostname || endpoint.devid}</option>)}</select></label>{endpoints.isError ? <ErrorNotice message={t("Não foi possível carregar os endpoints.")} onRetry={() => void endpoints.refetch()} /> : null}</div>;
 }

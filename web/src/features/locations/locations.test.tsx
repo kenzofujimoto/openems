@@ -214,8 +214,8 @@ describe("network locations", () => {
     server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([{ ...endpoints[0], location: "sp", location_name: "Escritório SP" }])));
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await user.click(await screen.findByRole("button", { name: "Abrir RSM-SP-001" }));
-    const dialog = await screen.findByRole("dialog", { name: "NB-FINANCEIRO-01" });
+    await user.click(await screen.findByRole("button", { name: "Abrir LAB-SP-001" }));
+    const dialog = await screen.findByRole("dialog", { name: "FIN-LAPTOP-01" });
     expect(within(dialog).getByText("Local de rede")).toBeInTheDocument();
     expect(within(dialog).getByText("Escritório SP")).toBeInTheDocument();
   });

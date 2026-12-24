@@ -63,6 +63,19 @@ impl BlockedDomains {
         }
     }
 
+    /// Resolve authorization, category and presentation from the same policy snapshot.
+    pub(crate) fn blocked_page(&self, name: &str) -> Option<String> {
+        let filter = self.filter.read().unwrap_or_else(|poison| poison.into_inner());
+        let category = match filter.block_reason_at(name, jiff::Timestamp::now(), &self.categories)? {
+            crate::policy::BlockReason::Category(id) => crate::blockpage::english_category(&id),
+            crate::policy::BlockReason::Rule => None,
+        };
+        Some(match &filter.page {
+            Some(page) => crate::blockpage::render_policy(page, name, category),
+            None => crate::blockpage::render(name, category),
+        })
+    }
+
     pub fn block_log(&self) -> &crate::events::BlockLog {
         &self.log
     }
@@ -186,14 +199,13 @@ fn serve(socket: TcpStream, config: Arc<rustls::ServerConfig>, allowed: &Blocked
     let name = stream.conn.server_name().unwrap_or_default();
     let valid = request.len() <= 8192
         && request.ends_with(b"\r\n\r\n")
-        && std::str::from_utf8(&request).ok().and_then(request_host).as_deref() == Some(name)
-        && allowed.contains(name);
-    let (status, body) = if valid {
-        ("200 OK", crate::blockpage::render(name, allowed.category_label(name)))
+        && std::str::from_utf8(&request).ok().and_then(request_host).as_deref() == Some(name);
+    let (status, body) = if valid && let Some(body) = allowed.blocked_page(name) {
+        ("200 OK", body)
     } else {
         ("421 Misdirected Request", String::new())
     };
-    stream.write_all(format!("HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}", body.len()).as_bytes())?;
+    stream.write_all(crate::blockpage::response(status, &body).as_bytes())?;
     stream.conn.send_close_notify();
     stream.flush()
 }

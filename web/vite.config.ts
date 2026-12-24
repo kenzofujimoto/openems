@@ -24,6 +24,7 @@ export default defineConfig({
   build: { outDir: "../app/panel_dist", emptyOutDir: true },
   server: { proxy: { "/api": "http://127.0.0.1:8013" } },
   test: {
+    env: { VITE_DEFAULT_LOCALE: "pt-BR" },
     globals: true,
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],

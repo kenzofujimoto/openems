@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import type { z } from "zod";
 
 type FailureKind = "http" | "network" | "invalid";
@@ -16,12 +17,12 @@ export class ApiError extends Error {
 
 export function apiFailureMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.kind === "network") return "Sem conexão com o servidor.";
-    if (error.kind === "invalid") return "Resposta inválida do servidor.";
-    if (error.status === 401) return "Sessão expirada.";
-    if (error.status === 403) return "Acesso negado.";
+    if (error.kind === "network") return t("Sem conexão com o servidor.");
+    if (error.kind === "invalid") return t("Resposta inválida do servidor.");
+    if (error.status === 401) return t("Sessão expirada.");
+    if (error.status === 403) return t("Acesso negado.");
   }
-  return "O servidor não pôde concluir a solicitação.";
+  return t("O servidor não pôde concluir a solicitação.");
 }
 
 const LOGIN_PATH = "/api/v1/auth/login";

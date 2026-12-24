@@ -60,7 +60,20 @@ fn real_tls_requires_correct_authority_blocked_sni_and_matching_host() {
     let stop = Arc::new(StopSignal::default());
     let (address, worker) = https_blockpage::start(0, authority, Arc::clone(&allowed), Arc::clone(&stop)).unwrap();
     let page = response(client(address, root.clone(), "example.com"), "example.com").unwrap();
-    assert!(page.starts_with("HTTP/1.1 200 OK") && page.contains("Acesso bloqueado"));
+    assert!(page.starts_with("HTTP/1.1 200 OK") && page.contains("Access blocked"));
+    let body = serde_json::json!({"web_filter":{"blocked":["example.com"]},"block_page":{
+        "organization":"Example lab","title":"Test page","message":"Testing over TLS",
+        "primary_color":"#123456","secondary_color":"#543210","show_category":true
+    }});
+    let digest = openems_agent::policy::policy_digest(body.as_object().unwrap());
+    let assignment = openems_agent::policy::validate_assignment(&serde_json::json!({
+        "vdom":"Lab","version":1,"digest":digest,"body":body,
+    }))
+    .unwrap();
+    allowed.replace(assignment.web_filter().unwrap());
+    let custom = response(client(address, root.clone(), "example.com"), "example.com").unwrap();
+    assert!(custom.contains("<title>Test page</title>") && custom.contains("Testing over TLS"));
+    assert!(custom.contains("Content-Security-Policy: default-src 'none'"));
     assert!(response(client(address, root.clone(), "example.com"), "allowed.com").unwrap().starts_with("HTTP/1.1 421"));
     assert!(
         response(client(address, root.clone(), "example.com"), "example.com\r\nHost: example.com")

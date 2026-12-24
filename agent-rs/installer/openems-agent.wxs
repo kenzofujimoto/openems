@@ -16,7 +16,7 @@
   and logs are kept for troubleshooting, like the Python installer did.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="openems endpoint agent" Manufacturer="RSM Brasil" Version="$(var.Version)"
+  <Package Name="openems endpoint agent" Manufacturer="OpenEMS" Version="$(var.Version)"
            UpgradeCode="0C684B18-7540-4865-9516-567A9E81AA61" Scope="perMachine" Compressed="yes">
     <SummaryInformation Description="openems endpoint agent" />
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of the openems agent is already installed." />
@@ -55,7 +55,7 @@
         <Component Id="AgentExecutable" Guid="6F1D2A2E-0F5B-4C7A-9A8E-3D0B5E1C7A11">
           <File Id="AgentExe" Source="$(var.AgentExe)" Name="openems-agent.exe" KeyPath="yes" />
           <ServiceInstall Id="AgentService" Name="openems-agent" DisplayName="openems endpoint agent"
-                          Description="Applies RSM endpoint policies and reports their status to the management server."
+                          Description="Applies OpenEMS endpoint policies and reports their status to the management server."
                           Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Arguments="service" />
           <ServiceControl Id="AgentServiceControl" Name="openems-agent" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
         </Component>

@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { z } from "zod";
 import { locationPolicySchema, networkLocationSchema } from "@/lib/schemas";
+import { requiredTags } from "@/lib/policyCompatibility";
 import { policyBodySchema, ruleSchema } from "@/lib/management";
 import { audit, categories, endpoints, events, locationPolicies, networkLocations, overview, profiles, rules, session, uninstallReleases } from "./data";
 
@@ -30,7 +31,14 @@ export const handlers = [
     if (request.headers.get("if-match") && old?.digest !== request.headers.get("if-match")) return HttpResponse.json({ detail: "profile changed" }, { status: 412 });
     const profile = { vdom, body: body.data, version: (old?.version ?? 0) + 1, digest: await digest(JSON.stringify(body.data)), updated_at: new Date().toISOString() };
     if (old) profiles[profiles.indexOf(old)] = profile; else profiles.push(profile);
-    return HttpResponse.json({ ...profile, warnings: [] });
+    const tags = requiredTags(profile.body);
+    const warnings = endpoints.flatMap(endpoint => {
+      if (endpoint.status !== "registered" || endpoint.effective_vdom !== vdom) return [];
+      const missing = tags.filter(tag => !endpoint.host_tags.includes(tag));
+      endpoint.missing_capabilities = missing;
+      return missing.length ? [{ devid: endpoint.devid, missing }] : [];
+    });
+    return HttpResponse.json({ ...profile, warnings });
   }),
   http.get("*/api/v1/assignment_rules", () => HttpResponse.json(rules)),
   http.post("*/api/v1/assignment_rules", async ({ request }) => {

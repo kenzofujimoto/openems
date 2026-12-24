@@ -233,3 +233,31 @@ function Register-ThroughBeforeRemoval {
     }
 }
 """ + case)
+
+
+@pytest.mark.windows_only
+@pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell contracts")
+def test_standalone_sandbox_page_checks_accept_current_and_legacy_branding():
+    # Extract only the pure validator. Never run the harness setup or installation.
+    _trust_case(r"""
+$modern = '<title>Access blocked</title><header><svg viewBox="0 0 24 24"></svg><span>OpenEMS</span></header><h1>Access blocked</h1><div class="host">example.com</div><div class="category">Category: Games</div><footer>OpenEMS</footer>'
+$legacy = '<title>Acesso bloqueado</title><header><img src="data:image/png;base64,AAAA" alt="RSM"></header><h1>Acesso bloqueado</h1><div class="host">example.com</div><div class="category">Categoria: Jogos</div><footer>RSM Brasil &middot; <strong>O poder de ser compreendido</strong></footer>'
+foreach ($name in 'antibypass','categories','dns','https-browser','msi','resilience','safesearch') {
+    $file=Join-Path (Split-Path $path) "test-$name-sandbox.ps1"
+    $tree=[Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+    if ($errors.Count) { throw "Invalid syntax in $name" }
+    $check=$tree.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-BlockPageHtml'},$false)
+    if (!$check) { throw "Missing validator for $name" }
+    $probe=$check.Body.GetScriptBlock()
+    foreach ($page in $modern,$legacy) {
+        Assert-Equal $true (& $probe $page 'example.com')
+        Assert-Equal $false (& $probe $page 'sub.example.com')
+        Assert-Equal $false (& $probe ($page.Replace('example.com','example.com.br')) 'example.com')
+        Assert-Equal $false (& $probe ($page.Replace('<header>','')) 'example.com')
+        Assert-Equal $false (& $probe ($page.Replace('<footer>','')) 'example.com')
+        Assert-Equal $false (& $probe ($page.Replace('<title>','')) 'example.com')
+        Assert-Equal $false (& $probe ($page.Replace('<h1>','')) 'example.com')
+        Assert-Equal ($name -ne 'categories') (& $probe ($page.Replace('Games','Other').Replace('Jogos','Other')) 'example.com')
+    }
+}
+""")

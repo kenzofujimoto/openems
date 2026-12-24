@@ -4,6 +4,7 @@ pub mod api;
 pub mod app;
 pub mod applications;
 pub mod authority;
+mod block_page_policy;
 pub mod blockpage;
 pub mod browser_policy;
 pub mod canonical;

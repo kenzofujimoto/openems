@@ -25,7 +25,7 @@ def test_pages_are_listed_and_keep_local_links_inside_the_manual():
 
 
 def test_public_assets_have_descriptions_and_printable_captions():
-    required = {"overview", "devices", "groups", "web", "block", "review", "apps", "usb"}
+    required = {"overview", "devices", "groups", "web", "block", "review", "apps", "usb", "branding"}
     for edition, prefix in ((MANUAL, "images/"), (MANUAL / "en", "../images/en/")):
         assets = set()
         for page in edition.glob("*.md"):
@@ -65,3 +65,14 @@ def test_blocking_walkthrough_separates_hosts_from_dns_and_checks_restoration():
     categories = (MANUAL / "categorias.md").read_text(encoding="utf-8")
     for domain in ("www.ebay.com", "www.youtube.com", "steamcommunity.com", "store.steampowered.com"):
         assert domain in categories
+
+
+def test_branding_walkthrough_illustrates_review_and_agent_compatibility():
+    for edition, prefix, action in (
+        (MANUAL, "images/", "Restaurar padrão OpenEMS"),
+        (MANUAL / "en", "../images/en/", "Restore OpenEMS defaults"),
+    ):
+        guide = (edition / "personalizacao.md").read_text(encoding="utf-8")
+        assert f"]({prefix}branding.png)" in guide and action in guide
+        assert "block-page:v1" in guide and "1.0.0" in guide
+        assert "feature/international-console" not in guide
