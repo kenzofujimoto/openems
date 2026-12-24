@@ -737,6 +737,40 @@ mod resolved_tests {
     }
 
     #[test]
+    fn an_empty_global_server_list_does_not_prove_route_cleanup() {
+        assert!(!route_matches("Global:", "Global: ~.", false));
+        assert!(!route_matches("Global:", "Global: lab.example ~.", false));
+        assert!(route_matches("Global:", "Global: lab.example", false));
+    }
+
+    #[test]
+    fn clearing_domains_is_journaled_and_retries_after_failure() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("90-openems.conf");
+        let files = ManagedFiles::new(tmp.path().join("journal"), vec![path.clone()]);
+        files.replace(&[(path.clone(), b"[Resolve]\nDomains=~.\n".to_vec())]).unwrap();
+        let mut reloads = 0;
+        let mut check = || {
+            reloads += 1;
+            if reloads % 2 == 1 {
+                let reset = std::fs::read_to_string(&path).unwrap();
+                assert!(reset.lines().any(|line| line == "Domains="));
+                assert!(!reset.contains("127.0.0.1"));
+                ManagedFiles::verify(&files.load()?)?;
+            } else {
+                assert!(!path.exists());
+            }
+            if reloads == 2 { Err(invalid("reload interrupted")) } else { Ok(()) }
+        };
+        assert!(clear_dns_route(&files, &mut check).is_err());
+        assert!(files.journal.exists());
+        clear_dns_route(&files, &mut check).unwrap();
+        assert_eq!(reloads, 4);
+        assert!(!files.journal.exists());
+        assert!(!path.exists());
+    }
+
+    #[test]
     fn reload_requires_a_supported_resolver() {
         assert!(supports_reload("systemd 256 (256.1)\n+PAM"));
         assert!(supports_reload("systemd 257 (257.13-1~deb13u1)"));
