@@ -16,9 +16,9 @@ export function UserMenu({ session }: { session: Session }) {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`${session.username} · ${ROLE_LABEL[session.role]}`}
-        className="flex items-center gap-2 rounded-sm p-1 text-left hover:bg-white/15 data-[state=open]:bg-white/15"
+        className="flex items-center gap-2 rounded-sm p-1 text-left hover:bg-rsm-blue-soft data-[state=open]:bg-rsm-blue-soft"
       >
-        <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-white text-xs font-semibold text-brand uppercase">
+        <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-rsm-blue-soft text-xs font-semibold text-rsm-blue-dark uppercase">
           {session.username.slice(0, 2)}
         </span>
         <span className="hidden max-w-44 truncate text-sm sm:block">{session.username}</span>

@@ -11,7 +11,6 @@ import {
 import { useLocale } from "@/lib/locale";
 import { useEffect, useState } from "react";
 import { Breadcrumb, MobileNavigation, Sidebar } from "@/components/layout/Sidebar";
-import logo from "@/components/layout/openems.svg?no-inline";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { ErrorNotice } from "@/components/PageHeader";
@@ -38,16 +37,16 @@ function Shell() {
   }, [lang]);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header aria-label="OpenEMS" className="sticky top-0 z-30 flex h-[49px] items-center justify-between gap-2 bg-brand px-2 text-white sm:px-5">
+      <header aria-label="OpenEMS" className="sticky top-0 z-30 flex h-[49px] items-center justify-between gap-2 border-b border-line bg-surface px-2 text-ink sm:px-5">
         <div className="flex items-center gap-1 sm:gap-2">
           {account && <MobileNavigation />}
-          <img src={logo} width="32" height="32" alt="" />
-          <strong className="hidden text-xl font-semibold tracking-tight min-[380px]:inline">OpenEMS</strong>
-          <span className="ml-1 hidden border-l border-white/45 pl-3 text-base lg:block">{t("Gerenciamento de dispositivos")}</span>
+          <img className="pulse-mark" src={`${import.meta.env.BASE_URL}brand/pulse.svg`} width="32" height="32" alt="" />
+          <strong className="hidden font-display text-2xl font-bold tracking-tight min-[380px]:inline">OpenEMS</strong>
+          <span className="ml-1 hidden border-l border-line pl-3 text-sm text-ink-muted lg:block">{t("Gerenciamento de dispositivos")}</span>
         </div>
         <div className="flex items-center gap-1 sm:gap-3">
           {import.meta.env.MODE === "mock" && (
-            <span className="rounded-sm border border-white/50 px-1 py-1 text-xs font-semibold sm:px-2">
+            <span className="rounded-sm border border-line bg-rsm-blue-soft px-1 py-1 text-xs font-semibold sm:px-2">
               <span className="hidden sm:inline">{t("Simulação local")}</span><span className="sm:hidden">Demo</span>
             </span>
           )}
@@ -55,7 +54,7 @@ function Shell() {
             aria-label={t("Idioma")}
             value={lang}
             onChange={(event) => setLang(event.target.value === "pt-BR" ? "pt-BR" : "en")}
-            className="h-8 max-w-16 rounded-sm border border-white/50 bg-brand px-1 text-xs text-white sm:max-w-none"
+            className="h-8 max-w-16 rounded-sm border border-control bg-surface px-1 text-xs text-ink sm:max-w-none"
           >
             <option lang="en" value="en">English</option>
             <option lang="pt-BR" value="pt-BR">Português (BR)</option>

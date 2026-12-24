@@ -116,7 +116,7 @@ export function MobileNavigation() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button type="button" className="grid size-9 place-items-center rounded-sm hover:bg-white/15 md:hidden" aria-label={t("Abrir navegação")}>
+        <button type="button" className="grid size-9 place-items-center rounded-sm hover:bg-rsm-blue-soft md:hidden" aria-label={t("Abrir navegação")}>
           <Menu aria-hidden="true" className="size-5" />
         </button>
       </Dialog.Trigger>

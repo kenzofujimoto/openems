@@ -1,58 +1,71 @@
 @import "tailwindcss";
-@import "@fontsource/noto-sans/latin-400.css";
-@import "@fontsource/noto-sans/latin-500.css";
-@import "@fontsource/noto-sans/latin-600.css";
+
+@font-face {
+  font-family: "Public Sans";
+  src: url("/brand/public-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/brand/familjen-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 @theme {
-  --font-sans: "Segoe UI", "Noto Sans", Arial, sans-serif;
-  --color-brand: #0c7769;
-  --color-accent: #087b69;
-  --color-accent-hover: #075f52;
-  --color-nav-active: #007e6c;
-  --color-toolbar: #4c575e;
-  --color-tile: #617480;
-  --color-control: #bcc8ce;
-  --color-canvas: #eef1f3;
+  --font-sans: "Public Sans", "Segoe UI", Arial, sans-serif;
+  --font-display: "Familjen Grotesk", var(--font-sans);
+  --color-coral: #fe5840;
+  --color-brand: #164dec;
+  --color-accent: #164dec;
+  --color-accent-hover: #103ac0;
+  --color-nav-active: #164dec;
+  --color-toolbar: #19335e;
+  --color-tile: #54688b;
+  --color-control: #aabbd5;
+  --color-canvas: #f3f6fb;
   --color-surface: #ffffff;
-  --color-line: #d2dbe0;
-  --color-ink: #233647;
-  --color-ink-soft: #475d6a;
-  --color-ink-muted: #566975;
+  --color-line: #d5dfef;
+  --color-ink: #0a2147;
+  --color-ink-soft: #3a5175;
+  --color-ink-muted: #526585;
   --color-danger: #af3c33;
   --color-danger-soft: #fff0ee;
   --color-warning: #8a5300;
   --color-warning-soft: #fff4df;
 
   /* Compatibility with the existing policy controls and charts. */
-  --color-rsm-blue: #087665;
-  --color-rsm-blue-dark: #096a5b;
-  --color-rsm-blue-soft: #e9f3f1;
+  --color-rsm-blue: #164dec;
+  --color-rsm-blue-dark: #123da8;
+  --color-rsm-blue-soft: #eaf0ff;
   --color-rsm-green: #08735f;
   --color-rsm-green-soft: #e1f5ef;
-  --color-rsm-navy: #0e253a;
-  --color-rsm-gray: #475d6a;
-  --color-rsm-gray-mid: #758893;
+  --color-rsm-navy: #0a2147;
+  --color-rsm-gray: #3a5175;
+  --color-rsm-gray-mid: #7487a6;
 
-  --radius-card: 3px;
-  --radius-sm: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 5px;
+  --radius-card: 10px;
+  --radius-sm: 5px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
 @layer base {
   html[data-theme="dark"] {
     color-scheme: dark;
-    --color-canvas: #101a20;
-    --color-surface: #19262f;
-    --color-line: #374951;
-    --color-control: #597079;
-    --color-toolbar: #34464f;
+    --color-canvas: #0b1428;
+    --color-surface: #111f39;
+    --color-line: #2d4163;
+    --color-control: #627a9e;
+    --color-toolbar: #1c345f;
     --color-ink: #eef3f7;
     --color-ink-soft: #c0cfd6;
     --color-ink-muted: #a4b7bf;
-    --color-rsm-blue: #74dbc8;
-    --color-rsm-blue-dark: #91e2d4;
-    --color-rsm-blue-soft: #143d3b;
+    --color-rsm-blue: #9bbcff;
+    --color-rsm-blue-dark: #c4d6ff;
+    --color-rsm-blue-soft: #223963;
     --color-rsm-green: #7ce1bd;
     --color-rsm-green-soft: #153d35;
     --color-danger: #ffaaa3;
@@ -69,6 +82,12 @@
   }
   body {
     font-size: 14px;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+  td {
+    font-variant-numeric: tabular-nums;
   }
   :focus-visible {
     outline: 3px solid #dd941c;
@@ -92,4 +111,20 @@
   progress::-moz-progress-bar {
     background: var(--color-rsm-green);
   }
+}
+
+html[data-theme="dark"] .pulse-mark {
+  filter: brightness(1.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-mark {
+    animation: relay-pulse 550ms ease-out;
+  }
+}
+
+@keyframes relay-pulse {
+  0% { transform: scale(0.84); }
+  58% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }

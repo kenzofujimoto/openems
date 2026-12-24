@@ -24,8 +24,8 @@ export function LoginPage({ expired, onAttempt }: { expired: boolean; onAttempt:
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-[12dvh] max-w-sm rounded-card border border-line border-t-4 border-t-brand bg-surface p-6 shadow-sm" noValidate>
-      <h1 className="text-xl font-semibold text-ink">{t("Entrar")}</h1>
+    <form onSubmit={submit} className="mx-auto mt-[12dvh] max-w-sm rounded-card border border-line border-t-4 border-t-coral bg-surface p-6 shadow-sm" noValidate>
+      <h1 className="text-[28px] leading-tight font-bold tracking-tight text-ink">{t("Entrar")}</h1>
       <p role="status" className="mt-1 text-sm text-ink-muted">
         {expired ? t("Sua sessão expirou. Entre novamente para continuar.") : t("Use sua conta para acessar o painel.")}
       </p>

@@ -34,7 +34,7 @@ export function ThemeToggle() {
     <>
       <button
         type="button"
-        className="grid size-9 place-items-center rounded-sm hover:bg-white/15"
+        className="grid size-9 place-items-center rounded-sm hover:bg-rsm-blue-soft"
         aria-label={label}
         title={label}
         onClick={toggle}
