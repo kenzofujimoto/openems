@@ -164,8 +164,16 @@ describe("management pages", () => {
     await user.click(await screen.findByRole("button", { name: "Abrir RSM-SP-001" }));
     const sheet = await screen.findByRole("dialog", { name: "NB-FINANCEIRO-01" });
     expect(await within(sheet).findByText("Inventory App")).toBeInTheDocument();
-    expect(within(sheet).getByText("Inventory Drive")).toBeInTheDocument();
+    expect(within(sheet).queryByText("Inventory Drive")).not.toBeInTheDocument();
+    expect(sheet.querySelector("summary")).toBeNull();
     expect(within(sheet).getByText(/Verified publisher/)).toBeInTheDocument();
+    await user.click(within(sheet).getByRole("tab", { name: "USB (1)" }));
+    await user.click(within(sheet).getByText("Inventory Drive"));
+    const detail = await screen.findByRole("dialog", { name: "Inventory Drive" });
+    expect(within(detail).getByText("SN1")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Inventory Drive" })).not.toBeInTheDocument();
+    expect(sheet).toBeVisible();
   });
 
   it("requires confirmation before revoking a device and never stores a rotated credential in queries", async () => {
