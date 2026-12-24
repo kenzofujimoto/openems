@@ -189,6 +189,9 @@ pub fn host_tags(cfg: &AgentConfig, assignment: &Assignment, enforcement: &Enfor
         "web-filter:categories".into(),
         "web-filter:actions".into(),
     ];
+    if cfg.block_page && !cfg.dry_run {
+        tags.push("block-page:v1".into());
+    }
     // Lets the panel warn before publishing wildcards to groups whose agents only use hosts.
     if cfg.dns_filter {
         tags.push("web-filter:dns".into());
@@ -540,6 +543,9 @@ impl Runtime {
                     "web-filter:categories".into(),
                     "web-filter:actions".into(),
                 ];
+                if self.cfg.block_page && !self.cfg.dry_run {
+                    tags.push("block-page:v1".into());
+                }
                 if self.cfg.dns_filter {
                     tags.extend([
                         "web-filter:dns".into(),
