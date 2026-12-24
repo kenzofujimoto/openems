@@ -413,6 +413,8 @@ fn command(name: &str, args: &[&str]) -> Result<Vec<u8>> {
     use std::time::{Duration, Instant};
     let mut child = Command::new(tool(name)?)
         .args(args)
+        .env("LC_ALL", "C")
+        .env("SYSTEMD_COLORS", "0")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -446,6 +448,92 @@ fn active(name: &str) -> bool {
     command("systemctl", &["is-active", "--quiet", name]).is_ok()
 }
 
+#[cfg(any(target_os = "linux", test))]
+fn supports_reload(version: &str) -> bool {
+    let mut words = version.split_whitespace();
+    words.next() == Some("systemd")
+        && words.next().and_then(|value| value.parse::<u32>().ok()).is_some_and(|major| major >= 256)
+}
+
+#[cfg(target_os = "linux")]
+fn resolver_available() -> bool {
+    active("systemd-resolved.service")
+        && command("resolvectl", &["--version"])
+            .is_ok_and(|version| supports_reload(&String::from_utf8_lossy(&version)))
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn route_matches(dns: &str, domains: &str, managed: bool) -> bool {
+    fn global(text: &str) -> Option<&str> {
+        text.lines().find_map(|line| line.trim().strip_prefix("Global:")).map(str::trim)
+    }
+    let (Some(servers), Some(routes)) = (global(dns), global(domains)) else {
+        return false;
+    };
+    if !managed {
+        return !servers.split_whitespace().any(|ip| ip == "127.0.0.1")
+            && !routes.split_whitespace().any(|route| route == "~.");
+    }
+    servers == "127.0.0.1" && routes.split_whitespace().any(|domain| domain == "~.") && !has_link_root(domains)
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn has_link_root(domains: &str) -> bool {
+    domains
+        .lines()
+        .any(|line| line.trim_start().starts_with("Link ") && line.split_whitespace().any(|word| word == "~."))
+}
+
+// A synchronous restart from ExecStopPost waits for this unit's own stop job.
+// Since systemd 256, SIGHUP reloads resolved configuration and clears its cache.
+#[cfg(any(target_os = "linux", test))]
+fn signal_reload(run: impl FnOnce(&str, &[&str]) -> Result<Vec<u8>>) -> Result<()> {
+    run("systemctl", &["kill", "--kill-whom=main", "--signal=HUP", "systemd-resolved.service"])?;
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn reload_resolver(managed: bool) -> Result<()> {
+    use std::time::{Duration, Instant};
+
+    signal_reload(command)?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let dns = command("resolvectl", &["dns"])?;
+        let domains = command("resolvectl", &["domain"])?;
+        if route_matches(&String::from_utf8_lossy(&dns), &String::from_utf8_lossy(&domains), managed) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            return Err(AgentError::Local("systemd-resolved did not apply the expected global DNS route".into()));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+#[cfg(any(target_os = "linux", all(unix, test)))]
+fn prepare_resolved_directory(directory: &Path, expected_uid: u32) -> Result<()> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    // The service umask is 0077. Only the new public directory may be widened.
+    match std::fs::create_dir(directory) {
+        Ok(()) => std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o755))?,
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => (),
+        Err(error) => return Err(error.into()),
+    }
+    let metadata = std::fs::symlink_metadata(directory)?;
+    if !metadata.is_dir()
+        || metadata.uid() != expected_uid
+        || metadata.mode() & 0o022 != 0
+        || metadata.mode() & 0o005 != 0o005
+    {
+        return Err(AgentError::Local(
+            "resolved configuration directory must be root-owned, readable, traversable and protected".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
     root()?;
     if !config.dns_filter {
@@ -453,18 +541,24 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
     }
     #[cfg(target_os = "linux")]
     {
-        if config.dns_port != 53 || !active("systemd-resolved.service") {
-            return Err(AgentError::Local("Linux DNS integration requires active systemd-resolved and local port 53; NetworkManager-only routing is unsupported".into()));
+        if config.dns_port != 53 || !resolver_available() {
+            return Err(AgentError::Local("Linux DNS integration requires active systemd-resolved 256+ and local port 53; NetworkManager-only routing is unsupported".into()));
         }
         let domains = String::from_utf8_lossy(&command("resolvectl", &["domain"])?).into_owned();
-        if domains
-            .lines()
-            .any(|line| line.trim_start().starts_with("Link ") && line.split_whitespace().any(|word| word == "~."))
-        {
+        // Do not take ownership of a pre-existing global root route or local DNS.
+        // An existing journal can survive a crash while our route is still active.
+        if !dns_files(&config.state_path).journal.try_exists()? {
+            let dns = command("resolvectl", &["dns"])?;
+            if !route_matches(&String::from_utf8_lossy(&dns), &domains, false) {
+                return Err(AgentError::Local("cannot establish a clean global DNS baseline".into()));
+            }
+        }
+        if has_link_root(&domains) {
             return Err(AgentError::Local(
                 "an existing per-link root DNS route conflicts with the managed resolver".into(),
             ));
         }
+        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"), 0)?;
         let upstreams = upstream_servers()?;
         let snapshot = upstreams.iter().map(|ip| format!("nameserver {ip}\n")).collect::<String>();
         atomic_write(&config.state_path.with_file_name("upstream-resolv.conf"), snapshot.as_bytes(), None, true)?;
@@ -472,9 +566,8 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
             DNS_DROPIN.into(),
             b"# Managed by openems\n[Resolve]\nDNS=127.0.0.1\nDomains=~.\nFallbackDNS=\n".to_vec(),
         )])?;
-        if let Err(error) = command("systemctl", &["restart", "systemd-resolved.service"]) {
-            let _ = dns_files(&config.state_path).remove();
-            let _ = command("systemctl", &["restart", "systemd-resolved.service"]);
+        if let Err(error) = reload_resolver(true) {
+            dns_remove(&config.state_path)?;
             return Err(error);
         }
     }
@@ -483,14 +576,36 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
 
 pub fn dns_remove(state: &Path) -> Result<()> {
     root()?;
-    let changed = state.with_file_name("linux-dns-journal.json").exists();
-    dns_files(state).remove()?;
+    let files = dns_files(state);
+    if !files.journal.try_exists()? {
+        return Ok(());
+    }
     #[cfg(target_os = "linux")]
-    if changed {
-        command("systemctl", &["restart", "systemd-resolved.service"])?;
+    {
+        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"), 0)?;
+        clear_dns_route(&files, || reload_resolver(false))
     }
     #[cfg(not(target_os = "linux"))]
-    let _ = changed;
+    files.remove()
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn clear_dns_route(files: &ManagedFiles, mut reload: impl FnMut() -> Result<()>) -> Result<()> {
+    let entries = files.load()?;
+    let path = entries.keys().next().ok_or_else(|| invalid("empty resolver journal"))?;
+    // resolved 257 keeps ~. on SIGHUP after unlink. Explicitly reset the list
+    // in our own drop-in, then reload again without it to restore other sources.
+    let reset = b"# Managed by openems\n[Resolve]\nDomains=\n".to_vec();
+    files.replace(&[(path.clone(), reset)])?;
+    let cleared = reload();
+    // Never leave an empty override just because the first reload failed.
+    ManagedFiles::verify(&files.load()?)?;
+    if ManagedFiles::current(path)?.is_some() {
+        std::fs::remove_file(path)?;
+    }
+    reload()?;
+    cleared?;
+    std::fs::remove_file(&files.journal)?;
     Ok(())
 }
 
@@ -561,7 +676,7 @@ pub fn apply_policy(body: &Value, state: &Path) -> Result<Vec<String>> {
         if apps_changed {
             command("fagenrules", &["--load"])?;
         }
-        return Ok(files.iter().map(|(path, _)| path.to_string_lossy().into_owned()).collect());
+        Ok(files.iter().map(|(path, _)| path.to_string_lossy().into_owned()).collect())
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -607,7 +722,7 @@ pub fn capability_tags() -> Vec<String> {
     #[cfg(target_os = "linux")]
     {
         let mut tags = vec!["platform:linux".into()];
-        if active("systemd-resolved.service") {
+        if resolver_available() {
             tags.push("web-filter:systemd-resolved".into());
         }
         if active("usbguard.service") && check_usbguard().is_ok() {
@@ -624,5 +739,97 @@ pub fn capability_tags() -> Vec<String> {
     #[cfg(not(target_os = "linux"))]
     {
         Vec::new()
+    }
+}
+
+#[cfg(test)]
+mod resolved_tests {
+    use super::*;
+
+    #[test]
+    fn requires_exclusive_global_dns_and_a_root_route() {
+        let dns = "Global: 127.0.0.1\nLink 2 (ens3): 192.0.2.10";
+        let domains = "Global: ~.\nLink 2 (ens3): lab.example";
+        assert!(route_matches(dns, domains, true));
+        assert!(!route_matches("Global: 127.0.0.1 192.0.2.10", domains, true));
+        assert!(!route_matches("Link 2 (ens3): 127.0.0.1", domains, true));
+        assert!(!route_matches(dns, "Global:\nLink 2 (ens3): ~.", true));
+        assert!(!route_matches(dns, "Global: ~.\nLink 2 (ens3): ~.", true));
+        assert!(!route_matches(dns, "Global:", false));
+        assert!(route_matches("Global:\nLink 2 (ens3): 192.0.2.10", "Global:", false));
+        assert!(!route_matches("", "", false));
+    }
+
+    #[test]
+    fn an_empty_global_server_list_does_not_prove_route_cleanup() {
+        assert!(!route_matches("Global:", "Global: ~.", false));
+        assert!(!route_matches("Global:", "Global: lab.example ~.", false));
+        assert!(route_matches("Global:", "Global: lab.example", false));
+    }
+
+    #[test]
+    fn clearing_domains_is_journaled_and_retries_after_failure() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("90-openems.conf");
+        let files = ManagedFiles::new(tmp.path().join("journal"), vec![path.clone()]);
+        files.replace(&[(path.clone(), b"[Resolve]\nDomains=~.\n".to_vec())]).unwrap();
+        let mut reloads = 0;
+        let mut check = || {
+            reloads += 1;
+            if reloads % 2 == 1 {
+                let reset = std::fs::read_to_string(&path).unwrap();
+                assert!(reset.lines().any(|line| line == "Domains="));
+                assert!(!reset.contains("127.0.0.1"));
+                ManagedFiles::verify(&files.load()?)?;
+            } else {
+                assert!(!path.exists());
+            }
+            if reloads == 2 { Err(invalid("reload interrupted")) } else { Ok(()) }
+        };
+        assert!(clear_dns_route(&files, &mut check).is_err());
+        assert!(files.journal.exists());
+        clear_dns_route(&files, &mut check).unwrap();
+        assert_eq!(reloads, 4);
+        assert!(!files.journal.exists());
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn reload_requires_a_supported_resolver() {
+        assert!(supports_reload("systemd 256 (256.1)\n+PAM"));
+        assert!(supports_reload("systemd 257 (257.13-1~deb13u1)"));
+        assert!(!supports_reload("systemd 255 (255.1)"));
+        assert!(!supports_reload("unknown 257"));
+    }
+
+    #[test]
+    fn stop_signals_the_resolver_without_waiting_on_an_ordered_restart_job() {
+        let mut calls = vec![];
+        signal_reload(|name, args| {
+            calls.push(format!("{name} {}", args.join(" ")));
+            Ok(vec![])
+        })
+        .unwrap();
+        assert_eq!(calls, ["systemctl kill --kill-whom=main --signal=HUP systemd-resolved.service"]);
+        assert!(signal_reload(|_, _| Err(invalid("not running"))).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn new_config_parent_is_public_but_existing_modes_and_symlinks_are_never_changed() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("resolved.conf.d");
+        let owner = tmp.path().metadata().unwrap().uid();
+        prepare_resolved_directory(&path, owner).unwrap();
+        assert!(prepare_resolved_directory(&path, owner.wrapping_add(1)).is_err());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o755);
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(prepare_resolved_directory(&path, owner).is_err());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
+        let alias = tmp.path().join("alias");
+        symlink(&path, &alias).unwrap();
+        assert!(prepare_resolved_directory(&alias, owner).is_err());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
     }
 }
