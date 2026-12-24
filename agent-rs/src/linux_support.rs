@@ -413,6 +413,8 @@ fn command(name: &str, args: &[&str]) -> Result<Vec<u8>> {
     use std::time::{Duration, Instant};
     let mut child = Command::new(tool(name)?)
         .args(args)
+        .env("LC_ALL", "C")
+        .env("SYSTEMD_COLORS", "0")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -446,6 +448,87 @@ fn active(name: &str) -> bool {
     command("systemctl", &["is-active", "--quiet", name]).is_ok()
 }
 
+#[cfg(any(target_os = "linux", test))]
+fn supports_reload(version: &str) -> bool {
+    let mut words = version.split_whitespace();
+    words.next() == Some("systemd")
+        && words.next().and_then(|value| value.parse::<u32>().ok()).is_some_and(|major| major >= 256)
+}
+
+#[cfg(target_os = "linux")]
+fn resolver_available() -> bool {
+    active("systemd-resolved.service")
+        && command("resolvectl", &["--version"])
+            .is_ok_and(|version| supports_reload(&String::from_utf8_lossy(&version)))
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn route_matches(dns: &str, domains: &str, managed: bool) -> bool {
+    fn global(text: &str) -> Option<&str> {
+        text.lines().find_map(|line| line.trim().strip_prefix("Global:")).map(str::trim)
+    }
+    let (Some(servers), Some(routes)) = (global(dns), global(domains)) else {
+        return false;
+    };
+    if !managed {
+        return !servers.split_whitespace().any(|ip| ip == "127.0.0.1");
+    }
+    servers == "127.0.0.1" && routes.split_whitespace().any(|domain| domain == "~.") && !has_link_root(domains)
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn has_link_root(domains: &str) -> bool {
+    domains
+        .lines()
+        .any(|line| line.trim_start().starts_with("Link ") && line.split_whitespace().any(|word| word == "~."))
+}
+
+// A synchronous restart from ExecStopPost waits for this unit's own stop job.
+// Since systemd 256, SIGHUP reloads resolved configuration and clears its cache.
+#[cfg(any(target_os = "linux", test))]
+fn signal_reload(run: impl FnOnce(&str, &[&str]) -> Result<Vec<u8>>) -> Result<()> {
+    run("systemctl", &["kill", "--kill-whom=main", "--signal=HUP", "systemd-resolved.service"])?;
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn reload_resolver(managed: bool) -> Result<()> {
+    use std::time::{Duration, Instant};
+
+    signal_reload(command)?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        let dns = command("resolvectl", &["dns"])?;
+        let domains = command("resolvectl", &["domain"])?;
+        if route_matches(&String::from_utf8_lossy(&dns), &String::from_utf8_lossy(&domains), managed) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            return Err(AgentError::Local("systemd-resolved did not apply the expected global DNS route".into()));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+#[cfg(any(target_os = "linux", all(unix, test)))]
+fn prepare_resolved_directory(directory: &Path) -> Result<()> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    // The service umask is 0077. Only the new public directory may be widened.
+    match std::fs::create_dir(directory) {
+        Ok(()) => std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o755))?,
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => (),
+        Err(error) => return Err(error.into()),
+    }
+    let metadata = std::fs::symlink_metadata(directory)?;
+    if !metadata.is_dir() || metadata.mode() & 0o022 != 0 || metadata.mode() & 0o005 != 0o005 {
+        return Err(AgentError::Local(
+            "resolved configuration directory must be readable, traversable and protected".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
     root()?;
     if !config.dns_filter {
@@ -453,18 +536,16 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
     }
     #[cfg(target_os = "linux")]
     {
-        if config.dns_port != 53 || !active("systemd-resolved.service") {
-            return Err(AgentError::Local("Linux DNS integration requires active systemd-resolved and local port 53; NetworkManager-only routing is unsupported".into()));
+        if config.dns_port != 53 || !resolver_available() {
+            return Err(AgentError::Local("Linux DNS integration requires active systemd-resolved 256+ and local port 53; NetworkManager-only routing is unsupported".into()));
         }
         let domains = String::from_utf8_lossy(&command("resolvectl", &["domain"])?).into_owned();
-        if domains
-            .lines()
-            .any(|line| line.trim_start().starts_with("Link ") && line.split_whitespace().any(|word| word == "~."))
-        {
+        if has_link_root(&domains) {
             return Err(AgentError::Local(
                 "an existing per-link root DNS route conflicts with the managed resolver".into(),
             ));
         }
+        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"))?;
         let upstreams = upstream_servers()?;
         let snapshot = upstreams.iter().map(|ip| format!("nameserver {ip}\n")).collect::<String>();
         atomic_write(&config.state_path.with_file_name("upstream-resolv.conf"), snapshot.as_bytes(), None, true)?;
@@ -472,9 +553,8 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
             DNS_DROPIN.into(),
             b"# Managed by openems\n[Resolve]\nDNS=127.0.0.1\nDomains=~.\nFallbackDNS=\n".to_vec(),
         )])?;
-        if let Err(error) = command("systemctl", &["restart", "systemd-resolved.service"]) {
-            let _ = dns_files(&config.state_path).remove();
-            let _ = command("systemctl", &["restart", "systemd-resolved.service"]);
+        if let Err(error) = reload_resolver(true) {
+            dns_remove(&config.state_path)?;
             return Err(error);
         }
     }
@@ -483,14 +563,21 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
 
 pub fn dns_remove(state: &Path) -> Result<()> {
     root()?;
-    let changed = state.with_file_name("linux-dns-journal.json").exists();
-    dns_files(state).remove()?;
-    #[cfg(target_os = "linux")]
-    if changed {
-        command("systemctl", &["restart", "systemd-resolved.service"])?;
+    let files = dns_files(state);
+    if !files.journal.try_exists()? {
+        return Ok(());
     }
-    #[cfg(not(target_os = "linux"))]
-    let _ = changed;
+    let entries = files.load()?;
+    ManagedFiles::verify(&entries)?;
+    for path in entries.keys() {
+        if ManagedFiles::current(path)?.is_some() {
+            std::fs::remove_file(path)?;
+        }
+    }
+    // Retain the journal until the running resolver has stopped using the agent.
+    #[cfg(target_os = "linux")]
+    reload_resolver(false)?;
+    std::fs::remove_file(&files.journal)?;
     Ok(())
 }
 
@@ -607,7 +694,7 @@ pub fn capability_tags() -> Vec<String> {
     #[cfg(target_os = "linux")]
     {
         let mut tags = vec!["platform:linux".into()];
-        if active("systemd-resolved.service") {
+        if resolver_available() {
             tags.push("web-filter:systemd-resolved".into());
         }
         if active("usbguard.service") && check_usbguard().is_ok() {
@@ -659,7 +746,8 @@ mod resolved_tests {
         signal_reload(|name, args| {
             calls.push(format!("{name} {}", args.join(" ")));
             Ok(vec![])
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(calls, ["systemctl kill --kill-whom=main --signal=HUP systemd-resolved.service"]);
         assert!(signal_reload(|_, _| Err(invalid("not running"))).is_err());
     }
