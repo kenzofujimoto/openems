@@ -209,6 +209,8 @@ impl Authority {
         let mut params = CertificateParams::new(vec![domain.to_owned()]).map_err(|_| failure())?;
         params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
         params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
+        // Strict X.509 validation requires the leaf to identify the signing CA.
+        params.use_authority_key_identifier_extension = true;
         // Certificates only survive a single day; the authority is never exported.
         let now =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_| failure())?.as_secs() as i64;
@@ -666,6 +668,39 @@ mod tests {
         ca.remove_trust(&mut store).unwrap();
         assert!(store.contains(other.root_der().as_ref()).unwrap());
     }
+    fn assert_issuer_identifier(ca: &Authority) {
+        use x509_parser::prelude::{FromDer, ParsedExtension, X509Certificate};
+        let root_der = ca.root_der();
+        let (_, root) = X509Certificate::from_der(&root_der).unwrap();
+        let subject_id = root
+            .extensions()
+            .iter()
+            .find_map(|ext| match ext.parsed_extension() {
+                ParsedExtension::SubjectKeyIdentifier(id) => Some(id),
+                _ => None,
+            })
+            .expect("root subject key identifier");
+        let issued = ca.issue("blocked.example").unwrap();
+        let (_, leaf) = X509Certificate::from_der(&issued.cert[0]).unwrap();
+        let authority_id = leaf
+            .extensions()
+            .iter()
+            .find_map(|ext| match ext.parsed_extension() {
+                ParsedExtension::AuthorityKeyIdentifier(id) => {
+                    assert!(!ext.critical);
+                    id.key_identifier.as_ref()
+                }
+                _ => None,
+            })
+            .expect("leaf authority key identifier");
+        assert_eq!(authority_id, subject_id);
+    }
+
+    #[test]
+    fn leaf_identifies_its_issuing_authority() {
+        assert_issuer_identifier(&Authority::ephemeral().unwrap());
+    }
+
     #[test]
     fn mock_encrypted_store_reuses_and_fails_closed() {
         let dir = tempfile::tempdir().unwrap();
@@ -682,6 +717,7 @@ mod tests {
         let ca = Authority::load_with(&path, encrypt, decrypt, |_| Ok(())).unwrap();
         let again = Authority::load_with(&path, encrypt, decrypt, |_| Ok(())).unwrap();
         assert_eq!(ca.fingerprint(), again.fingerprint());
+        assert_issuer_identifier(&again);
         assert!(!fs::read(&path).unwrap().windows(secret.borrow().len()).any(|b| b == secret.borrow().as_slice()));
         assert!(Authority::load_with(&path, encrypt, |_| Err(failure()), |_| Ok(())).is_err());
         let mut saved: Saved = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
