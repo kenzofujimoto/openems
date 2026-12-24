@@ -281,12 +281,13 @@ class AgentConfig:
     allow_insecure_http: bool = False
 
 
-def start_block_page(port: int = 80):
+def start_block_page(port: int = 80, provider: Callable[[], dict[str, Any] | None] | None = None):
     try:
         from .blockpage import create_server
     except ImportError:
         from blockpage import create_server
     server = create_server(port)
+    server.page_provider = provider
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     try:
         thread.start()
@@ -383,6 +384,7 @@ def compute_host_tags(cfg: AgentConfig, enforce_result: dict) -> list[str]:
     return [
         f"os:{sys.platform}",
         f"vdom:{cfg.vdom}",
+        *(["block-page:v1"] if cfg.block_page else []),
         "app-control:enforced" if enforce_result.get("killed") else "app-control:clean",
         f"web-filter:{len(enforce_result.get('sites', []))}-blocked",
     ]
@@ -495,6 +497,12 @@ class AgentRuntime:
                     "cannot load endpoint state; preserve hosts and repair state"
                 ) from exc
         self._cached_profile = self.profile
+
+    def block_page(self) -> dict[str, Any] | None:
+        """Read the last applied assignment, never a candidate still awaiting enforcement."""
+        with self._lock:
+            body = (self._cached_profile or {}).get("body") or {}
+            return body.get("block_page")
 
     def _save(self) -> None:
         if self.cfg.dry_run:
@@ -635,7 +643,7 @@ def run(
     stop = stop_event if stop_event is not None else threading.Event()
     runtime = AgentRuntime(cfg, log)
     runtime._stop_event = stop
-    block_server = start_block_page(cfg.block_page_port) if cfg.block_page else None
+    block_server = start_block_page(cfg.block_page_port, runtime.block_page) if cfg.block_page else None
     worker_errors: list[BaseException] = []
 
     def sync_worker():
