@@ -16,7 +16,7 @@ O par MSI congelado da fonte nativa `ec50572` passou no [catálogo, rodada18](..
 | Locais de rede | [8/8 atuais aprovados](../validation/windows-locations-ec50572-review-2026-11-09.json), seleção por sinais locais e reinícios offline |
 | CI e distribuição | 20 checks aprovados em `98e5295`. Assinatura e homologação de produção têm critérios próprios. [Recibo](../validation/windows-release-checkpoint-2026-11-17.json) |
 
-O catálogo comprovou regras por hash e a rodada 34 comprovou as regras por editor. O aceite de sessão confirmou o upgrade com o componente aberto e reboot real, além do hash dos dois MSIs. Os navegadores passaram na guarda final de raízes. Os relatórios antigos mantêm seus resultados e versões. Linux aguarda aceite operacional em VM. O macOS continua parcial e F9 está excluída. [Plano de fechamento](../windows-release-completion.md)
+O catálogo comprovou regras por hash e a rodada 34 comprovou as regras por editor. O aceite de sessão confirmou o upgrade com o componente aberto e reboot real, além do hash dos dois MSIs. Os navegadores passaram na guarda final de raízes. Os relatórios antigos mantêm seus resultados e versões. Linux aguarda aceite operacional em VM. O macOS continua parcial e F9 está excluída. [Plano de fechamento](history/plans/windows-release-completion.md)
 
 ## Reproduzir o baseline TLS dos navegadores
 

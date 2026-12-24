@@ -67,4 +67,4 @@ As ações novas permitem registrar domínios DNS de categorias monitoradas e, p
 
 Cache DNS, conexões persistentes, consultas de aplicativos e pré-carregamento impedem equiparar consulta a visita humana. O DNS não revela caminho, parâmetros, título da página ou identidade do usuário do Windows. Em modo hosts, essa observação DNS não está disponível; políticas que exigem monitoramento precisam de agente e modo compatíveis.
 
-Consulte o [plano aprovado e seus aceites](web-filter-actions-plan.md). A extensão Chrome/Firefox é opcional, desativada por padrão e ainda depende de broker nativo e aceite próprio; sem pareamento ela permanece inativa. Os pacotes MSI anteriores a esta integração não comprovam as ações novas.
+Consulte o [plano aprovado e seus aceites](history/plans/web-filter-actions-plan.md). A extensão Chrome/Firefox é opcional, desativada por padrão e ainda depende de broker nativo e aceite próprio; sem pareamento ela permanece inativa. Os pacotes MSI anteriores a esta integração não comprovam as ações novas.

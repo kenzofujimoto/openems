@@ -16,7 +16,7 @@ Os comandos e o pacote de outubro abaixo ficam preservados como roteiro históri
 | Locais | [8/8 atuais aprovados](../validation/windows-locations-ec50572-review-2026-11-09.json), transições online/offline e limpeza verificadas |
 | CI | 20 checks aprovados em `98e5295`, com cobertura combinada de 97,28%. [Recibo](../validation/windows-release-checkpoint-2026-11-17.json) |
 
-O par atual tem SHA-256 de produção `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a` e próximo MSI `eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112`. O USB instalou e removeu o MSI de produção; o teste de sessão verificou o upgrade com o componente aberto e o reboot real. O fechamento usa entradas isoladas com esses bytes e novos recibos, conforme o [plano aprovado](../windows-release-completion.md). Cada nova execução mantém seu relatório original e comprova a limpeza antes de restaurar o guest. Linux precisa de VM própria; macOS segue parcial e F9 permanece excluída.
+O par atual tem SHA-256 de produção `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a` e próximo MSI `eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112`. O USB instalou e removeu o MSI de produção; o teste de sessão verificou o upgrade com o componente aberto e o reboot real. O fechamento usa entradas isoladas com esses bytes e novos recibos, conforme o [plano aprovado](history/plans/windows-release-completion.md). Cada nova execução mantém seu relatório original e comprova a limpeza antes de restaurar o guest. Linux precisa de VM própria; macOS segue parcial e F9 permanece excluída.
 
 ## Roteiro histórico de outubro — o que levar
 

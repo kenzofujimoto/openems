@@ -1,5 +1,7 @@
 # Revisão de segurança — 27/10/2026
 
+> **Historical record.** This snapshot preserves the language, code paths and findings of its original review. Check the [acceptance matrix](../ACCEPTANCE.md) for subsequent results.
+
 Revisão da `main` em `a306290`. Escopo: servidor/painel, agente Windows (Rust), imagem Docker, CI e dependências. Os scanners rodaram em contêineres descartáveis sobre um `git archive` só para leitura; os digests das imagens estão em [validation/security-review-2026-10-27.json](../validation/security-review-2026-10-27.json). O DAST ativo rodou contra uma pilha isolada com segredos aleatórios, nunca contra a homologação compartilhada com o agente do host.
 
 ## Resultado por ferramenta
