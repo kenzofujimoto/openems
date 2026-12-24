@@ -12,7 +12,7 @@ def workflow() -> str:
 
 def test_pull_requests_build_the_actual_agent_on_three_native_hosts():
     ci = workflow()
-    for token in ("pull_request:", "ubuntu-24.04", "macos-15-intel", "macos-15", "x86_64", "arm64",
+    for token in ("pull_request:", "ubuntu-24.04", "macos-15-intel", 'runner: macos-15\n', "x86_64", "arm64",
                   "uname -m", "cargo test --locked", "cargo build --locked --release", "openems-agent --version"):
         assert token in ci
     assert "sparse-checkout" not in ci
@@ -22,7 +22,7 @@ def test_pull_requests_build_the_actual_agent_on_three_native_hosts():
 def test_native_ci_inspects_both_linux_packages_and_the_macos_daemon():
     ci = workflow()
     for token in ("deploy/linux/build_package.py", "deb rpm", "dpkg-deb", "rpm -qp", "sha256sum",
-                  "plutil -lint", "com.openems.agent.plist", "lipo -verify_arch", "deploy/macos/build-package.sh"):
+                  "plutil -lint", "com.openems.agent.plist", 'lipo "$BIN/openems-agent" -verify_arch', "deploy/macos/build-package.sh"):
         assert token in ci
     assert "0.5.0" not in ci
     assert "openems-platform" in ci

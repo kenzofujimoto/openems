@@ -1,0 +1,87 @@
+name: Desktop agents
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native agent (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+          - runner: macos-15-intel
+            machine: x86_64
+          - runner: macos-15
+            machine: arm64
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXPECTED_MACHINE: ${{ matrix.machine }}
+      BIN: agent-rs/target/release
+    steps:
+      - name: Prepare RPM inspection tools on the disposable Linux runner
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y rpm
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Run native tests and verify release metadata
+        run: |
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          cargo test --locked --manifest-path agent-rs/Cargo.toml
+          cargo build --locked --release --manifest-path agent-rs/Cargo.toml --bins
+          version=$(python3 -I tools/release_version.py)
+          test "$("$BIN"/openems-agent --version)" = "openems-agent $version"
+
+      - name: Build and inspect both Linux archives without installing the agent
+        if: runner.os == 'Linux'
+        run: |
+          version=$(python3 -I tools/release_version.py)
+          out=$(mktemp -d)
+          for format in deb rpm; do
+            python3 deploy/linux/build_package.py --format "$format" --output "$out" \
+              --agent "$BIN/openems-agent" --helper "$BIN/openems-platform"
+          done
+          deb="$out/openems-agent_${version}_amd64.deb"
+          rpm="$out/openems-agent-$version-1.x86_64.rpm"
+          for package in "$deb" "$rpm"; do
+            digest=$(jq -er '.sha256' "${package%.*}.json")
+            printf '%s  %s\n' "$digest" "$package" | sha256sum -c -
+          done
+          test "$(dpkg-deb -f "$deb" Package)" = openems-agent
+          test "$(dpkg-deb -f "$deb" Version)" = "$version"
+          test "$(dpkg-deb -f "$deb" Architecture)" = amd64
+          dpkg-deb -x "$deb" "$out/tree"
+          cmp "$BIN/openems-agent" "$out/tree/usr/bin/openems-agent"
+          cmp "$BIN/openems-platform" "$out/tree/usr/libexec/openems-platform"
+          cmp deploy/linux/openems-agent.service "$out/tree/usr/lib/systemd/system/openems-agent.service"
+          test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' "$rpm")" = "openems-agent $version x86_64"
+          rpm -qpl "$rpm" > "$out/contents"
+          for file in /usr/bin/openems-agent /usr/libexec/openems-platform /usr/lib/systemd/system/openems-agent.service; do
+            grep -Fx "$file" "$out/contents"
+          done
+
+      - name: Validate Mach-O and launchd without signing or loading a daemon
+        if: runner.os == 'macOS'
+        run: |
+          lipo "$BIN/openems-agent" -verify_arch "$EXPECTED_MACHINE"
+          plist=deploy/macos/com.openems.agent.plist
+          plutil -lint "$plist"
+          test "$(plutil -extract Label raw "$plist")" = com.openems.agent
+          test "$(plutil -extract ProgramArguments.0 raw "$plist")" = /usr/local/libexec/openems-agent
+          test "$(plutil -extract ProgramArguments.3 raw "$plist")" = /etc/openems/agent.json
+          sh -n deploy/macos/build-package.sh
