@@ -471,7 +471,8 @@ fn route_matches(dns: &str, domains: &str, managed: bool) -> bool {
         return false;
     };
     if !managed {
-        return !servers.split_whitespace().any(|ip| ip == "127.0.0.1");
+        return !servers.split_whitespace().any(|ip| ip == "127.0.0.1")
+            && !routes.split_whitespace().any(|route| route == "~.");
     }
     servers == "127.0.0.1" && routes.split_whitespace().any(|domain| domain == "~.") && !has_link_root(domains)
 }
@@ -544,6 +545,14 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
             return Err(AgentError::Local("Linux DNS integration requires active systemd-resolved 256+ and local port 53; NetworkManager-only routing is unsupported".into()));
         }
         let domains = String::from_utf8_lossy(&command("resolvectl", &["domain"])?).into_owned();
+        // Do not take ownership of a pre-existing global root route or local DNS.
+        // An existing journal can survive a crash while our route is still active.
+        if !dns_files(&config.state_path).journal.try_exists()? {
+            let dns = command("resolvectl", &["dns"])?;
+            if !route_matches(&String::from_utf8_lossy(&dns), &domains, false) {
+                return Err(AgentError::Local("cannot establish a clean global DNS baseline".into()));
+            }
+        }
         if has_link_root(&domains) {
             return Err(AgentError::Local(
                 "an existing per-link root DNS route conflicts with the managed resolver".into(),
@@ -571,16 +580,31 @@ pub fn dns_remove(state: &Path) -> Result<()> {
     if !files.journal.try_exists()? {
         return Ok(());
     }
-    let entries = files.load()?;
-    ManagedFiles::verify(&entries)?;
-    for path in entries.keys() {
-        if ManagedFiles::current(path)?.is_some() {
-            std::fs::remove_file(path)?;
-        }
-    }
-    // Retain the journal until the running resolver has stopped using the agent.
     #[cfg(target_os = "linux")]
-    reload_resolver(false)?;
+    {
+        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"), 0)?;
+        clear_dns_route(&files, || reload_resolver(false))
+    }
+    #[cfg(not(target_os = "linux"))]
+    files.remove()
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn clear_dns_route(files: &ManagedFiles, mut reload: impl FnMut() -> Result<()>) -> Result<()> {
+    let entries = files.load()?;
+    let path = entries.keys().next().ok_or_else(|| invalid("empty resolver journal"))?;
+    // resolved 257 keeps ~. on SIGHUP after unlink. Explicitly reset the list
+    // in our own drop-in, then reload again without it to restore other sources.
+    let reset = b"# Managed by openems\n[Resolve]\nDomains=\n".to_vec();
+    files.replace(&[(path.clone(), reset)])?;
+    let cleared = reload();
+    // Never leave an empty override just because the first reload failed.
+    ManagedFiles::verify(&files.load()?)?;
+    if ManagedFiles::current(path)?.is_some() {
+        std::fs::remove_file(path)?;
+    }
+    reload()?;
+    cleared?;
     std::fs::remove_file(&files.journal)?;
     Ok(())
 }
