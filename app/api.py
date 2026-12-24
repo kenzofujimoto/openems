@@ -675,7 +675,7 @@ def create_app(service: EmsService | None = None, saml_sp: SamlSp | None = None,
 
     def require_action_capabilities(body: Any, endpoint: Endpoint) -> None:
         if 'web-filter:actions' in required_tags(body):
-            missing = missing_tags(body, endpoint.host_tags)
+            missing = missing_tags(body, endpoint.host_tags, include_optional=False)
             if missing:
                 raise HTTPException(status_code=409, detail={
                     'message': 'agent does not support the required web policy actions', 'missing_capabilities': missing,
