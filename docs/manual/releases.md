@@ -18,9 +18,9 @@ O [PR #37](https://github.com/kenzofujimoto/openems/pull/37) integrou a revisão
 
 Uma alteração integrada à `main` pode aparecer nos guias antes do próximo pacote publicado. Confira a revisão do servidor se a tela diferir das capturas.
 
-## Candidato 1.1.0 e próximos marcos
+## Candidato 1.1.2 e próximos marcos
 
-O fluxo de empacotamento do candidato usa a versão de `app/__init__.py`. O valor `1.1.0` em um pacote identifica a revisão de referência do ciclo Windows. O aceite operacional e a autorização para distribuição exigem decisões separadas.
+O piloto do Windows usou um instalador interno 1.1.1. A candidata 1.1.2 permite atualizar esse piloto sem desinstalar o agente. Procure **OpenEMS Endpoint Agent** e o ícone Relay nos aplicativos instalados. Confira o cadastro, a versão da política e o acesso a sites permitidos e bloqueados após a atualização. O pacote 1.1.3 serve apenas para testes internos. Até concluir o aceite, use a versão publicada para downloads.
 
 | Meta | Escopo planejado |
 | --- | --- |

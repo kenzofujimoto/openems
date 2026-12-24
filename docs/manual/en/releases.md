@@ -18,9 +18,9 @@ For a fresh installation, follow the [Windows guide](windows.md). When upgrading
 
 A change merged into `main` may appear in these guides before the next release package. Check the server revision if your interface differs from the screenshots.
 
-## 1.1.0 candidate and upcoming milestones
+## 1.1.2 candidate and upcoming milestones
 
-The candidate packaging workflow reads its version from `app/__init__.py`. A package labeled `1.1.0` identifies the Windows cycle's reference version. Operational acceptance and distribution approval require separate decisions.
+The Windows pilot used an internal 1.1.1 installer. The 1.1.2 candidate advances the MSI version so that the pilot can upgrade in place. Look for **OpenEMS Endpoint Agent** and the Relay icon in Installed apps. Verify enrollment, the policy version and both allowed and blocked sites after an upgrade. The 1.1.3 upgrade fixture is for internal testing only. Use the published release for downloads until acceptance is complete.
 
 | Target | Planned scope |
 | --- | --- |

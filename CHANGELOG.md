@@ -4,6 +4,10 @@ Changes are grouped by release. Items under Unreleased describe repository chang
 
 ## Unreleased
 
+- Windows candidate 1.1.2 uses the Relay icon in Installed apps, the executable files and the notification area. The service identifier remains unchanged.
+- The panel uses slim scrollbars in light and dark themes and respects system high contrast.
+- Linux lab packages verify active DNS routing and clean up the managed route on stop.
+
 - English and Brazilian Portuguese console with searchable application and USB inventory tabs.
 - Per-group offline block pages with a preview and optional PNG. Agents without branding support retain their built-in page and receive web rules.
 

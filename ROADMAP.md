@@ -8,7 +8,7 @@ Work can proceed in parallel. Each milestone has its own release criteria. A pac
 
 Pick one task, check for an [existing issue](https://github.com/kenzofujimoto/openems/issues) and describe your test environment in a draft pull request. Keep logs and deployment details private.
 
-## v1.1.0 — Windows upgrade and group branding
+## v1.1.2 candidate — Windows upgrade and group branding
 
 - [ ] [**Verify upgrade from Windows 1.0.0**](https://github.com/kenzofujimoto/openems/issues/40)
 

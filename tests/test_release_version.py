@@ -151,6 +151,7 @@ def test_unix_version_is_read_as_data_without_importing_the_server(tmp_path):
     path.write_text('raise RuntimeError("must not execute")\n__version__ = "2.7.9"\n', encoding="utf-8")
     assert read_version(path) == "2.7.9"
 
+
 def test_candidate_guides_match_current_version():
     for name in ("docs/manual/en/releases.md", "docs/manual/releases.md", "ROADMAP.md"):
         assert __version__ in (ROOT / name).read_text(encoding="utf-8"), name
