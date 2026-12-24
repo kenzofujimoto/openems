@@ -511,7 +511,7 @@ fn reload_resolver(managed: bool) -> Result<()> {
 }
 
 #[cfg(any(target_os = "linux", all(unix, test)))]
-fn prepare_resolved_directory(directory: &Path) -> Result<()> {
+fn prepare_resolved_directory(directory: &Path, expected_uid: u32) -> Result<()> {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
     // The service umask is 0077. Only the new public directory may be widened.
@@ -521,9 +521,13 @@ fn prepare_resolved_directory(directory: &Path) -> Result<()> {
         Err(error) => return Err(error.into()),
     }
     let metadata = std::fs::symlink_metadata(directory)?;
-    if !metadata.is_dir() || metadata.mode() & 0o022 != 0 || metadata.mode() & 0o005 != 0o005 {
+    if !metadata.is_dir()
+        || metadata.uid() != expected_uid
+        || metadata.mode() & 0o022 != 0
+        || metadata.mode() & 0o005 != 0o005
+    {
         return Err(AgentError::Local(
-            "resolved configuration directory must be readable, traversable and protected".into(),
+            "resolved configuration directory must be root-owned, readable, traversable and protected".into(),
         ));
     }
     Ok(())
@@ -545,7 +549,7 @@ pub fn dns_prepare(config: &AgentConfig) -> Result<()> {
                 "an existing per-link root DNS route conflicts with the managed resolver".into(),
             ));
         }
-        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"))?;
+        prepare_resolved_directory(Path::new(DNS_DROPIN).parent().expect("fixed resolved directory"), 0)?;
         let upstreams = upstream_servers()?;
         let snapshot = upstreams.iter().map(|ip| format!("nameserver {ip}\n")).collect::<String>();
         atomic_write(&config.state_path.with_file_name("upstream-resolv.conf"), snapshot.as_bytes(), None, true)?;
@@ -648,7 +652,7 @@ pub fn apply_policy(body: &Value, state: &Path) -> Result<Vec<String>> {
         if apps_changed {
             command("fagenrules", &["--load"])?;
         }
-        return Ok(files.iter().map(|(path, _)| path.to_string_lossy().into_owned()).collect());
+        Ok(files.iter().map(|(path, _)| path.to_string_lossy().into_owned()).collect())
     }
     #[cfg(not(target_os = "linux"))]
     {
