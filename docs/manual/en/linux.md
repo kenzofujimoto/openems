@@ -41,7 +41,7 @@ resolvectl --version
 resolvectl domain
 ```
 
-DNS filtering requires `systemd-resolved` version 256 or later. The agent sends `SIGHUP` to reload the configuration on startup and cleanup. It creates `/etc/systemd/resolved.conf.d` with mode `0755` only when missing. Existing directory permissions stay unchanged. If the directory cannot be read and traversed by the resolver, stop and ask the administrator to review its permissions. Keep the private OpenEMS directories at `0700`.
+DNS filtering requires `systemd-resolved` version 256 or later. The agent sends `SIGHUP` to reload the configuration on startup and cleanup. It creates `/etc/systemd/resolved.conf.d` with mode `0755` only when missing. Existing directory permissions stay unchanged. The directory must be owned by `root` and deny write access to group and others. If the directory cannot be read and traversed by the resolver, stop and ask the administrator to review its permissions. Keep the private OpenEMS directories at `0700`.
 
 Verify that `systemd-resolved` is active, the system uses its normal stub resolver, and the agent can bind `127.0.0.1:53`. The resolver needs a non-loopback upstream. A per-link `~.` route, for example from a full-tunnel VPN, conflicts with the managed route. Stop if any prerequisite fails. NetworkManager-only DNS routing is unsupported.
 
