@@ -1,5 +1,7 @@
 # Lab capture guide — fixing the 8013 endpoint-channel payloads
 
+> **Historical lab notes.** The original [Portuguese protocol notes](../reference/SPEC-INTEROP.pt-BR.md) mark unknown fields with `[a capturar]`. Review [current implementation boundaries](../reference/SPEC-INTEROP.md) before using these observations. Keep lab credentials, captured data and private keys out of public reports.
+
 Goal: turn the `[a capturar]` items in [`SPEC-INTEROP.md`](../reference/SPEC-INTEROP.md)
 (exact register/refresh/keepalive/avatar/host_tags bodies, serialization,
 keepalive cadence, auth scheme, TLS pinning) into **observed facts**, then tighten

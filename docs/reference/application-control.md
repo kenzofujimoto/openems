@@ -1,6 +1,8 @@
 # F3 — execution and network control
 
-Approved continuation of roadmap-v2.md. Local checks never deploy App Control or firewall policies to the development host; enforcement acceptance requires a disposable Windows VM/Sandbox and explicit capability checks.
+> **Original F3 design.** For current procedures, see [application controls](../manual/en/aplicativos.md) and the [disposable VM guide](../vm-acceptance-guide.md). Verify results against the [acceptance matrix](../../ACCEPTANCE.md).
+
+Approved continuation of the [desktop roadmap](../history/plans/roadmap-v2.md). Local checks never deploy App Control or firewall policies to the development host; enforcement acceptance requires a disposable Windows VM/Sandbox and explicit capability checks.
 
 1. Add failing tests for execution selectors, safe paths, verified publishers, hash/sample matching, independent network rules and preserving unrelated policy; commit tests first.
 2. Implement `applications.rs`: installed/running inventory with path, SHA-256 and verified Authenticode publisher; resolve execution selectors to a local representative and refuse missing/unverified samples.

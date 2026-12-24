@@ -1,6 +1,8 @@
 # F4 — removable USB storage
 
-Approved continuation of roadmap-v2.md. Implementation and host verification never change real USB devices; destructive acceptance runs only in a disposable VM with USB passthrough. Windows Sandbox alone does not prove physical USB access.
+> **Original F4 design.** For current procedures, see [USB storage](../manual/en/usb.md) and the [disposable VM guide](../vm-acceptance-guide.md). Verify results against the [acceptance matrix](../../ACCEPTANCE.md).
+
+Approved continuation of the [desktop roadmap](../history/plans/roadmap-v2.md). Implementation and host verification never change real USB devices; destructive acceptance runs only in a disposable VM with USB passthrough. Windows Sandbox alone does not prove physical USB access.
 
 1. Add failing tests for `usb_control` validation, ordered AND selectors, default action, keyboard/mouse immunity, inventory history and reversible changes; commit before implementation.
 2. Implement `usb.rs`: normalized policy and inventory, first matching rule, deduplicated events, and a protected journal beside `state.json`.
