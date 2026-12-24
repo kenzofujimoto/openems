@@ -5,6 +5,8 @@ import http.client
 import json
 import os
 from pathlib import Path
+import re
+import socket
 import time
 
 from tests.test_agent_integration import live_server
@@ -27,6 +29,20 @@ def verify_baseline(package: Path) -> None:
     expected = candidate["packages"]["openems-agent.msi"]["sha256"]
     if candidate["version"] != "1.0.0" or hashlib.sha256(package.read_bytes()).hexdigest() != expected:
         raise ValueError("Unexpected Windows 1.0.0 MSI digest")
+
+
+def failure_stage(log: Path) -> str:
+    if not log.is_file():
+        return "unknown"
+    text = log.read_text(encoding="utf-16", errors="replace")
+    action = re.search(r"^Action ended [0-9: ]+: ([A-Za-z0-9_]+)\. Return value 3\.", text, re.MULTILINE)
+    return action[1] if action else "unknown"
+
+
+def install(package: Path, log: Path, *options: str) -> None:
+    code = msiexec("/i", str(package), *options, log=log)
+    if code:
+        raise RuntimeError(f"{log.stem} returned {code} during {failure_stage(log)}")
 
 
 def wait_until(condition, description: str) -> None:
@@ -70,8 +86,8 @@ def test_upgrade_keeps_enrollment_and_reloads_branding_offline(tmp_path):
             rules = {"web_filter": {"blocked": list(SITES)}}
             first = client.post(profile, json=rules)
             first.raise_for_status()
-            assert msiexec("/i", str(old), f"SERVER={origin}", f"INVITATION={INVITATION}",
-                           f"DEVID={DEVICE}", f"HOSTSFILE={hosts}", "BLOCKPAGE=1", log=tmp_path / "old.log") == 0
+            install(old, tmp_path / "old.log", f"SERVER={origin}", f"INVITATION={INVITATION}",
+                    f"DEVID={DEVICE}", f"HOSTSFILE={hosts}")
             installed = old
 
             def acknowledged(version):
@@ -86,7 +102,10 @@ def test_upgrade_keeps_enrollment_and_reloads_branding_offline(tmp_path):
                 "primary_color": "#123456", "secondary_color": "#087E72", "show_category": False,
             }})
             second.raise_for_status()
-            assert msiexec("/i", str(new), log=tmp_path / "upgrade.log") == 0
+            # Enable the HTTP listener on upgrade, after a successful basic installation.
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 80))
+            install(new, tmp_path / "upgrade.log", "BLOCKPAGE=1")
             installed = new
             wait_until(lambda: acknowledged(second.json()["version"]) and custom_page_visible(),
                        "The upgraded service did not display the published page")
