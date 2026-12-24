@@ -626,3 +626,58 @@ pub fn capability_tags() -> Vec<String> {
         Vec::new()
     }
 }
+
+#[cfg(test)]
+mod resolved_tests {
+    use super::*;
+
+    #[test]
+    fn requires_exclusive_global_dns_and_a_root_route() {
+        let dns = "Global: 127.0.0.1\nLink 2 (ens3): 192.0.2.10";
+        let domains = "Global: ~.\nLink 2 (ens3): lab.example";
+        assert!(route_matches(dns, domains, true));
+        assert!(!route_matches("Global: 127.0.0.1 192.0.2.10", domains, true));
+        assert!(!route_matches("Link 2 (ens3): 127.0.0.1", domains, true));
+        assert!(!route_matches(dns, "Global:\nLink 2 (ens3): ~.", true));
+        assert!(!route_matches(dns, "Global: ~.\nLink 2 (ens3): ~.", true));
+        assert!(!route_matches(dns, "Global:", false));
+        assert!(route_matches("Global:\nLink 2 (ens3): 192.0.2.10", "Global:", false));
+        assert!(!route_matches("", "", false));
+    }
+
+    #[test]
+    fn reload_requires_a_supported_resolver() {
+        assert!(supports_reload("systemd 256 (256.1)\n+PAM"));
+        assert!(supports_reload("systemd 257 (257.13-1~deb13u1)"));
+        assert!(!supports_reload("systemd 255 (255.1)"));
+        assert!(!supports_reload("unknown 257"));
+    }
+
+    #[test]
+    fn stop_signals_the_resolver_without_waiting_on_an_ordered_restart_job() {
+        let mut calls = vec![];
+        signal_reload(|name, args| {
+            calls.push(format!("{name} {}", args.join(" ")));
+            Ok(vec![])
+        }).unwrap();
+        assert_eq!(calls, ["systemctl kill --kill-whom=main --signal=HUP systemd-resolved.service"]);
+        assert!(signal_reload(|_, _| Err(invalid("not running"))).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn new_config_parent_is_public_but_existing_modes_and_symlinks_are_never_changed() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("resolved.conf.d");
+        prepare_resolved_directory(&path).unwrap();
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o755);
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(prepare_resolved_directory(&path).is_err());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
+        let alias = tmp.path().join("alias");
+        symlink(&path, &alias).unwrap();
+        assert!(prepare_resolved_directory(&alias).is_err());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o700);
+    }
+}
