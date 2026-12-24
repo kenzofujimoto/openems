@@ -114,8 +114,25 @@ fn flush_dns_with(run: impl Fn(&str, &[&str]) -> std::io::Result<std::process::O
     }
 }
 
-#[cfg(all(test, target_os = "linux"))]
-fn replace_labeled(path: &Path, data: &[u8], expected: &[u8], _label: impl Fn(&Path) -> Result<()>) -> Result<()> {
+#[cfg(target_os = "linux")]
+fn replace_labeled(path: &Path, data: &[u8], expected: &[u8], label: impl Fn(&Path) -> Result<()>) -> Result<()> {
+    crate::fsutil::replace_file(path, data, Some(expected), |temp| {
+        fs::set_permissions(temp, fs::metadata(path)?.permissions())?;
+        label(temp)
+    })
+}
+
+fn replace_hosts(path: &Path, data: &[u8], expected: &[u8]) -> Result<()> {
+    #[cfg(target_os = "linux")]
+    if is_system_hosts(path) && Path::new("/sys/fs/selinux/enforce").try_exists()? {
+        return replace_labeled(path, data, expected, |temp| {
+            let output = Command::new("/usr/bin/chcon").arg("--reference").arg(path).arg("--").arg(temp).output()?;
+            if !output.status.success() {
+                return Err(AgentError::Local("could not preserve the hosts file SELinux context".into()));
+            }
+            Ok(())
+        });
+    }
     atomic_write(path, data, Some(expected), false)
 }
 
@@ -128,11 +145,11 @@ fn write_hosts(path: &Path, previous: &[u8], updated: &[u8]) -> Result<bool> {
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
         Err(error) => return Err(error.into()),
     }
-    atomic_write(path, updated, Some(previous), false)?;
+    replace_hosts(path, updated, previous)?;
     if is_system_hosts(path)
         && let Err(error) = flush_dns()
     {
-        atomic_write(path, previous, Some(updated), false)?;
+        replace_hosts(path, previous, updated)?;
         return Err(error);
     }
     Ok(true)

@@ -28,7 +28,7 @@ pub fn atomic_write_protected(path: &Path, data: &[u8], protect: impl Fn(&Path) 
     replace_file(path, data, None, protect)
 }
 
-fn replace_file(
+pub(crate) fn replace_file(
     path: &Path,
     data: &[u8],
     expected: Option<&[u8]>,
