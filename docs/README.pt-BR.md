@@ -11,6 +11,8 @@ Código do manual · [English](manual/en/index.md) · [Português](manual/index.
 | Tarefa | English | Português |
 | --- | --- | --- |
 | Preparar um piloto no Windows e planejar a recuperação | [EN](local-windows-pilot.md) | [PT-BR](local-windows-pilot.pt-BR.md) |
+| Avaliar a instalação e a recuperação do Linux em VM | [EN](manual/en/linux.md) | [PT-BR](manual/linux.md) |
+| Avaliar o modo de compatibilidade em um Mac de laboratório | [EN](manual/en/macos.md) | [PT-BR](manual/macos.md) |
 | Testar USB e aplicativos em uma VM | [EN](vm-acceptance-guide.md) | [PT-BR](vm-acceptance-guide.pt-BR.md) |
 | Comparar resultados de navegador e VM na segunda máquina | [EN](second-machine-acceptance.md) | [PT-BR](second-machine-acceptance.pt-BR.md) |
 | Testar as ações web e o envio de eventos | [EN](web-filter-actions-acceptance.md) | [PT-BR](web-filter-actions-acceptance.pt-BR.md) |

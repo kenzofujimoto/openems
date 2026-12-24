@@ -9,6 +9,8 @@ SLUGS = {
     "index": "",
     "inicio": "quickstart",
     "windows": "install-windows",
+    "linux": "install-linux",
+    "macos": "install-macos",
     "grupos": "groups",
     "inventario": "inventory",
     "personalizacao": "branding",

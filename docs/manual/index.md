@@ -1,6 +1,6 @@
 # Gerencie seus dispositivos
 
-Cadastre uma máquina Windows, aplique uma política ao grupo de teste e confira o resultado no dispositivo e no servidor.
+Cadastre uma máquina Windows, aplique uma política ao grupo de teste e confira o resultado no dispositivo e no servidor. Para avaliar outras plataformas, use os roteiros de laboratório para [Linux](linux.md) e [macOS](macos.md).
 
 <div class="grid cards" markdown>
 
