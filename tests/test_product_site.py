@@ -23,3 +23,7 @@ def test_product_entry():
     assert "prefers-reduced-motion" in page.with_name("product.css").read_text(encoding="utf8")
     for readme in ("README.md", "README.pt-BR.md"):
         assert "github.io/openems/product/" in (ROOT / readme).read_text(encoding="utf8")
+
+def test_console_quickstart_uses_cloned_directory():
+    text = (ROOT / "README.md").read_text(encoding="utf8")
+    assert "git clone https://github.com/kenzofujimoto/openems.git\ncd openems/web" in text
