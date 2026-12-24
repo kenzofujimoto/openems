@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 MACHINES = {62: ("amd64", "x86_64"), 183: ("arm64", "aarch64")}
@@ -83,9 +83,15 @@ def deb(version: str, machine: int, agent: bytes, helper: bytes, output: Path) -
                "Description: Native endpoint policy agent with owned Linux integration\n")
     scripts = {name: (source(name), 0o755) for name in ("postinst", "prerm", "postrm")}
     controls = {"control": (control.encode(), 0o644), **scripts}
+    # dpkg unpacks entries in order and does not create missing parents.
+    files = payload(agent, helper)
+    for name in tuple(files):
+        for parent in PurePosixPath(name).parents:
+            if parent.parts:
+                files.setdefault(str(parent), (None, 0o755))
     target = output / f"openems-agent_{version}_{architecture}.deb"
     target.write_bytes(ar({"debian-binary": b"2.0\n", "control.tar.gz": archive(controls),
-                           "data.tar.gz": archive(payload(agent, helper))}))
+                           "data.tar.gz": archive(files)}))
     return target
 
 
