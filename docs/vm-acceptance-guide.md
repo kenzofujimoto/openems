@@ -1,137 +1,62 @@
-# Guia: VM descartável para aceite de USB e WDAC
+# Verify application and USB controls in a disposable Windows VM
 
-Como preparar uma VM Windows descartável e rodar os testes de controles USB/WDAC. A VM de 28–29/10/2026 foi apagada em 30/10; as evidências dessa VM continuam em `validation/vm-*` e `validation/windows-controls-vm-*`. As rodadas de novembro usam uma nova VM e preservam seus próprios recibos.
+[Português (Brasil)](vm-acceptance-guide.pt-BR.md) · [Documentation](README.md)
 
-## Estado vigente — 21/11/2026
+Use a disposable Windows guest with USB passthrough and a blank test drive. These tests change device policies, Code Integrity and firewall rules. **Never run the controls harness or its enforcement scripts on the physical host.** Windows Sandbox did not provide the required USB passthrough or Code Integrity in this lab.
 
-O par MSI congelado da fonte nativa `ec50572` passou no [catálogo, rodada18](../validation/catalog-vm-ec50572-acceptance-review-2026-11-06.json) e no [USB físico, rodada26](../validation/usb-vm-5354a16-run26-review-2026-11-08.json), ambos com **8/8 critérios**. O roteiro USB tem fonte `5354a16`; os bytes dos MSIs são os mesmos usados no catálogo: produção SHA-256 `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b85696d1ffb17e10cb358c38a`, próximo MSI `eba1fc2eed0964f6020849d1002e07416a044df84a0c6522b8187454a2cae112`. A remoção pelo MSI, os controles próprios ausentes e o canário físico pós-remoção foram verificados.
+See the [current acceptance matrix](../ACCEPTANCE.md) before choosing packages. The [Portuguese lab record](vm-acceptance-guide.pt-BR.md) preserves the historical VMware hardware, ISO hash, guest preparation, troubleshooting and receipts. Its October and November package hashes identify those runs only.
 
-| Aceite | Evidência e alcance |
-|---|---|
-| Catálogo `if_present`, hash/renomeado, rede, processo e hora real | Atual: 8/8, fonte nativa `ec50572`, rodada18 |
-| USB físico: exceção, bloqueio, somente leitura, evento e remoção | Atual: 8/8, mesmo par MSI, rodada26 |
-| Aplicativos, incluindo editor assinado e cópia renomeada | **10/10** na rodada 34, com remoção MSI verificada pelo código 0. [Recibo](../validation/windows-release-checkpoint-2026-11-17.json) |
-| Chrome/Firefox em Sandbox | **6/6**, TLS normal e comparação final exata das raízes. Executável extraído do MSI congelado, com política em loopback. [Rodada 79ac2a77](../validation/browser-trust-ec50572-final-2026-11-21.json) |
-| Sessão e upgrade/reboot real | [8/8 atuais aprovados](../validation/windows-session-ec50572-review-2026-11-09.json), par congelado e limpeza verificada |
-| Locais de rede | [8/8 atuais aprovados](../validation/windows-locations-ec50572-review-2026-11-09.json), seleção por sinais locais e reinícios offline |
-| CI e distribuição | 20 checks aprovados em `98e5295`. Assinatura e homologação de produção têm critérios próprios. [Recibo](../validation/windows-release-checkpoint-2026-11-17.json) |
+## Prepare a clean snapshot
 
-O catálogo comprovou regras por hash e a rodada 34 comprovou as regras por editor. O aceite de sessão confirmou o upgrade com o componente aberto e reboot real, além do hash dos dois MSIs. Os navegadores passaram na guarda final de raízes. Os relatórios antigos mantêm seus resultados e versões. Linux aguarda aceite operacional em VM. O macOS continua parcial e F9 está excluída. [Plano de fechamento](../windows-release-completion.md)
+1. Verify an official Microsoft Windows 11 x64 evaluation ISO against the publisher's SHA-256. The reference VM used 2 vCPUs, 4 GB RAM, 80 GB disk, NAT and virtual TPM. Keep the VM encryption password private.
+2. Disable automatic USB attachment. Install Windows and guest tools. Restart Windows and finish setup and pending updates.
+3. Expose only an empty writable results directory called `OpenEMSResults`. Never share the checkout, credentials or `.env`. Use a fresh directory for each run.
+4. Verify guest model, hypervisor, `C:\Windows\System32\CiTool.exe`, no pending reboot and no installed OpenEMS agent. Capture `clean-preflight-before-controls` after setup exits. Confirm the current VM identity before reverting. Preserve any evidence from previous runs first.
 
-## Reproduzir o baseline TLS dos navegadores
+## Prepare inputs
 
-Na rodada 79ac2a77, os guests de controle e candidato fizeram requisições HTTPS normais a `https://valid.r1.roots.globalsign.com/` e `https://identrust-commercial-ov-valid.identrustssl.com/`, antes de iniciar o agente e registrar o baseline. O Windows materializou GlobalSign R1 e IdenTrust Commercial Root CA 1, passando de 20 para 22 raízes. Essa preparação não importa certificados nem desabilita a validação TLS.
-
-Registre LocalMachine e CurrentUser na mesma conta e sessão interativa nas fases baseline, ready, after_chrome, after_firefox, before_removal e after_removal. A prontidão deve identificar a raiz própria; após sua remoção, os dois conjuntos precisam ser exatamente iguais aos respectivos baselines. Na rodada final foram 22 → 23 → 22. As duas leituras podem refletir raízes herdadas da máquina; elas não provam gravações independentes em cada repositório.
-
-Preserve as rodadas reprovadas e seus diagnósticos. A atribuição anterior identificou gravações do CryptSvc e da sonda PowerShell, mas a captura CAPI2 não confirmou o gatilho original. A rodada de navegador usa o executável extraído com fixture de política; instalação e remoção MSI têm evidências próprias nos outros aceites.
-
-## Por que VM e não o PC físico
-
-- USB e WDAC alteram o Windows de verdade (políticas Code Integrity, classes de dispositivo, firewall). **Nunca rode `test-controls-sandbox.ps1` no Windows físico.**
-- O Windows Sandbox não repassa pendrive USB e não tem Code Integrity funcional (`0x80073BC3`).
-- Windows Home não tem CiTool, então WDAC não roda nele (o agente pula as regras `if_present` e recusa as obrigatórias com `unsupported`).
-
-## Versões históricas usadas em 28–29/10/2026
-
-| Item | Valor |
-|---|---|
-| Hipervisor | VMware Workstation 26.0.1 build-25688693 |
-| ISO | `26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso` (Windows 11 Enterprise Evaluation, baixada de microsoft.com) |
-| SHA-256 da ISO | `BC3F24086EBADC94489066B5AD78089E2CF5C3491E90E790BB81A2B199C10E38` (8.225.329.152 bytes) |
-| Guest efetivo | Windows 11 Enterprise Evaluation 10.0.26300 (a marca d'água mostrava 26100; vale o que o preflight reportar) |
-| VMware Tools | 13349 |
-| Hardware | 2 vCPU, 4096 MiB, disco 80 GiB, rede NAT, TPM virtual (exige criptografia da VM) |
-| Pendrive de teste | `PENMACK`, Generic Flash Disk, VID `058F`, PID `6387`, 4 GB, sem dados importantes |
-| Host | Windows 11 Home 26300, Docker parado durante os testes para liberar RAM |
-
-Requisitos do guest: CiTool e ConfigCI presentes (Windows 11 22H2+). Remover política unsigned sem reboot exige 24H2 ou posterior.
-
-## 1. Criar a VM
-
-1. Baixe a ISO de avaliação no site da Microsoft e confira o SHA-256 (`Get-FileHash -Algorithm SHA256`). Não use ISO de terceiros.
-2. Nova VM no VMware: Windows 11 x64, 2 vCPU, 4 GB, 80 GB, NAT. Adicione TPM virtual; o VMware pede uma senha de criptografia. **Quem guarda essa senha é você**; o agente de código nunca deve pedir nem registrar a senha.
-3. Se o boot falhar com `No PCIe slot available for SCSI0`, desligue a VM e acrescente as pontes PCI/PCIe padrão no `.vmx` (`pciBridge0.present = "TRUE"`, `pciBridge4.present = "TRUE"`, `pciBridge4.virtualDev = "pcieRootPort"`, `pciBridge4.functions = "8"`, repetindo para 5, 6 e 7).
-4. Em USB, deixe a conexão automática **desligada**: o pendrive é conectado manualmente só na hora do teste.
-5. Instale o Windows (conta local), instale o VMware Tools e reinicie.
-6. Crie uma pasta compartilhada **só para resultados** (`OpenEMSResults`, leitura/escrita) apontando para uma pasta vazia do host. Não compartilhe o repositório nem `.env`.
-7. Rode um preflight no guest (PowerShell elevado) e confira: modelo `VMware20,1`, hipervisor presente, `C:\Windows\System32\CiTool.exe` presente, sem reboot pendente, sem agente OpenEMS instalado.
-8. Desligue o Windows Setup se ele estiver aberto e só então tire o snapshot **`clean-preflight-before-controls`**. Um snapshot tirado com o Setup aberto não é limpo; esse problema ocorreu no UID1 da VM antiga de outubro. Confira a identidade e o preflight da VM atual em vez de assumir que os UIDs são reutilizáveis entre VMs.
-
-## 2. Preparar o pacote no host
-
-No repositório, com o código nativo commitado (o script recusa fontes sujas):
+From a clean checkout on the build host with C++ Build Tools and the native toolchain installed, run the packaging step for a new candidate.
 
 ```powershell
 .venv\Scripts\python.exe tools\build_final_acceptance.py
 ```
 
-Isso compila o release, gera o par de MSIs (atual + upgrade) e copia os mesmos bytes para `.venv/sandbox-acceptance/{usb,applications}-input`, com manifesto de commit e SHA-256. Os launchers recusam arquivos alterados. Uma nova compilação exige novos recibos e aceites para esses bytes. Para fechar a candidata congelada `ec50572`, preserve o par já verificado e gere entradas isoladas com o roteiro e manifesto atuais; registre separadamente a proveniência nativa e a do roteiro.
+This prepares the production and upgrade MSIs, manifests and input directories in `.venv/sandbox-acceptance/`. A rebuild needs its own acceptance. If validating a frozen candidate, retain its verified MSI bytes and record both the native source and harness revisions. Verify embedded scripts, build inputs and all digests.
 
-Para levar as entradas à VM, gere uma ISO só com `usb-input`, `applications-input` e um `RECEIPT` (sem segredos) e monte-a no CD da VM com "Connected". Uma ISO só de leitura impede que o guest altere a entrada. Na rodada original isso foi feito por um script local não versionado; qualquer gerador ISO 9660/Joliet serve (por exemplo, `IMAPI2FS` via PowerShell ou `oscdimg` do Windows ADK). Registre o SHA-256 da ISO.
+Create a read-only ISO with the appropriate `applications-input` or `usb-input` folder and a sanitized receipt. Record its SHA-256. Attach it to the guest and verify the drive letter.
 
-O MSI de teste precisa corresponder à **fonte nativa e ao SHA-256** declarados no aceite. Quando só o roteiro/documentação mudar, o recibo deve distinguir sua revisão da origem do MSI congelado, verificando também scripts incorporados e demais entradas do build nativo. Para o Rust compilar no host, é preciso o Visual Studio Build Tools com o componente C++ (`link.exe`); sem ele, `cargo` falha com `linker link.exe not found`.
+## Run one scenario per guest
 
-## 3. Rodar os testes dentro da VM
-
-Antes de cada rodada: **restaure o snapshot `clean-preflight-before-controls`**, monte a ISO da rodada e ligue a VM. Uma rodada por snapshot limpo; nunca repita no mesmo guest.
-
-Dentro da VM, PowerShell **como administrador**:
+Restore the clean snapshot and repeat the preflight before **each** run. Only attest the disposable marker after checking the guest and input. Inside the guest, open elevated PowerShell. Replace `D:` if the ISO mounted elsewhere.
 
 ```powershell
-New-Item -ItemType Directory -Force C:\openems-input, C:\openems-results | Out-Null
-Copy-Item D:\applications-input\* C:\openems-input -Recurse -Force   # D: = CD da ISO
-Set-Content -LiteralPath C:\openems-disposable-vm.txt -Value 'OPENEMS DISPOSABLE USB ACCEPTANCE' -Encoding ASCII
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\openems-input\test-controls-sandbox.ps1 -Kind Applications -DisposableVm -OutputDirectory C:\openems-results
+$ErrorActionPreference = 'Stop'
+if ((Get-CimInstance Win32_ComputerSystem).Model -notlike 'VMware*') { throw 'Check the lab VM' }
+New-Item -ItemType Directory C:\openems-input, C:\openems-results | Out-Null
+Copy-Item D:\applications-input\* C:\openems-input -Recurse
+New-Item -ItemType File -Path C:\openems-disposable-vm.txt -Value 'OPENEMS DISPOSABLE USB ACCEPTANCE'
+powershell.exe -NoProfile -File C:\openems-input\test-controls-sandbox.ps1 -Kind Applications -DisposableVm -OutputDirectory C:\openems-results
 ```
 
-Para USB, restaure o snapshot de novo, copie `usb-input`, conecte o pendrive de teste à VM (VM > Removable Devices > Connect), confira a letra e rode:
+For USB, repeat preparation from the clean snapshot using `usb-input` in place of `applications-input`. Attach the disposable drive to the guest manually and verify its identity and letter. Replace the **last** line above with the command below. Use `E:` only if that is the confirmed removable test drive.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\openems-input\test-controls-sandbox.ps1 -Kind USB -DisposableVm -PhysicalDrive E: -OutputDirectory C:\openems-results
+powershell.exe -NoProfile -File C:\openems-input\test-controls-sandbox.ps1 -Kind USB -DisposableVm -PhysicalDrive E: -OutputDirectory C:\openems-results
 ```
 
-O roteiro confere hipervisor, modelo virtual e o arquivo de atestação, recusa disco de boot/sistema e só cria/remove o próprio arquivo canário. Reinsira o pendrive quando o roteiro pedir.
+If guest policy prevents launching the verified harness, use your approved lab launch procedure. Leave host protections intact. The harness checks virtualization, attestation and drive eligibility. Follow its physical reinsertion prompts. Copy the output from `C:\openems-results` to `\\vmware-host\Shared Folders\OpenEMSResults` before reverting.
 
-Ao terminar, copie `C:\openems-results\*` para a pasta compartilhada `\\vmware-host\Shared Folders\OpenEMSResults\`.
+## Decide whether the run passed
 
-## 4. Critério de aprovação
+- Require `passed: true`, no cleanup errors, no timeouts and no remaining service. Missing capabilities, a rejected ACK or a pending reboot are incomplete results.
+- **Applications** must report hashes, enforce executable-specific networking while the control copy connects and prevent first writes by both original and renamed binaries. Test hash and guest-only signed publisher controls. Verify release and preservation of unrelated policies.
+- **USB** must honor the VID/PID/serial exception, block the correct instance and allow reads while denying writes under read-only policy. Verify the server event, release and physical canary after removal.
+- **Catalog** must acknowledge absent optional applications, enforce present ones and remove the managed policy when none remain. Verify the hourly `optional_checked_at` check after installing a missing app. Check both network denial and process termination. See the [recorded catalog run](../validation/catalog-vm-ec50572-acceptance-review-2026-11-06.json).
 
-- `passed: true` no `*-result.json`, sem `cleanup_errors`, sem tempo esgotado e sem serviço OpenEMS instalado ao final.
-- Applications: inventário com hash, rede bloqueada por executável (a cópia de controle conecta), WDAC recusa o original e a cópia renomeada (por hash e por editor de teste exclusivo do guest) **antes** do primeiro arquivo escrito, liberação e remoção preservando políticas anteriores.
-- USB: exceção por VID/PID/serial, bloqueio por instância, leitura sim e escrita não em somente leitura, evento no servidor, liberação e remoção.
-- Ausência de recurso, ACK recusado ou reboot pendente **não são aprovação**.
+Keep the original reports private. Publish sanitized receipts with the run date, source revisions and MSI digests. Confirm release ACK and normal MSI removal with code 0, no agent, watchdog, managed NRPT rules or policies, then power down the guest. Preserve failed runs for diagnosis.
 
-Preserve os JSONs originais em `validation/` com a data (`vm-applications-<rodada>-result-AAAA-MM-DD.json`) e registre a rodada em `ACCEPTANCE.md` e `HANDOFF.md`.
+## Browser trust baseline
 
-## 5. Catálogo de aplicativos (`if_present`) — aprovado no par atual
+In the [recorded Chrome and Firefox run](../validation/browser-trust-ec50572-final-2026-11-21.json), control and candidate guests performed ordinary HTTPS requests to `valid.r1.roots.globalsign.com` and `identrust-commercial-ov-valid.identrustssl.com` before baseline collection. Windows populated two additional trusted roots. TLS verification stayed enabled throughout.
 
-As regras geradas pelo catálogo (`catalog-*`, `if_present: true`) passaram na [rodada18 de 06/11/2026](../validation/catalog-vm-ec50572-acceptance-review-2026-11-06.json). A rodada comprovou os critérios abaixo, além da liberação e limpeza, com 3.609,187 segundos monotônicos de rechecagem. Uma nova implementação nativa exige reavaliar o alcance desse aceite. Para reproduzi-lo numa VM limpa:
-
-1. Regra `if_present` de um app **ausente** é ignorada sem falhar o ACK.
-2. Regra de um app **presente** é aplicada e bloqueia a execução.
-3. Com todas as regras ausentes, a política OpenEMS é removida.
-4. A revalidação de hora em hora (`optional_checked_at`) aplica a regra depois que o app aparece.
-5. "Bloquear rede" do catálogo cria a regra de firewall por executável, e "Bloquear" encerra o processo.
-
-## 6. Instruções para o agente de código
-
-Cole isto no início da sessão de quem for conduzir o teste (Claude Code, Codex etc.):
-
-> Você vai conduzir um aceite Windows do OpenEMS numa VM descartável. Siga `docs/vm-acceptance-guide.md` e `ACCEPTANCE.md`.
->
-> - Nunca rode `test-controls-sandbox.ps1`, `agent-usb.ps1` ou `agent-applications.ps1` no Windows físico, nem a suíte que os invoca de verdade. No host, só testes unitários e de contrato.
-> - Não afrouxe critérios, prazos de ACK (90 s) nem timeouts para fazer passar. Falhou: preserve o JSON, diagnostique, corrija com TDD (teste vermelho commitado antes) e faça uma nova rodada num snapshot limpo.
-> - Não altere TLS, antivírus, Defender ou configurações de segurança do host.
-> - Não peça nem registre a senha de criptografia da VM, o `.env` ou chaves. Leia segredos só dentro de comandos, sem imprimir.
-> - O operador humano faz o UAC e os cliques dentro da VM. Prepare atalhos `.lnk` numerados na pasta compartilhada (`NN - <ação> as administrator.lnk`) e diga exatamente qual executar.
-> - Antes de descartar o guest, confirme remoção normal do agente (liberação com ACK e `msiexec /x` com código 0) e ausência de serviço, watchdog, NRPT e políticas OpenEMS.
-> - Commits de evidência usam `docs(acceptance): ... [skip ci]`; correções seguem conventional commits com `Co-Authored-By`.
-> - Registre cada rodada no topo de `HANDOFF.md` com o commit, o SHA-256 do MSI e o link do JSON.
-
-## 7. Limpeza
-
-1. Confirme a remoção normal do agente no guest e copie os resultados.
-2. Desligue a VM, feche o VMware e apague a pasta da VM (ela ocupa ~45 GB com snapshots).
-3. Remova a VM da biblioteca do VMware (Remove from Library).
-4. Apague a ISO de entrada e os pacotes de `.venv/` que não forem mais usados.
+Read LocalMachine and CurrentUser from the same account and session at baseline, ready, after Chrome, after Firefox, before removal and after removal. Identify the agent's root at readiness. Require exact equality of each final root set with its own baseline. The observed count changed from 22 to 23 and back to 22. Matching counts alone cannot establish matching identities. This browser run used the extracted executable with a loopback policy fixture. See the [separate uninstall and reboot evidence](../validation/windows-session-ec50572-review-2026-11-09.json).

@@ -1,3 +1,17 @@
+# Security policy
+
+## Report a vulnerability
+
+Use [GitHub private vulnerability reporting](https://github.com/kenzofujimoto/openems-server/security/advisories/new). Do not file a public issue. Include the affected component, version or revision, reproducible steps and expected impact. Use test accounts and devices. Remove real personal data, credentials, enrollment tokens and private keys.
+
+We aim to acknowledge reports within three business days, provide an initial severity assessment within seven days, and address high or critical issues as soon as possible. Advisories accompany fixes. Good-faith research that respects third-party data, avoids denial of service and allows time for remediation is welcome under the policy below.
+
+## Supported versions and scope
+
+Fixes target `main`. Match the MSI or DEB build to the revision and SHA-256 digest in the acceptance manifest. Out of scope are attacks that already require local administrator compromise, unverified scanner output and accepted missing headers listed in [accepted findings](security/accepted-findings.json). See [security tooling](docs/security-tooling.md) for checks and exceptions.
+
+---
+
 # Política de segurança
 
 ## Versões suportadas

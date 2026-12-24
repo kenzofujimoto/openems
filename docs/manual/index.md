@@ -1,6 +1,6 @@
-# Guia de administração
+# Gerencie seus dispositivos
 
-O OpenEMS distribui políticas a dispositivos por grupo. Use este guia para cadastrar um Windows, testar um bloqueio e confirmar o resultado no agente e no servidor.
+Cadastre uma máquina Windows, aplique uma política ao grupo de teste e confira o resultado no dispositivo e no servidor.
 
 <div class="grid cards" markdown>
 
@@ -43,7 +43,8 @@ O OpenEMS distribui políticas a dispositivos por grupo. Use este guia para cada
 | Componente | Escopo deste guia |
 | --- | --- |
 | Agente Windows **1.0.0 x64** | Versão estável de referência. O piloto cobriu Windows 11 Pro e a VM usou Enterprise Evaluation. O MSI está sem assinatura de distribuição. |
-| Console em prévia | Os menus e as capturas seguem a branch `feature/ems-console`. Alguns comandos podem estar em outro lugar ou ausentes no painel da versão estável. |
+| Console da `main` | Os menus e as capturas refletem as mudanças integradas pelo [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37). A versão do MSI identifica o agente. O servidor e o console podem ter versões diferentes. |
+| Prévia em desenvolvimento | As páginas de [personalização](personalizacao.md) e [inventário](inventario.md) identificam os recursos em desenvolvimento na branch `feature/international-console`. |
 | Exemplos de teste | Os exercícios adaptam cenários de homologação. Uma captura do simulador ilustra o procedimento e usa dados fictícios. Para validar a aplicação, repita o teste no seu ambiente. |
 
 Consulte os [pacotes publicados](https://github.com/kenzofujimoto/openems-server/releases) e a [matriz de aceite](https://github.com/kenzofujimoto/openems-server/blob/main/ACCEPTANCE.md) antes de escolher uma versão.
@@ -52,6 +53,7 @@ Consulte os [pacotes publicados](https://github.com/kenzofujimoto/openems-server
 
 - [Testar uma categoria por horário](categorias.md) ou [bloquear o YouTube e testar exceções](youtube.md).
 - [Bloquear um aplicativo por hash](aplicativos.md) ou [testar um pendrive em modo de leitura](usb.md).
-- [Consultar a API e simular uma automação](api.md).
+- [Consultar a API e simular uma automação](api.md) ou [contribuir com o projeto](contribuicao.md).
+- [Preparar o ambiente de desenvolvimento](desenvolvimento.md) ou [consultar as notas de versão](releases.md).
 
 Use a busca para localizar termos como `ACK`, `convite` ou `googlevideo.com`. Para guardar um procedimento, abra a página e use **Ctrl+P** para imprimir ou salvar em PDF com as legendas.

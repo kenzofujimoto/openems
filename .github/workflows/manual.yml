@@ -3,9 +3,9 @@ name: Administration guide
 on:
   push:
     branches: [main]
-    paths: ['docs/manual/**', 'mkdocs.yml', 'requirements-docs.txt', '.github/workflows/manual.yml']
+    paths: ['docs/manual/**', 'docs/theme/**', 'docs/guide_routes.py', 'mkdocs.yml', 'requirements-docs.txt', '.github/workflows/manual.yml']
   pull_request:
-    paths: ['docs/manual/**', 'mkdocs.yml', 'requirements-docs.txt', '.github/workflows/manual.yml']
+    paths: ['docs/manual/**', 'docs/theme/**', 'docs/guide_routes.py', 'mkdocs.yml', 'requirements-docs.txt', '.github/workflows/manual.yml']
 
 permissions:
   contents: read

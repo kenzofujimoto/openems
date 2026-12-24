@@ -4,7 +4,7 @@ Para explorar os menus, use a simulação. Para cadastrar um dispositivo ou veri
 
 ## Explorar com dados fictícios
 
-Na prévia do console, instale Node.js 24 com npm e execute no terminal do projeto.
+Instale Node.js 24 com npm e execute os comandos no terminal do projeto.
 
 ```bash
 cd web
@@ -18,6 +18,10 @@ Abra o endereço que o Vite exibir com o caminho `/panel/`. Confira a indicaçã
 ![Visão geral do console com o resumo de dispositivos e a cobertura das políticas](images/overview.png)
 <figcaption>Visão geral · Dados fictícios. Use a cobertura para identificar quantas máquinas confirmaram a política.</figcaption>
 </figure>
+
+## Mudar o idioma do console
+
+Na prévia em desenvolvimento na branch `feature/international-console`, abra **Idioma** no cabeçalho e escolha **English** ou **Português (BR)**. O navegador armazena a preferência localmente. Se o armazenamento estiver indisponível, a escolha vale para a sessão atual. O seletor de idioma do manual é independente do console.
 
 ## Iniciar um servidor de laboratório
 

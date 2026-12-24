@@ -1,6 +1,6 @@
 # Web action contract
 
-This is an OpenEMS extension, separate from the observed interoperability protocol in `SPEC-INTEROP.md`. The approved behavior and acceptance matrix are in [the plan](web-filter-actions-plan.md) and [the acceptance guide](web-filter-actions-acceptance.md).
+This is an OpenEMS extension, separate from the observed interoperability protocol in `SPEC-INTEROP.md`. The approved behavior and acceptance matrix are in [the plan](history/plans/web-filter-actions-plan.md) and [the acceptance guide](web-filter-actions-acceptance.md).
 
 ## Policy
 

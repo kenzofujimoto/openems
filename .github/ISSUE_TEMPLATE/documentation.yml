@@ -1,0 +1,27 @@
+name: Improve the documentation
+description: Improve the documentation for OpenEMS.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep credentials, customer data and private logs out of public issues.
+        [Report a security issue privately](https://github.com/kenzofujimoto/openems-server/security/advisories/new).
+  - type: textarea
+    id: field-1
+    attributes:
+      label: Page URL and language
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Incorrect or missing step
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: Suggested correction
+    validations:
+      required: false

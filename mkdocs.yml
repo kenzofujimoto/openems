@@ -1,40 +1,19 @@
 site_name: OpenEMS
-site_description: Guia de administração do OpenEMS em português. Instalação no Windows, políticas por grupo, testes e recuperação.
+site_description: Windows endpoint management for administrators and developers
 site_url: https://kenzofujimoto.github.io/openems-server/
 repo_url: https://github.com/kenzofujimoto/openems-server
-repo_name: kenzofujimoto/openems-server
 docs_dir: docs/manual
 theme:
   name: material
-  language: pt-BR
+  custom_dir: docs/theme
   font: false
-  icon:
-    logo: material/shield-check-outline
-    repo: fontawesome/brands/github
-  palette:
-    - scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Usar tema escuro
-    - scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-sunny
-        name: Usar tema claro
-  features:
-    - navigation.sections
-    - navigation.expand
-    - navigation.footer
-    - navigation.top
-    - search.highlight
-    - search.suggest
-    - content.code.copy
+  language: en
+  static_templates: []
+hooks:
+  - docs/guide_routes.py
 plugins:
   - search:
-      lang: pt
+      lang: [en, pt]
 markdown_extensions:
   - admonition
   - attr_list
@@ -45,21 +24,50 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
-extra_css:
-  - stylesheets/manual.css
 nav:
-  - Guia de administração: index.md
-  - Primeiros passos:
-      - Abrir o console: inicio.md
-      - Preparar grupos e dispositivos: grupos.md
-      - Instalar o agente Windows: windows.md
-  - Filtro web:
-      - Bloquear um domínio: dominios.md
-      - Testar categorias e horários: categorias.md
-      - Bloquear ou liberar o YouTube: youtube.md
-  - Controles do Windows:
-      - Restringir aplicativos: aplicativos.md
-      - Controlar armazenamento USB: usb.md
-  - Operação:
-      - Diagnosticar e reverter: diagnostico.md
-      - Consultar a API e automatizar: api.md
+  - English:
+      - Overview:
+          - Documentation: en/index.md
+      - Get started:
+          - Quickstart: en/inicio.md
+          - Install on Windows: en/windows.md
+      - Administration:
+          - Groups & devices: en/grupos.md
+          - Inventory: en/inventario.md
+          - Block page: en/personalizacao.md
+      - Security policies:
+          - Web filtering: en/dominios.md
+          - Categories & schedules: en/categorias.md
+          - YouTube walkthrough: en/youtube.md
+          - Applications: en/aplicativos.md
+          - USB storage: en/usb.md
+      - Operations:
+          - Troubleshooting: en/diagnostico.md
+          - API & automation: en/api.md
+      - Project:
+          - Development: en/desenvolvimento.md
+          - Contributing: en/contribuicao.md
+          - Release notes: en/releases.md
+  - Português:
+      - Visão geral:
+          - Documentação: index.md
+      - Primeiros passos:
+          - Início rápido: inicio.md
+          - Instalar no Windows: windows.md
+      - Administração:
+          - Grupos e dispositivos: grupos.md
+          - Inventário: inventario.md
+          - Página de bloqueio: personalizacao.md
+      - Políticas de segurança:
+          - Filtro web: dominios.md
+          - Categorias e horários: categorias.md
+          - Teste do YouTube: youtube.md
+          - Aplicativos: aplicativos.md
+          - Armazenamento USB: usb.md
+      - Operação:
+          - Diagnóstico: diagnostico.md
+          - API e automação: api.md
+      - Projeto:
+          - Desenvolvimento: desenvolvimento.md
+          - Como contribuir: contribuicao.md
+          - Notas de versão: releases.md
