@@ -57,6 +57,26 @@ describe("console languages", () => {
     expect(screen.getByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
   });
 
+  it("retains the active policy tab and its inputs when changing language", async () => {
+    const user = userEvent.setup();
+    renderApp("/policies/web");
+    await user.type(await screen.findByRole("searchbox", { name: "Search domains" }), "example.com");
+    await user.click(screen.getByRole("tab", { name: "Schedules" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt-BR");
+    expect(screen.getByRole("tab", { name: "Horários" })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("tab", { name: "Domínios" }));
+    expect(screen.getByRole("searchbox", { name: "Buscar domínio" })).toHaveValue("example.com");
+  });
+
+  it("keeps the selected device detail tab and the device identity intact", async () => {
+    const user = userEvent.setup();
+    renderApp("/endpoints/RSM-SP-001");
+    await user.click(await screen.findByRole("tab", { name: "Policy" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt-BR");
+    expect(screen.getByRole("tab", { name: "Política" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/RSM-SP-001 · grupo/)).toBeInTheDocument();
+  });
+
   it("translates retry actions and failure explanations", async () => {
     server.use(http.get("*/api/v1/auth/session", () => HttpResponse.error()));
     renderApp();
