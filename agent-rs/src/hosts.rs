@@ -114,6 +114,11 @@ fn flush_dns_with(run: impl Fn(&str, &[&str]) -> std::io::Result<std::process::O
     }
 }
 
+#[cfg(all(test, target_os = "linux"))]
+fn replace_labeled(path: &Path, data: &[u8], expected: &[u8], _label: impl Fn(&Path) -> Result<()>) -> Result<()> {
+    atomic_write(path, data, Some(expected), false)
+}
+
 fn write_hosts(path: &Path, previous: &[u8], updated: &[u8]) -> Result<bool> {
     if previous == updated {
         return Ok(false);
@@ -205,6 +210,48 @@ mod tests {
             });
             assert_eq!(result.is_ok(), expected, "exit={code}, state={state}");
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosts_label_is_copied_before_writing_and_on_rollback() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hosts");
+        fs::write(&path, b"before").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o640)).unwrap();
+        for (old, new) in [("before", "after"), ("after", "before")] {
+            let called = std::cell::Cell::new(false);
+            replace_labeled(&path, new.as_bytes(), old.as_bytes(), |temp| {
+                assert_ne!(temp, path);
+                assert_eq!(fs::metadata(temp)?.len(), 0);
+                called.set(true);
+                Ok(())
+            })
+            .unwrap();
+            assert!(called.get());
+            assert_eq!(fs::read_to_string(&path).unwrap(), new);
+            assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o640);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosts_label_failure_or_concurrent_change_prevents_replacement() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hosts");
+        fs::write(&path, b"old").unwrap();
+        let result = replace_labeled(&path, b"new", b"old", |_| Err(AgentError::Local("label denied".into())));
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"old");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        let result = replace_labeled(&path, b"new", b"old", |_| {
+            fs::write(&path, b"external")?;
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"external");
     }
 
     fn domains(values: &[&str]) -> WebRules {
