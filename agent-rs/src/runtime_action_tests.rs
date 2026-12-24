@@ -201,3 +201,17 @@ fn already_enrolled_agent_drops_a_leftover_invitation_at_start() {
     let _restarted = Runtime::new(cfg, Arc::new(|_| {}), Arc::new(StopSignal::default())).unwrap();
     assert!(!std::fs::read_to_string(&path).unwrap().contains("leftover-invitation"));
 }
+
+#[test]
+fn block_page_capability_requires_an_active_listener() {
+    let (_dir, runtime) = network_runtime();
+    let assignment = action_assignment(json!({}));
+    let mut cfg = runtime.cfg.clone();
+    let reports =
+        |cfg: &AgentConfig| host_tags(cfg, &assignment, &Enforcement::default()).contains(&"block-page:v1".to_owned());
+    assert!(!reports(&cfg));
+    cfg.block_page = true;
+    assert!(reports(&cfg));
+    cfg.dry_run = true;
+    assert!(!reports(&cfg));
+}

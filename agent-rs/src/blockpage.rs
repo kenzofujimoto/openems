@@ -124,8 +124,11 @@ mod tests {
     #[test]
     fn page_is_branded_offline_and_escapes_hosts() {
         let page = render("<script>alert(1)</script>", None);
-        assert!(page.contains("Acesso bloqueado") && page.contains("#009cde") && page.contains("Prelo"));
-        assert!(page.contains("data:image/png;base64,iVBORw0KGgo"));
+        assert!(page.contains("Access blocked") && page.contains("#087e72") && page.contains("#13b89b"));
+        assert!(page.contains("<footer>OpenEMS</footer>") && page.contains("<header><svg"));
+        assert!(page.contains("Your organization has blocked access to this site."));
+        assert!(page.contains("Contact your IT team if you need access."));
+        assert!(!page.contains("RSM"));
         assert!(page.contains("&lt;script&gt;") && !page.contains("<script>"));
         assert!(!page.contains("http://") && !page.contains("https://"));
     }
