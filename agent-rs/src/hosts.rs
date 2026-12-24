@@ -83,6 +83,10 @@ fn is_system_hosts(path: &Path) -> bool {
 }
 
 pub fn flush_dns() -> Result<()> {
+    flush_dns_with(|program, args| Command::new(program).args(args).output())
+}
+
+fn flush_dns_with(run: impl Fn(&str, &[&str]) -> std::io::Result<std::process::Output>) -> Result<()> {
     let command = if cfg!(windows) {
         Some(("ipconfig", vec!["/flushdns"]))
     } else if cfg!(target_os = "macos") {
@@ -91,13 +95,45 @@ pub fn flush_dns() -> Result<()> {
         Some(("resolvectl", vec!["flush-caches"]))
     };
     let Some((program, args)) = command else { return Ok(()) };
-    match Command::new(program).args(&args).output() {
+    match run(program, &args) {
         Ok(output) if output.status.success() => Ok(()),
+        // Some hosts-mode installations ship resolvectl without running resolved.
+        #[cfg(target_os = "linux")]
+        Ok(_) => {
+            let state = run("systemctl", &["show", "systemd-resolved.service", "-p", "ActiveState", "--value"])?;
+            if state.status.success() && state.stdout.trim_ascii() == b"inactive" {
+                return Ok(());
+            }
+            Err(AgentError::Local("DNS cache flush failed".into()))
+        }
+        #[cfg(not(target_os = "linux"))]
         Ok(_) => Err(AgentError::Local("DNS cache flush failed".into())),
         // Linux without systemd-resolved has no cache to flush.
         Err(error) if error.kind() == std::io::ErrorKind::NotFound && !cfg!(windows) => Ok(()),
         Err(error) => Err(error.into()),
     }
+}
+
+#[cfg(target_os = "linux")]
+fn replace_labeled(path: &Path, data: &[u8], expected: &[u8], label: impl Fn(&Path) -> Result<()>) -> Result<()> {
+    crate::fsutil::replace_file(path, data, Some(expected), |temp| {
+        fs::set_permissions(temp, fs::metadata(path)?.permissions())?;
+        label(temp)
+    })
+}
+
+fn replace_hosts(path: &Path, data: &[u8], expected: &[u8]) -> Result<()> {
+    #[cfg(target_os = "linux")]
+    if is_system_hosts(path) && Path::new("/sys/fs/selinux/enforce").try_exists()? {
+        return replace_labeled(path, data, expected, |temp| {
+            let output = Command::new("/usr/bin/chcon").arg("--reference").arg(path).arg("--").arg(temp).output()?;
+            if !output.status.success() {
+                return Err(AgentError::Local("could not preserve the hosts file SELinux context".into()));
+            }
+            Ok(())
+        });
+    }
+    atomic_write(path, data, Some(expected), false)
 }
 
 fn write_hosts(path: &Path, previous: &[u8], updated: &[u8]) -> Result<bool> {
@@ -109,11 +145,11 @@ fn write_hosts(path: &Path, previous: &[u8], updated: &[u8]) -> Result<bool> {
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
         Err(error) => return Err(error.into()),
     }
-    atomic_write(path, updated, Some(previous), false)?;
+    replace_hosts(path, updated, previous)?;
     if is_system_hosts(path)
         && let Err(error) = flush_dns()
     {
-        atomic_write(path, previous, Some(updated), false)?;
+        replace_hosts(path, previous, updated)?;
         return Err(error);
     }
     Ok(true)
@@ -155,6 +191,85 @@ pub fn clear_hosts(path: &Path) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn failed_cache_flush_requires_a_confirmed_inactive_resolver() {
+        use std::os::unix::process::ExitStatusExt;
+        use std::process::{ExitStatus, Output};
+
+        for (code, state, expected) in [
+            (0, "active", false),
+            (0, "failed", false),
+            (0, "activating", false),
+            (0, "", false),
+            (0, "inactive monitor", false),
+            (1, "inactive", false),
+            (0, "inactive", true),
+        ] {
+            let result = flush_dns_with(|program, args| {
+                let (exit, value) = match program {
+                    "resolvectl" => {
+                        assert_eq!(args, ["flush-caches"]);
+                        (1, "")
+                    }
+                    "systemctl" => {
+                        assert_eq!(args, ["show", "systemd-resolved.service", "-p", "ActiveState", "--value"]);
+                        (code, state)
+                    }
+                    _ => panic!("unexpected command"),
+                };
+                Ok(Output {
+                    status: ExitStatus::from_raw(exit << 8),
+                    stdout: format!("{value}\n").into_bytes(),
+                    stderr: vec![],
+                })
+            });
+            assert_eq!(result.is_ok(), expected, "exit={code}, state={state}");
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosts_label_is_copied_before_writing_and_on_rollback() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hosts");
+        fs::write(&path, b"before").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o640)).unwrap();
+        for (old, new) in [("before", "after"), ("after", "before")] {
+            let called = std::cell::Cell::new(false);
+            replace_labeled(&path, new.as_bytes(), old.as_bytes(), |temp| {
+                assert_ne!(temp, path);
+                assert_eq!(fs::metadata(temp)?.len(), 0);
+                called.set(true);
+                Ok(())
+            })
+            .unwrap();
+            assert!(called.get());
+            assert_eq!(fs::read_to_string(&path).unwrap(), new);
+            assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o640);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn hosts_label_failure_or_concurrent_change_prevents_replacement() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hosts");
+        fs::write(&path, b"old").unwrap();
+        let result = replace_labeled(&path, b"new", b"old", |_| Err(AgentError::Local("label denied".into())));
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"old");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        let result = replace_labeled(&path, b"new", b"old", |_| {
+            fs::write(&path, b"external")?;
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"external");
+    }
 
     fn domains(values: &[&str]) -> WebRules {
         WebRules::new(&values.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>(), &[]).unwrap()
