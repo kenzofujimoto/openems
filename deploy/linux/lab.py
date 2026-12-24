@@ -11,7 +11,6 @@ SYSTEM = "Linux"
 AGENT = "/usr/bin/openems-agent"
 HELPER = "/usr/libexec/openems-platform"
 INSTALLATION = (AGENT, HELPER, "/usr/lib/systemd/system/openems-agent.service")
-BASELINE_FILES = ("/etc/resolv.conf",)
 DNS = "/etc/systemd/resolved.conf.d/90-openems.conf"
 
 
@@ -20,6 +19,13 @@ def supported(probe: Probe) -> bool:
         return False
     code, architecture, _ = probe.run("dpkg", "--print-architecture")
     return code == 0 and architecture == "amd64"
+
+
+def uses_resolved_stub(contents: bytes) -> bool:
+    # The lab exercises the normal stub path only. Rust checks the upstreams separately.
+    directives = [line.partition(b"#")[0].split() for line in contents.splitlines()]
+    servers = [fields[1:] for fields in directives if fields and fields[0].lower() == b"nameserver"]
+    return servers == [[b"127.0.0.53"]]
 
 
 def inspect(probe: Probe, live: bool, version: str | None) -> dict[str, bool]:

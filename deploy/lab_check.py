@@ -89,6 +89,10 @@ def check(args: argparse.Namespace, probe: Probe) -> dict:
     if any(probe.present(path) != live for path in target.INSTALLATION):
         return {**report, "reason": "unexpected-package-files"}
     checks = target.inspect(probe, live, args.version)
+    network = b""
+    if target is linux:
+        network = probe.read("/etc/resolv.conf")
+        checks["resolved_stub"] = linux.uses_resolved_stub(network)
     report["checks"] = checks
     if not all(checks.values()):
         return {**report, "reason": "platform-check-failed"}
@@ -99,7 +103,7 @@ def check(args: argparse.Namespace, probe: Probe) -> dict:
         if b"openems managed block" in hosts:
             return {**report, "reason": "managed-hosts-markers-remain"}
         fingerprint = hashlib.sha256(f"{probe.system}:{probe.os_version}:{probe.machine}".encode())
-        for data in (hosts, *(probe.read(path) for path in target.BASELINE_FILES)):
+        for data in (hosts, network):
             fingerprint.update(hashlib.sha256(data).digest())
         if fresh:
             report["baseline"] = fingerprint.hexdigest()

@@ -10,7 +10,6 @@ if TYPE_CHECKING:
 SYSTEM = "Darwin"
 AGENT = "/usr/local/libexec/openems-agent"
 INSTALLATION = (AGENT, "/Library/LaunchDaemons/com.openems.agent.plist")
-BASELINE_FILES: tuple[str, ...] = ()
 
 
 def supported(probe: Probe) -> bool:
