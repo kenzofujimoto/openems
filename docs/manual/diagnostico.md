@@ -36,4 +36,4 @@ Comece por uma única máquina. Compare o grupo efetivo, a versão publicada e a
 3. Remova pelo Windows Installer com a propriedade `UNINSTALLCODE` quando exigida. Evite registrar o código no histórico ou na evidência.
 4. Confira o retorno do MSI, a remoção do serviço, da tarefa de recuperação e da autoridade local. Compare o DNS, o arquivo `hosts`, as raízes de confiança e as políticas do Windows com o estado inicial.
 
-Se algum item divergir, preserve o registro local e investigue antes de reinstalar. O MSI pode manter a configuração e o cadastro em disco. Consulte o [procedimento de recuperação do piloto](https://github.com/kenzofujimoto/openems-server/blob/main/docs/local-windows-pilot.md).
+Se algum item divergir, preserve o registro local e investigue antes de reinstalar. O MSI pode manter a configuração e o cadastro em disco. Consulte o [procedimento de recuperação do piloto](https://github.com/kenzofujimoto/openems/blob/main/docs/local-windows-pilot.md).

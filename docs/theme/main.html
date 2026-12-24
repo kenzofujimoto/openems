@@ -11,7 +11,7 @@
 <link rel="canonical" href="{{ page.canonical_url }}">
 <link rel="alternate" hreflang="{{ 'pt-BR' if en else 'en' }}" href="{{ alternate.canonical_url }}">
 <link rel="stylesheet" href="{{ 'stylesheets/manual.css'|url }}">
-<link rel="icon" href="{{ 'shield.svg'|url }}">
+<link rel="icon" href="{{ 'brand/pulse.svg'|url }}">
 <script src="{{ 'scripts/guide.js'|url }}" defer></script>
 </head>
 <body>
@@ -19,7 +19,7 @@
 <header>
   <div class="bar">
     <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">{{ icon("M3 5h18M3 12h18M3 19h18") }}</button>
-    <a class="brand" href="{{ home.url|url }}"><img width="30" height="32" src="{{ 'shield.svg'|url }}" alt="">OpenEMS <span>Docs</span></a>
+    <a class="brand" href="{{ home.url|url }}"><img width="34" height="34" src="{{ 'brand/pulse.svg'|url }}" alt="">OpenEMS <span>Docs</span></a>
     <button class="search" aria-label="{{ tr('Search documentation','Buscar na documentação') }}" aria-keyshortcuts="Control+k Meta+k">{{ icon('M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0') }}<span>{{ tr('Search documentation…','Buscar na documentação…') }}</span><kbd>Ctrl K</kbd></button>
     <div class="actions">
       <a class="lang" lang="{{ 'pt-BR' if en else 'en' }}" href="{{ alternate.url|url }}">{{ icon('M2 5h11M8 2v3M11 5C10 11 7 14 3 16M5 8c1 3 4 6 7 7M13 21l4.5-12L22 21M15 17h5') }}{{ tr('PT-BR','EN') }}</a>
@@ -38,7 +38,7 @@
     {% endfor %}
   </nav>
   <main id="content" tabindex="-1">
-    <div class="crumb">{{ tr('Documentation','Documentação') }} <span>/</span> {{ page.parent.title|e }}</div>
+    <div class="crumb"><a href="{{ 'product/index.html'|url }}">{{ tr('Product','Produto') }}</a> <span>/</span> {{ tr('Documentation','Documentação') }} <span>/</span> {{ page.parent.title|e }}</div>
     <article>{{ page.content }}</article>
     <div class="pager">
       {% if previous %}<a href="{{ previous.url|url }}">← {{ previous.title|e }}</a>{% endif %}

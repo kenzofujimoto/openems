@@ -43,11 +43,11 @@ Enroll a Windows device, apply a policy to a test group, and verify the result o
 | Component | Coverage |
 | --- | --- |
 | Windows agent **1.0.0 x64** | Stable reference version. The pilot ran on Windows 11 Pro and the VM ran Enterprise Evaluation. The MSI is unsigned. |
-| Console on `main` | The console includes the changes merged in [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37). The MSI version identifies the agent. The server and console may use different versions. |
+| Console on `main` | The console includes the changes merged in [PR #37](https://github.com/kenzofujimoto/openems/pull/37). The MSI version identifies the agent. The server and console may use different versions. |
 | Current source | [Search inventory](inventario.md) in the console. To [customize the block page](personalizacao.md), use an agent that supports group branding. |
 | Test examples | The exercises adapt acceptance tests. Screenshots use fictional data. Repeat each test in your own environment to verify enforcement. |
 
-Check the [release packages](https://github.com/kenzofujimoto/openems-server/releases) and [acceptance matrix](https://github.com/kenzofujimoto/openems-server/blob/main/ACCEPTANCE.md) before choosing a version. Screenshots in this edition show the English console with simulated data. The simulator uses the groups `Default` and `Strict`. In the exercises, use your own test group, called `Piloto` here.
+Check the [release packages](https://github.com/kenzofujimoto/openems/releases) and [acceptance matrix](https://github.com/kenzofujimoto/openems/blob/main/ACCEPTANCE.md) before choosing a version. Screenshots in this edition show the English console with simulated data. The simulator uses the groups `Default` and `Strict`. In the exercises, use your own test group, called `Piloto` here.
 
 ## More tasks
 

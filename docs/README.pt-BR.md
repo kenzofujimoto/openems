@@ -2,7 +2,7 @@
 
 [English](README.md) · [Projeto](../README.pt-BR.md) · [Contribuir](../CONTRIBUTING.pt-BR.md) · [Relatar uma vulnerabilidade](../SECURITY.md)
 
-Comece pelo [manual ilustrado de administração](https://kenzofujimoto.github.io/openems-server/pt-br/). Acompanhe uma máquina desde a [atribuição de grupo](manual/grupos.md) até o [inventário](manual/inventario.md). Teste o [bloqueio do YouTube](manual/youtube.md) e as [exceções de categoria](manual/categorias.md).
+Comece pelo [manual ilustrado de administração](https://kenzofujimoto.github.io/openems/pt-br/). Acompanhe uma máquina desde a [atribuição de grupo](manual/grupos.md) até o [inventário](manual/inventario.md). Teste o [bloqueio do YouTube](manual/youtube.md) e as [exceções de categoria](manual/categorias.md).
 
 Código do manual · [English](manual/en/index.md) · [Português](manual/index.md)
 

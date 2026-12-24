@@ -1,3 +1,9 @@
+## Relay and repository migration
+
+The repository is now kenzofujimoto/openems. The [product page](https://kenzofujimoto.github.io/openems/product/) and the [manual](https://kenzofujimoto.github.io/openems/) share transparent Pulse SVG artwork, Public Sans and Familjen Grotesk with the console. Keep tenant branding separate. PR #58 includes 19 screenshots captured with simulated data. Check the Pages deployment after merge.
+
+The hosted Windows upgrade test passed in PR #56. The installed 1.0.0 pilot still has two rules. A fresh delegated backup failed to launch. Require a verified protected backup and operator participation before removal. A clean Debian 13 VM exposed a missing package directory. Track the packaging fix in PR #59 and keep enforcement acceptance separate.
+
 # Engineering handoff
 
 ## Retomada — desktop 1.1 candidate and cross-platform pilots

@@ -28,7 +28,7 @@ A movimentação manual cria uma regra pelo nome da máquina com prioridade `1`.
 
 ## Atribuir por nome do dispositivo
 
-O operador **começar com** requer as mudanças do [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) no console e no servidor. Use duas máquinas de laboratório sem atribuição manual. A comparação ignora diferenças entre letras maiúsculas e minúsculas.
+O operador **começar com** requer as mudanças do [PR #37](https://github.com/kenzofujimoto/openems/pull/37) no console e no servidor. Use duas máquinas de laboratório sem atribuição manual. A comparação ignora diferenças entre letras maiúsculas e minúsculas.
 
 <figure markdown="span">
 ![Tela de grupos com os grupos de dispositivos e as opções para atribuição automática](images/groups.png)

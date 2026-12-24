@@ -22,7 +22,7 @@ O par atual tem SHA-256 de produção `c1e38743359a6d420c1fec05f04bf0a2ac6c8e7b8
 
 ## Roteiro histórico de outubro — o que levar
 
-1. Clone a `main`: `git clone https://github.com/kenzofujimoto/openems-server.git`.
+1. Clone a `main`: `git clone https://github.com/kenzofujimoto/openems.git`.
 2. Copie o pacote `openems-second-machine-2026-10-27-v2.zip` (pendrive ou nuvem). Antes de usar, confira o SHA-256 informado no HANDOFF:
 
    ```powershell

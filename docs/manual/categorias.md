@@ -68,4 +68,4 @@ O início está incluído e o fim está excluído. Na configuração de exemplo,
 
 **Para desfazer**, use **Remover horário**, restaure as ações da categoria e do monitoramento, publique e repita a consulta após o ACK.
 
-O exercício combina a [matriz de homologação](https://github.com/kenzofujimoto/openems-server/blob/main/docs/web-filter-actions-acceptance.md), os [testes das ações web](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_web_actions.py) e os [testes dos limites de horário](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_policy_schedules.py).
+O exercício combina a [matriz de homologação](https://github.com/kenzofujimoto/openems/blob/main/docs/web-filter-actions-acceptance.md), os [testes das ações web](https://github.com/kenzofujimoto/openems/blob/main/tests/test_web_actions.py) e os [testes dos limites de horário](https://github.com/kenzofujimoto/openems/blob/main/tests/test_policy_schedules.py).

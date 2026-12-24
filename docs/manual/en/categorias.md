@@ -68,4 +68,4 @@ The start is inclusive and the end is exclusive. In this example, Monday at 17:5
 
 **To roll back**, select **Remove schedule**, restore the category and monitoring settings, publish, and repeat the query after the ACK.
 
-This exercise combines the [acceptance matrix](https://github.com/kenzofujimoto/openems-server/blob/main/docs/web-filter-actions-acceptance.md), [web action tests](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_web_actions.py), and [schedule boundary tests](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_policy_schedules.py).
+This exercise combines the [acceptance matrix](https://github.com/kenzofujimoto/openems/blob/main/docs/web-filter-actions-acceptance.md), [web action tests](https://github.com/kenzofujimoto/openems/blob/main/tests/test_web_actions.py), and [schedule boundary tests](https://github.com/kenzofujimoto/openems/blob/main/tests/test_policy_schedules.py).

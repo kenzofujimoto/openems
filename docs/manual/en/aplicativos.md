@@ -32,4 +32,4 @@ Once you restore execution, choose a sample that connects to a controlled test s
 
 The application should start but fail to reach the service. To rule out a service outage, try the same connection from another authorized application. Remove only the path you added, republish, and verify that connectivity returns.
 
-The [VM procedure](https://github.com/kenzofujimoto/openems-server/blob/main/docs/vm-acceptance-guide.md) and [application test record](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) describe the acceptance scenarios. Windows Sandbox lacks the Code Integrity environment used in this test.
+The [VM procedure](https://github.com/kenzofujimoto/openems/blob/main/docs/vm-acceptance-guide.md) and [application test record](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-applications-attempt5-2026-12-22.json) describe the acceptance scenarios. Windows Sandbox lacks the Code Integrity environment used in this test.

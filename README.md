@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/manual/shield.svg" width="58" alt="">
+<img src="docs/manual/brand/pulse.svg" width="58" alt="">
 
 # OpenEMS
 
@@ -8,11 +8,11 @@
 
 Manage web, application and USB policies from one console. See which devices applied each change.
 
-[![CI](https://github.com/kenzofujimoto/openems-server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/ci.yml)
-[![Security](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml)
+[![CI](https://github.com/kenzofujimoto/openems/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems/actions/workflows/ci.yml)
+[![Security](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-087e72)](LICENSE)
 
-[**Read the docs**](https://kenzofujimoto.github.io/openems-server/) · [Download](https://github.com/kenzofujimoto/openems-server/releases) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/kenzofujimoto/openems-server/discussions) · [Português](README.pt-BR.md)
+[**Explore OpenEMS**](https://kenzofujimoto.github.io/openems/product/) | [**Read the docs**](https://kenzofujimoto.github.io/openems/) · [Download](https://github.com/kenzofujimoto/openems/releases) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/kenzofujimoto/openems/discussions) · [Português](README.pt-BR.md)
 
 </div>
 
@@ -23,23 +23,23 @@ Manage web, application and USB policies from one console. See which devices app
 Run the demo with Node.js 24 and npm. It uses synthetic data and a simulated admin session. You can explore the interface without installing an agent or changing a device.
 
 ```sh
-git clone https://github.com/kenzofujimoto/openems-server.git
-cd openems-server/web
+git clone https://github.com/kenzofujimoto/openems.git
+cd openems/web
 npm ci
 npm run dev:mock
 ```
 
-Open the local URL printed by Vite under `/panel/`. For a live lab, follow the [Docker quickstart](https://kenzofujimoto.github.io/openems-server/quickstart/) and [Windows installation guide](https://kenzofujimoto.github.io/openems-server/install-windows/).
+Open the local URL printed by Vite under `/panel/`. For a live lab, follow the [Docker quickstart](https://kenzofujimoto.github.io/openems/quickstart/) and [Windows installation guide](https://kenzofujimoto.github.io/openems/install-windows/).
 
 ## What can I do?
 
 | Task | Guide |
 | --- | --- |
-| Enroll a pilot machine, assign devices by hostname and check the effective policy | [Groups and devices](https://kenzofujimoto.github.io/openems-server/groups/) |
-| Search [inventory](https://kenzofujimoto.github.io/openems-server/inventory/) and customize the offline page for a group | [Block page editor](https://kenzofujimoto.github.io/openems-server/branding/) · Requires a newer agent than 1.0.0 for branding |
-| Block a domain, check Chrome and Firefox, then restore access | [YouTube walkthrough](https://kenzofujimoto.github.io/openems-server/youtube-test/) |
-| Schedule category restrictions and allow an exception | [Web filtering](https://kenzofujimoto.github.io/openems-server/categories/) |
-| Review applications and restrict removable media | [Applications](https://kenzofujimoto.github.io/openems-server/applications/) · [USB storage](https://kenzofujimoto.github.io/openems-server/usb-storage/) |
+| Enroll a pilot machine, assign devices by hostname and check the effective policy | [Groups and devices](https://kenzofujimoto.github.io/openems/groups/) |
+| Search [inventory](https://kenzofujimoto.github.io/openems/inventory/) and customize the offline page for a group | [Block page editor](https://kenzofujimoto.github.io/openems/branding/) · Requires a newer agent than 1.0.0 for branding |
+| Block a domain, check Chrome and Firefox, then restore access | [YouTube walkthrough](https://kenzofujimoto.github.io/openems/youtube-test/) |
+| Schedule category restrictions and allow an exception | [Web filtering](https://kenzofujimoto.github.io/openems/categories/) |
+| Review applications and restrict removable media | [Applications](https://kenzofujimoto.github.io/openems/applications/) · [USB storage](https://kenzofujimoto.github.io/openems/usb-storage/) |
 | Prepare a ticket, review the change and check acknowledgements | [Automation CLI](docs/automation.md) |
 
 ## How it works
@@ -48,7 +48,7 @@ The React [console](web/) publishes a versioned policy to the [FastAPI server](a
 
 | Platform | Current scope |
 | --- | --- |
-| Windows x64 | [v1.0.0](https://github.com/kenzofujimoto/openems-server/releases/tag/v1.0.0) tested on Windows 11. The MSI is unsigned. Verify release hashes before using a disposable test machine. |
+| Windows x64 | [v1.0.0](https://github.com/kenzofujimoto/openems/releases/tag/v1.0.0) tested on Windows 11. The MSI is unsigned. Verify release hashes before using a disposable test machine. |
 | Linux | [Installation and acceptance in a VM](docs/manual/en/linux.md) · [Backend requirements](deploy/linux/SUPPORT.md). Operational acceptance is pending. |
 | macOS | [Installation and acceptance on a lab Mac](docs/manual/en/macos.md) · [Compatibility limits](deploy/macos/SUPPORT.md). Network Extension and Endpoint Security remain open. |
 
@@ -56,6 +56,6 @@ The `main` branch can include features newer than the published installer. Check
 
 ## Get involved
 
-Browse the [engineering index](docs/README.md), [roadmap](ROADMAP.md) and [contribution guide](CONTRIBUTING.md). Use [GitHub Discussions](https://github.com/kenzofujimoto/openems-server/discussions) for questions. [Report security issues privately](SECURITY.md).
+Browse the [engineering index](docs/README.md), [roadmap](ROADMAP.md) and [contribution guide](CONTRIBUTING.md). Use [GitHub Discussions](https://github.com/kenzofujimoto/openems/discussions) for questions. [Report security issues privately](SECURITY.md).
 
 OpenEMS is an independent clean-room project with no affiliation to Fortinet. See the [interoperability specification](docs/reference/SPEC-INTEROP.md) for scope. Released under the [MIT license](LICENSE).

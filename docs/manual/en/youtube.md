@@ -23,7 +23,7 @@ This second exercise requires **DNS mode**. The [Windows Sandbox category test](
 
 A video page can display the title and thumbnail even when playback fails. Use the `Piloto` group to identify the blocked DNS query and test an exception.
 
-In the [Chrome and Firefox test record](https://github.com/kenzofujimoto/openems-server/blob/main/validation/second-machine-browsers-2026-10-28.json), the page opened but playback advanced only after the media delivery network was allowed. The steps below adapt the [original procedure](https://github.com/kenzofujimoto/openems-server/blob/main/docs/second-machine-acceptance.md) to the console's domain table.
+In the [Chrome and Firefox test record](https://github.com/kenzofujimoto/openems/blob/main/validation/second-machine-browsers-2026-10-28.json), the page opened but playback advanced only after the media delivery network was allowed. The steps below adapt the [original procedure](https://github.com/kenzofujimoto/openems/blob/main/docs/second-machine-acceptance.md) to the console's domain table.
 
 ### 1. Verify the classification
 

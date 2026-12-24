@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Keep credentials, customer data and private logs out of public issues.
-        [Report a security issue privately](https://github.com/kenzofujimoto/openems-server/security/advisories/new).
+        [Report a security issue privately](https://github.com/kenzofujimoto/openems/security/advisories/new).
   - type: textarea
     id: field-1
     attributes:

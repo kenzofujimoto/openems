@@ -36,4 +36,4 @@ Start with one device. Compare the effective group, published version, and appli
 3. Remove the agent through Windows Installer with the `UNINSTALLCODE` property when required. Keep the code out of command history and test evidence.
 4. Check the MSI return code and confirm removal of the service, recovery task, and local certificate authority. Compare DNS, the `hosts` file, trusted roots, and Windows policies against the baseline.
 
-If anything differs, keep a local record and investigate before reinstalling. The MSI may leave configuration and enrollment data on disk. See the [pilot recovery procedure](https://github.com/kenzofujimoto/openems-server/blob/main/docs/local-windows-pilot.md).
+If anything differs, keep a local record and investigate before reinstalling. The MSI may leave configuration and enrollment data on disk. See the [pilot recovery procedure](https://github.com/kenzofujimoto/openems/blob/main/docs/local-windows-pilot.md).

@@ -1,6 +1,6 @@
 # Set up a development environment
 
-Clone the [repository](https://github.com/kenzofujimoto/openems-server) and start each block at the project root. To explore the interface alone, use the [local simulator](inicio.md). For component changes, choose the checks below and consult [CI](https://github.com/kenzofujimoto/openems-server/blob/main/.github/workflows/ci.yml) for the full suite.
+Clone the [repository](https://github.com/kenzofujimoto/openems) and start each block at the project root. To explore the interface alone, use the [local simulator](inicio.md). For component changes, choose the checks below and consult [CI](https://github.com/kenzofujimoto/openems/blob/main/.github/workflows/ci.yml) for the full suite.
 
 ## Server and policies
 
@@ -38,7 +38,7 @@ cargo test --locked
 cd ..
 ```
 
-For tests that install the MSI or change Windows policies, use a [disposable VM](https://github.com/kenzofujimoto/openems-server/blob/main/docs/vm-acceptance-guide.md) and verify restoration of the baseline. Unit tests alone cannot establish enforcement on a real device.
+For tests that install the MSI or change Windows policies, use a [disposable VM](https://github.com/kenzofujimoto/openems/blob/main/docs/vm-acceptance-guide.md) and verify restoration of the baseline. Unit tests alone cannot establish enforcement on a real device.
 
 ## Documentation
 

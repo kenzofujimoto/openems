@@ -57,4 +57,4 @@ A primeira linha correspondente vence. Experimente esta ordem em um perfil de te
 
 A consulta a `a.example.net` passa e gera um evento. A consulta a `b.example.net` é bloqueada. Inverta a ordem pelas setas e publique para observar que o bloqueio mais amplo passa a alcançar ambos. Ao terminar, remova as duas regras e publique a restauração.
 
-O cenário adapta os [testes de escopo e precedência](https://github.com/kenzofujimoto/openems-server/blob/main/tests/test_ordered_domains.py). Para regras com horários, veja [categorias e horários](categorias.md).
+O cenário adapta os [testes de escopo e precedência](https://github.com/kenzofujimoto/openems/blob/main/tests/test_ordered_domains.py). Para regras com horários, veja [categorias e horários](categorias.md).

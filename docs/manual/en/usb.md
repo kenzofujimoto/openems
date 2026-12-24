@@ -31,4 +31,4 @@ The agent uses the first rule matching every populated selector. **VID** identif
 
 The default action applies to storage without a matching rule. If the group already blocks storage, place a specific **Allow** exception above broader rules. Use **Move up** or **Move down** to adjust the order.
 
-To restore the previous configuration, remove the test rule or restore its original values and position. Check the default action, publish, and verify read and write access after the ACK. The [physical USB test record](https://github.com/kenzofujimoto/openems-server/blob/main/validation/windows-v1-rc2-usb-attempt4-2026-12-22.json) includes release and removal checks.
+To restore the previous configuration, remove the test rule or restore its original values and position. Check the default action, publish, and verify read and write access after the ACK. The [physical USB test record](https://github.com/kenzofujimoto/openems/blob/main/validation/windows-v1-rc2-usb-attempt4-2026-12-22.json) includes release and removal checks.
