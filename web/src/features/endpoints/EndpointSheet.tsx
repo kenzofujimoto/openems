@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -21,16 +22,16 @@ export function EndpointSheet({ endpoint, onClose, readOnly }: { endpoint: Endpo
                 <div className="min-w-0">
                   <Dialog.Title className="truncate text-base font-semibold">{endpoint.hostname || endpoint.devid}</Dialog.Title>
                   <Dialog.Description className="mt-0.5 truncate text-xs text-white">{endpoint.devid}</Dialog.Description>
-                  <Link to="/endpoints/$devid" params={{ devid: endpoint.devid }} className="mt-1 inline-block text-sm font-medium underline underline-offset-2">Abrir ficha completa</Link>
+                  <Link to="/endpoints/$devid" params={{ devid: endpoint.devid }} className="mt-1 inline-block text-sm font-medium underline underline-offset-2">{t("Abrir ficha completa")}</Link>
                 </div>
-                <Dialog.Close aria-label="Fechar" className="rounded-sm p-1.5 hover:bg-accent-hover">
+                <Dialog.Close aria-label={t("Fechar")} className="rounded-sm p-1.5 hover:bg-accent-hover">
                   <X aria-hidden="true" className="size-5" />
                 </Dialog.Close>
               </header>
               <div className="flex-1 overflow-y-auto p-4">
                 <EndpointSummary endpoint={endpoint} />
                 <EndpointInventory key={`inventory:${endpoint.devid}`} devid={endpoint.devid} />
-                {readOnly ? <p role="alert" className="text-sm text-warning">Dados desatualizados. Atualize a lista para gerenciar este dispositivo.</p> : null}
+                {readOnly ? <p role="alert" className="text-sm text-warning">{t("Dados desatualizados. Atualize a lista para gerenciar este dispositivo.")}</p> : null}
                 {canManage ? <EndpointActions key={`access:${endpoint.devid}`} devid={endpoint.devid} /> : null}
                 {/* Keyed by machine: a code shown for one device never carries over to another. */}
                 {canManage ? <UninstallSection key={endpoint.devid} devid={endpoint.devid} /> : null}

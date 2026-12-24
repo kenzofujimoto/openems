@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/locale";
+import { t } from "@/lib/messages";
 import { useState, type ReactNode } from "react";
 import { ErrorNotice } from "@/components/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -27,8 +29,8 @@ function InventoryPanel({ source, children }: { source: ReturnType<typeof useDev
   const { devid, select, inventory } = source;
   return <div className="px-4 py-3 text-sm">
     <InventorySelector devid={devid} onChange={select} />
-    {inventory.isPending && devid ? <p role="status">Carregando inventário…</p> : null}
-    {inventory.isError ? <ErrorNotice message="Não foi possível carregar o inventário." onRetry={() => void inventory.refetch()} /> : null}
+    {inventory.isPending && devid ? <p role="status">{t("Carregando inventário…")}</p> : null}
+    {inventory.isError ? <ErrorNotice message={t("Não foi possível carregar o inventário.")} onRetry={() => void inventory.refetch()} /> : null}
     {children}
   </div>;
 }
@@ -57,74 +59,74 @@ function ApplicationEditor({ profile, vdom, readonly }: Props) {
     extend={(body) => hadCatalog || Object.keys(actions).length ? { ...body, app_catalog: { actions, generated } } : body}
     build={() => {
     const processes = lines(blocked);
-    if (processes.some((name) => /[\\/:*?"<>|]/.test(name) || hasControl(name))) throw new Error("Informe apenas nomes de processos, sem caminho, na lista de encerramento.");
+    if (processes.some((name) => /[\\/:*?"<>|]/.test(name) || hasControl(name))) throw new Error(t("Informe apenas nomes de processos, sem caminho, na lista de encerramento."));
     const paths = lines(network);
-    if (paths.some((path) => !absolute(path))) throw new Error("Informe caminhos absolutos para o bloqueio de rede.");
+    if (paths.some((path) => !absolute(path))) throw new Error(t("Informe caminhos absolutos para o bloqueio de rede."));
     for (const rule of rules) {
-      if (!rule.value.trim()) throw new Error("Preencha o valor de todas as regras de execução.");
-      if (rule.kind === "hash" && !/^[a-f0-9]{64}$/i.test(rule.value)) throw new Error("O hash deve ser SHA-256 com 64 dígitos hexadecimais.");
-      if (rule.kind === "path" ? !absolute(rule.value) : !rule.sample_path || !absolute(rule.sample_path)) throw new Error("Regras por hash, editor e nome precisam do caminho absoluto de uma amostra local; caminhos também devem ser absolutos.");
+      if (!rule.value.trim()) throw new Error(t("Preencha o valor de todas as regras de execução."));
+      if (rule.kind === "hash" && !/^[a-f0-9]{64}$/i.test(rule.value)) throw new Error(t("O hash deve ser SHA-256 com 64 dígitos hexadecimais."));
+      if (rule.kind === "path" ? !absolute(rule.value) : !rule.sample_path || !absolute(rule.sample_path)) throw new Error(t("Regras por hash, editor e nome precisam do caminho absoluto de uma amostra local; caminhos também devem ser absolutos."));
     }
     const next: Record<string, unknown> = { ...settings, blocked: processes };
     if (rules.length) next.execution_rules = rules.map((rule) => ({ ...rule, value: rule.kind === "hash" ? rule.value.toLowerCase() : rule.value })); else delete next.execution_rules;
     if (paths.length) next.network_blocked = paths; else delete next.network_blocked;
     return next;
   }}>
-    <PolicyTabs labels={["Catálogo", "Inventário", "Avançado"]}>
+    <PolicyTabs labels={[t("Catálogo"), t("Inventário"), t("Avançado")]}>
       <AppCatalogSection actions={actions} onChange={setActions} readonly={readonly} />
       <section>
-        <CardHeader title="Inventário de aplicativos" description="Consulte a última coleta do agente. As regras deste inventário ficam na aba Avançado e valem para todo o grupo." />
+        <CardHeader title={t("Inventário de aplicativos")} description={t("Consulte a última coleta do agente. As regras deste inventário ficam na aba Avançado e valem para todo o grupo.")} />
         <InventoryPanel source={source}>
-          {inventory.isSuccess && !inventory.data.applications.length ? <p className="text-ink-muted">O agente ainda não informou aplicativos.</p> : null}
+          {inventory.isSuccess && !inventory.data.applications.length ? <p className="text-ink-muted">{t("O agente ainda não informou aplicativos.")}</p> : null}
           <div className="divide-y divide-line">
             {inventory.data?.applications.map((application, index) => <article key={`${application.path}:${index}`} className={listRow}>
               <div className="min-w-0 flex-1 basis-56">
-                <p className="break-words font-semibold">{application.name} {application.version}{application.running ? " · Em execução" : ""}</p>
+                <p className="break-words font-semibold">{application.name} {application.version}{application.running ? ` ${t("· Em execução")}` : ""}</p>
                 <p className="mt-1 break-all text-xs text-ink-soft">{application.path}</p>
                 <details className="mt-1 text-xs text-ink-muted">
-                  <summary className="cursor-pointer">Editor e SHA-256</summary>
-                  <p className="mt-1 break-all">{application.publisher || "Editor não verificado"}</p>
-                  <code className="break-all">{application.sha256 || "Hash indisponível"}</code>
+                  <summary className="cursor-pointer">{t("Editor e SHA-256")}</summary>
+                  <p className="mt-1 break-all">{application.publisher || t("Editor não verificado")}</p>
+                  <code className="break-all">{application.sha256 || t("Hash indisponível")}</code>
                 </details>
               </div>
               {!readonly ? <div className="flex flex-wrap gap-1">
-                <Button size="sm" disabled={!application.sha256} aria-label={`Bloquear hash de ${application.name}`} onClick={() => addApplication(application, "hash")}>Bloquear hash</Button>
-                <Button size="sm" disabled={!application.publisher} aria-label={`Bloquear editor de ${application.name}`} onClick={() => addApplication(application, "publisher")}>Bloquear editor</Button>
-                <Button size="sm" aria-label={`Bloquear nome de ${application.name}`} onClick={() => addApplication(application, "name")}>Bloquear nome</Button>
-                <Button size="sm" disabled={!application.path} aria-label={`Bloquear rede de ${application.name}`} onClick={() => setNetwork((current) => [...new Set([...lines(current), application.path])].join("\n"))}>Bloquear rede</Button>
+                <Button size="sm" disabled={!application.sha256} aria-label={`${t("Bloquear hash de")} ${application.name}`} onClick={() => addApplication(application, "hash")}>{t("Bloquear hash")}</Button>
+                <Button size="sm" disabled={!application.publisher} aria-label={`${t("Bloquear editor de")} ${application.name}`} onClick={() => addApplication(application, "publisher")}>{t("Bloquear editor")}</Button>
+                <Button size="sm" aria-label={`${t("Bloquear nome de")} ${application.name}`} onClick={() => addApplication(application, "name")}>{t("Bloquear nome")}</Button>
+                <Button size="sm" disabled={!application.path} aria-label={`${t("Bloquear rede de")} ${application.name}`} onClick={() => setNetwork((current) => [...new Set([...lines(current), application.path])].join("\n"))}>{t("Bloquear rede")}</Button>
               </div> : null}
             </article>)}
           </div>
         </InventoryPanel>
       </section>
       <fieldset className="min-w-0" disabled={readonly}>
-        <CardHeader title="Regras de execução" description="O bloqueio antes da execução exige suporte ao App Control no Windows. Escolha uma amostra local no inventário ou informe um caminho absoluto." />
+        <CardHeader title={t("Regras de execução")} description={t("O bloqueio antes da execução exige suporte ao App Control no Windows. Escolha uma amostra local no inventário ou informe um caminho absoluto.")} />
         <div className={`mt-3 ${toolRow}`}>
-          <span>{rules.length === 1 ? "1 regra manual" : `${rules.length} regras manuais`}</span>
-          {!readonly ? <Button size="sm" onClick={() => setRules((current) => [...current, { id: nextId("app", current), kind: "hash", value: "", sample_path: "" }])}>Adicionar regra de execução</Button> : null}
+          <span>{rules.length === 1 ? t("1 regra manual") : `${rules.length} ${t("regras manuais")}`}</span>
+          {!readonly ? <Button size="sm" onClick={() => setRules((current) => [...current, { id: nextId("app", current), kind: "hash", value: "", sample_path: "" }])}>{t("Adicionar regra de execução")}</Button> : null}
         </div>
         {rules.map((rule, index) => <div key={rule.id} className="grid items-end gap-3 border-b border-line px-4 py-3 sm:grid-cols-2 xl:grid-cols-[1fr_2fr_2fr_auto]">
-          <label className="min-w-0 text-sm text-ink-soft">Tipo da regra {index + 1}
+          <label className="min-w-0 text-sm text-ink-soft">{t("Tipo da regra")} {index + 1}
             <select className={`mt-1 ${FIELD_CLASS}`} value={rule.kind} onChange={(event) => update(index, { kind: event.target.value as ExecutionRule["kind"] })}>
-              <option value="hash">SHA-256</option><option value="publisher">Editor</option><option value="path">Caminho</option><option value="name">Nome original</option>
+              <option value="hash">SHA-256</option><option value="publisher">{t("Editor")}</option><option value="path">{t("Caminho")}</option><option value="name">{t("Nome original")}</option>
             </select>
           </label>
-          <Field label={`Valor da regra ${index + 1}`} value={rule.value} onChange={(value) => update(index, { value })} />
-          <Field label={`Amostra local da regra ${index + 1}`} value={rule.sample_path ?? ""} onChange={(sample_path) => update(index, { sample_path })} />
-          {!readonly ? <Button size="sm" onClick={() => setRules((current) => current.filter((_, at) => at !== index))}>Remover regra {index + 1}</Button> : null}
+          <Field label={`${t("Valor da regra")} ${index + 1}`} value={rule.value} onChange={(value) => update(index, { value })} />
+          <Field label={`${t("Amostra local da regra")} ${index + 1}`} value={rule.sample_path ?? ""} onChange={(sample_path) => update(index, { sample_path })} />
+          {!readonly ? <Button size="sm" onClick={() => setRules((current) => current.filter((_, at) => at !== index))}>{t("Remover regra")} {index + 1}</Button> : null}
         </div>)}
-        <CardHeader title="Rede e encerramento" description="Informe um caminho absoluto por linha para bloquear a rede ou um nome de processo por linha para encerrar a execução." />
+        <CardHeader title={t("Rede e encerramento")} description={t("Informe um caminho absoluto por linha para bloquear a rede ou um nome de processo por linha para encerrar a execução.")} />
         <div className="grid gap-4 p-4 md:grid-cols-2">
-          <TextArea label="Aplicativos sem acesso à rede" value={network} onChange={setNetwork} />
-          <TextArea label="Processos a encerrar" value={blocked} onChange={setBlocked} />
+          <TextArea label={t("Aplicativos sem acesso à rede")} value={network} onChange={setNetwork} />
+          <TextArea label={t("Processos a encerrar")} value={blocked} onChange={setBlocked} />
         </div>
       </fieldset>
     </PolicyTabs>
   </PolicyForm>;
 }
 
-const usbActions = { allow: "Permitir", block: "Bloquear", read_only: "Somente leitura" };
-const usbFields = { vid: "VID", pid: "PID", serial: "Serial", instance_id: "Instância" };
+const usbActions = { get allow() { return t("Permitir"); }, get block() { return t("Bloquear"); }, get read_only() { return t("Somente leitura"); } };
+const usbFields = { vid: "VID", pid: "PID", serial: "Serial", get instance_id() { return t("Instância"); } };
 const usbFieldKeys = Object.keys(usbFields) as Array<keyof typeof usbFields>;
 
 function UsbActionSelect({ label, value, onChange }: { label: string; value: string; onChange: (action: UsbRule["action"]) => void }) {
@@ -160,73 +162,73 @@ function UsbEditor({ profile, vdom, readonly }: Props) {
   return <PolicyForm {...{ profile, vdom, readonly }} section="usb_control" build={() => {
     const normalized = rules.map((rule) => ({ id: rule.id, action: rule.action, ...Object.fromEntries(["class", "vid", "pid", "serial", "instance_id"].filter((key) => Boolean(rule[key as keyof UsbRule])).map((key) => [key, rule[key as keyof UsbRule]])) }));
     for (const rule of rules) {
-      if (!rule.class && !rule.vid && !rule.pid && !rule.serial && !rule.instance_id) throw new Error("Cada regra USB precisa de ao menos um seletor. Use a ação padrão para todos os dispositivos de armazenamento.");
-      if ([rule.vid, rule.pid].some((value) => value && !/^[a-f0-9]{4}$/i.test(value))) throw new Error("VID e PID devem ter quatro dígitos hexadecimais.");
+      if (!rule.class && !rule.vid && !rule.pid && !rule.serial && !rule.instance_id) throw new Error(t("Cada regra USB precisa de ao menos um seletor. Use a ação padrão para todos os dispositivos de armazenamento."));
+      if ([rule.vid, rule.pid].some((value) => value && !/^[a-f0-9]{4}$/i.test(value))) throw new Error(t("VID e PID devem ter quatro dígitos hexadecimais."));
     }
     return { ...settings, default_action: defaultAction, rules: normalized };
   }}>
     <Card>
-      <CardHeader title="Armazenamento removível" description="A ação padrão vale para dispositivos de armazenamento sem regra correspondente. Teclados e mouses não são afetados." />
+      <CardHeader title={t("Armazenamento removível")} description={t("A ação padrão vale para dispositivos de armazenamento sem regra correspondente. Teclados e mouses não são afetados.")} />
       <fieldset disabled={readonly} className="min-w-0 max-w-sm p-4">
-        <UsbActionSelect label="Ação padrão para armazenamento" value={defaultAction} onChange={setDefaultAction} />
+        <UsbActionSelect label={t("Ação padrão para armazenamento")} value={defaultAction} onChange={setDefaultAction} />
       </fieldset>
       <div className={toolRow}>
-        <h2>Regras por dispositivo</h2>
+        <h2>{t("Regras por dispositivo")}</h2>
         {!readonly ? <Button size="sm" onClick={() => {
           const id = nextId("usb", rules);
           setRules([...rules, { id, action: "allow", class: "storage" }]);
           setLastManual(id);
-        }}>Adicionar regra USB</Button> : null}
+        }}>{t("Adicionar regra USB")}</Button> : null}
       </div>
       <p className="bg-canvas px-4 py-2 text-xs text-ink-soft">{rules.length
-        ? "Vale a primeira regra que corresponder a todos os seletores. Ajuste a ordem para mudar a prioridade."
-        : "Nenhuma regra específica. Selecione um dispositivo no inventário ou adicione uma regra manual."}</p>
+        ? t("Vale a primeira regra que corresponder a todos os seletores. Ajuste a ordem para mudar a prioridade.")
+        : t("Nenhuma regra específica. Selecione um dispositivo no inventário ou adicione uma regra manual.")}</p>
       <fieldset disabled={readonly} className="min-w-0 divide-y divide-line px-4">
         {rules.map((rule, index) => <div key={rule.id} className="py-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="w-full sm:w-48">
-              <UsbActionSelect label={`Ação da regra USB ${index + 1}`} value={rule.action} onChange={(action) => update(index, { action })} />
+              <UsbActionSelect label={`${t("Ação da regra USB")} ${index + 1}`} value={rule.action} onChange={(action) => update(index, { action })} />
             </div>
             <p className="min-w-0 flex-1 basis-40 break-all text-xs text-ink-soft">
-              {usbFieldKeys.filter((key) => rule[key]).map((key) => `${usbFields[key]} ${rule[key]}`).join(" · ") || (rule.class ? "Todo armazenamento USB" : "Defina um seletor")}
+              {usbFieldKeys.filter((key) => rule[key]).map((key) => `${usbFields[key]} ${rule[key]}`).join(" · ") || (rule.class ? t("Todo armazenamento USB") : t("Defina um seletor"))}
             </p>
             {!readonly ? <div className="flex flex-wrap gap-1">
-              <Button size="sm" disabled={index === 0} aria-label={`Subir regra USB ${index + 1}`} onClick={() => move(index, -1)}>Subir</Button>
-              <Button size="sm" disabled={index === rules.length - 1} aria-label={`Descer regra USB ${index + 1}`} onClick={() => move(index, 1)}>Descer</Button>
-              <Button size="sm" aria-label={`Remover regra USB ${index + 1}`} onClick={() => setRules((current) => current.filter((_, at) => at !== index))}>Remover</Button>
+              <Button size="sm" disabled={index === 0} aria-label={`${t("Subir regra USB")} ${index + 1}`} onClick={() => move(index, -1)}>{t("Subir")}</Button>
+              <Button size="sm" disabled={index === rules.length - 1} aria-label={`${t("Descer regra USB")} ${index + 1}`} onClick={() => move(index, 1)}>{t("Descer")}</Button>
+              <Button size="sm" aria-label={`${t("Remover regra USB")} ${index + 1}`} onClick={() => setRules((current) => current.filter((_, at) => at !== index))}>{t("Remover")}</Button>
             </div> : null}
           </div>
           <details open={lastManual === rule.id} className="mt-2">
-            <summary className="cursor-pointer text-xs font-medium text-rsm-blue-dark">Seletores avançados da regra {index + 1}</summary>
+            <summary className="cursor-pointer text-xs font-medium text-rsm-blue-dark">{t("Seletores avançados da regra")} {index + 1}</summary>
             <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_2fr_2fr]">
-              <label className="min-w-0 text-sm text-ink-soft">Classe da regra USB {index + 1}
+              <label className="min-w-0 text-sm text-ink-soft">{t("Classe da regra USB")} {index + 1}
                 <select className={`mt-1 ${FIELD_CLASS}`} value={rule.class ?? ""} onChange={(event) => update(index, { class: event.target.value ? "storage" : undefined })}>
-                  <option value="">Qualquer armazenamento</option><option value="storage">Armazenamento USB</option>
+                  <option value="">{t("Qualquer armazenamento")}</option><option value="storage">{t("Armazenamento USB")}</option>
                 </select>
               </label>
-              {usbFieldKeys.map((key) => <Field key={key} label={`${usbFields[key]} da regra USB ${index + 1}`} value={rule[key] ?? ""} onChange={(value) => update(index, { [key]: value })} />)}
+              {usbFieldKeys.map((key) => <Field key={key} label={`${usbFields[key]} ${t("da regra USB")} ${index + 1}`} value={rule[key] ?? ""} onChange={(value) => update(index, { [key]: value })} />)}
             </div>
           </details>
         </div>)}
       </fieldset>
       <div className="border-t border-line">
-        <CardHeader title="Inventário USB" description="Escolha uma ação para criar ou atualizar uma regra no topo da lista. A regra vale para o dispositivo em todo o grupo." />
+        <CardHeader title={t("Inventário USB")} description={t("Escolha uma ação para criar ou atualizar uma regra no topo da lista. A regra vale para o dispositivo em todo o grupo.")} />
         <InventoryPanel source={source}>
-          {inventory.isSuccess && !inventory.data.usb_devices.length ? <p className="text-ink-muted">O agente ainda não informou dispositivos USB.</p> : null}
+          {inventory.isSuccess && !inventory.data.usb_devices.length ? <p className="text-ink-muted">{t("O agente ainda não informou dispositivos USB.")}</p> : null}
           <div className="divide-y divide-line">{inventory.data?.usb_devices.map((device) => {
             const title = device.product || device.instance_id;
             const supported = device.class === "storage" && Boolean(device.serial || device.instance_id);
             return <article key={device.instance_id} className={listRow}>
               <div className="min-w-0 flex-1 basis-60">
-                <p className="break-all"><strong>{title}</strong> · {device.present ? "Conectado" : "Desconectado"}</p>
-                <p className="mt-1 break-all text-xs text-ink-soft">{device.manufacturer || "Fabricante desconhecido"} · VID {device.vid || "—"} / PID {device.pid || "—"} · Serial {device.serial || "—"}</p>
+                <p className="break-all"><strong>{title}</strong> · {device.present ? t("Conectado") : t("Desconectado")}</p>
+                <p className="mt-1 break-all text-xs text-ink-soft">{device.manufacturer || t("Fabricante desconhecido")} · VID {device.vid || "—"} / PID {device.pid || "—"} · Serial {device.serial || "—"}</p>
                 <details className="mt-1 text-xs text-ink-muted">
-                  <summary className="cursor-pointer">Instância e conexões</summary>
+                  <summary className="cursor-pointer">{t("Instância e conexões")}</summary>
                   <p className="mt-1 break-all">{device.instance_id}</p>
-                  <p>{device.drive_letters.join(", ") || "Sem unidade"} · Primeira conexão em {formatDateTime(device.first_seen)} · Última em {formatDateTime(device.last_seen)}</p>
+                  <p>{device.drive_letters.join(", ") || t("Sem unidade")} {t("· Primeira conexão em")} {formatDateTime(device.first_seen)} {t("· Última em")} {formatDateTime(device.last_seen)}</p>
                 </details>
               </div>
-              {!supported ? <span className="text-xs text-ink-muted">Sem suporte a regras por dispositivo</span> : !readonly ? <div className="flex flex-wrap gap-1">
+              {!supported ? <span className="text-xs text-ink-muted">{t("Sem suporte a regras por dispositivo")}</span> : !readonly ? <div className="flex flex-wrap gap-1">
                 {Object.entries(usbActions).map(([action, label]) => <Button key={action} size="sm" aria-label={`${label} ${title}`}
                   onClick={() => setRules((current) => setDeviceRule(current, device, action as UsbRule["action"]))}>{label}</Button>)}
               </div> : null}
@@ -238,5 +240,9 @@ function UsbEditor({ profile, vdom, readonly }: Props) {
   </PolicyForm>;
 }
 
-export function ApplicationsPage() { return <PolicyWorkspace title="Controle de aplicativos" description="Defina quais aplicativos podem abrir ou acessar a rede.">{(props) => <ApplicationEditor {...props} />}</PolicyWorkspace>; }
-export function UsbPage() { return <PolicyWorkspace title="Controle de USB" description="Defina o acesso ao armazenamento USB do grupo.">{(props) => <UsbEditor {...props} />}</PolicyWorkspace>; }
+export function ApplicationsPage() {
+  useLocale();
+  return <PolicyWorkspace title={t("Controle de aplicativos")} description={t("Defina quais aplicativos podem abrir ou acessar a rede.")}>{(props) => <ApplicationEditor {...props} />}</PolicyWorkspace>; }
+export function UsbPage() {
+  useLocale();
+  return <PolicyWorkspace title={t("Controle de USB")} description={t("Defina o acesso ao armazenamento USB do grupo.")}>{(props) => <UsbEditor {...props} />}</PolicyWorkspace>; }

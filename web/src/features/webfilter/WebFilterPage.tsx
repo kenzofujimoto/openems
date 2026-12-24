@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/locale";
+import { t } from "@/lib/messages";
 import { useState } from "react";
 import { z } from "zod";
 import { ErrorNotice } from "@/components/PageHeader";
@@ -19,7 +21,7 @@ function byGroup(categories: Category[]): [string, Category[]][] {
   return [...groups.entries()];
 }
 
-const DAYS = [["mon", "Segunda"], ["tue", "Terça"], ["wed", "Quarta"], ["thu", "Quinta"], ["fri", "Sexta"], ["sat", "Sábado"], ["sun", "Domingo"]] as const;
+const weekdays = () => [["mon", t("Segunda")], ["tue", t("Terça")], ["wed", t("Quarta")], ["thu", t("Quinta")], ["fri", t("Sexta")], ["sat", t("Sábado")], ["sun", t("Domingo")]] as const;
 const ENGINES = [["google", "Google"], ["bing", "Bing"], ["youtube", "YouTube"], ["duckduckgo", "DuckDuckGo"]] as const;
 interface Window { days: string[]; from: string; to: string; blocked: string[]; category_actions?: CategoryActions }
 function categoryActions(settings: Record<string, unknown>): CategoryActions {
@@ -32,7 +34,7 @@ function validDomains(rules: string[]) {
     const host = rule.replace(/^\*\./, "");
     let normalized = "";
     try { normalized = new URL(`http://${host}`).hostname; } catch { /* Validation below reports the same useful error for every malformed rule. */ }
-    if (/[\s/:@?#%\\*]/.test(host) || host.endsWith(".") || !z.hostname().safeParse(normalized).success || z.ipv4().safeParse(host).success || !host.includes(".")) throw new Error("Informe um domínio válido, como example.com ou *.example.com, sem URL ou caminho.");
+    if (/[\s/:@?#%\\*]/.test(host) || host.endsWith(".") || !z.hostname().safeParse(normalized).success || z.ipv4().safeParse(host).success || !host.includes(".")) throw new Error(t("Informe um domínio válido, como example.com ou *.example.com, sem URL ou caminho."));
   }
   return rules;
 }
@@ -83,28 +85,28 @@ function WebEditor({ profile, vdom, readonly }: { profile: Profile | undefined; 
     }
     if (windows === publishedWindows && timezone === (settings.timezone ?? "America/Sao_Paulo")) return next;
     if (windows.length) {
-      try { new Intl.DateTimeFormat("pt-BR", { timeZone: timezone }).format(); } catch { throw new Error("Informe um fuso horário IANA válido."); }
+      try { new Intl.DateTimeFormat("pt-BR", { timeZone: timezone }).format(); } catch { throw new Error(t("Informe um fuso horário IANA válido.")); }
       next.timezone = timezone;
       next.scheduled = windows.map((window) => {
-        if (!window.days.length || !/^\d\d:\d\d$/.test(window.from) || window.from >= window.to) throw new Error("Cada horário precisa de dias e de início anterior ao fim. Divida períodos que atravessam a meia-noite.");
+        if (!window.days.length || !/^\d\d:\d\d$/.test(window.from) || window.from >= window.to) throw new Error(t("Cada horário precisa de dias e de início anterior ao fim. Divida períodos que atravessam a meia-noite."));
         return { ...window, blocked: validDomains(window.blocked) };
       });
     } else { delete next.scheduled; delete next.timezone; }
     return next;
   }}>
-    <PolicyTabs labels={["Domínios", "Categorias", "SafeSearch", "Horários"]}>
+    <PolicyTabs labels={[t("Domínios"), t("Categorias"), "SafeSearch", t("Horários")]}>
       <DomainRulesTable rows={domainRows} publishedRows={publishedRows} onChange={setDomainRows} readonly={readonly} />
       <fieldset disabled={readonly}>
-        {categories.isError ? <ErrorNotice message="Não foi possível carregar as categorias." onRetry={() => void categories.refetch()} /> : null}
-        {categories.isPending ? <p role="status" className="p-4 text-sm text-ink-muted">Carregando categorias…</p> : null}
+        {categories.isError ? <ErrorNotice message={t("Não foi possível carregar as categorias.")} onRetry={() => void categories.refetch()} /> : null}
+        {categories.isPending ? <p role="status" className="p-4 text-sm text-ink-muted">{t("Carregando categorias…")}</p> : null}
         <CardHeader
-          title="Categorias de sites"
-          description={categories.data?.version ? `Listas publicadas em ${formatDateTime(categories.data.version)}` : "Listas abertas, atualizadas uma vez por dia"}
+          title={t("Categorias de sites")}
+          description={categories.data?.version ? `${t("Listas publicadas em")} ${formatDateTime(categories.data.version)}` : t("Listas abertas, atualizadas uma vez por dia")}
         />
         <div className="space-y-4 p-4">
-          {categories.data?.health && categories.data.health.status !== "current" ? <p role="note" className="rounded-lg bg-warning-soft p-3 text-sm text-warning">{categories.data.health.status === "stale" ? "As listas de categorias estão desatualizadas. Confira a publicação antes de aplicar novas regras." : "A classificação por categoria está indisponível ou vazia. Confira a publicação das listas antes de aplicar novas regras."}</p> : null}
+          {categories.data?.health && categories.data.health.status !== "current" ? <p role="note" className="rounded-lg bg-warning-soft p-3 text-sm text-warning">{categories.data.health.status === "stale" ? t("As listas de categorias estão desatualizadas. Confira a publicação antes de aplicar novas regras.") : t("A classificação por categoria está indisponível ou vazia. Confira a publicação das listas antes de aplicar novas regras.")}</p> : null}
           {categories.isSuccess && published.length === 0 ? (
-            <p className="py-4 text-center text-sm text-ink-muted">Nenhuma categoria publicada no servidor.</p>
+            <p className="py-4 text-center text-sm text-ink-muted">{t("Nenhuma categoria publicada no servidor.")}</p>
           ) : null}
           {byGroup(published).map(([group, items]) => (
             <section key={group}>
@@ -113,22 +115,22 @@ function WebEditor({ profile, vdom, readonly }: { profile: Profile | undefined; 
                 {items.map((category) => (
                   <li key={category.id} aria-label={category.label}
                     className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                    <div className="flex items-center justify-between gap-2"><span className="text-ink">{category.label}</span><span className="text-xs text-ink-muted">{formatNumber(category.count)} domínios</span></div>
+                    <div className="flex items-center justify-between gap-2"><span className="text-ink">{category.label}</span><span className="text-xs text-ink-muted">{formatNumber(category.count)} {t("domínios")}</span></div>
                     <WebActionSelector label={category.label} value={actions[category.id] ?? (monitorAll ? "monitor" : "allow")} onChange={(action) => setActions((current) => ({ ...current, [category.id]: action }))} />
                   </li>
                 ))}
               </ul>
             </section>
           ))}
-          <p className="text-sm text-ink-soft">Permitir não registra navegação. Bloquear registra a tentativa. Monitorar permite e registra o domínio observado. Se houver várias categorias, Bloquear prevalece sobre Monitorar e Permitir. A exceção por domínio tem prioridade.</p>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={monitorAll} onChange={(event) => setMonitorAll(event.target.checked)} />Monitorar todos os domínios observados pelo DNS</label>
-          <p className="text-xs text-ink-muted">O registro DNS não representa todas as páginas visitadas: inclui consultas de aplicativos e pré-carregamento, e não contém URLs completas nem identifica a pessoa. A coleta depende da capacidade do agente; cache e conexões existentes reduzem a visibilidade.</p>
-          {Object.keys(actions).some((id) => !published.some((category) => category.id === id)) && categories.isSuccess ? <p className="text-sm text-warning">Há ações para categorias não publicadas. As regras foram preservadas; confira a disponibilidade das listas antes de publicar.</p> : null}
+          <p className="text-sm text-ink-soft">{t("Permitir não registra navegação. Bloquear registra a tentativa. Monitorar permite e registra o domínio observado. Se houver várias categorias, Bloquear prevalece sobre Monitorar e Permitir. A exceção por domínio tem prioridade.")}</p>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={monitorAll} onChange={(event) => setMonitorAll(event.target.checked)} />{t("Monitorar todos os domínios observados pelo DNS")}</label>
+          <p className="text-xs text-ink-muted">{t("O registro DNS não representa todas as páginas visitadas: inclui consultas de aplicativos e pré-carregamento, e não contém URLs completas nem identifica a pessoa. A coleta depende da capacidade do agente; cache e conexões existentes reduzem a visibilidade.")}</p>
+          {Object.keys(actions).some((id) => !published.some((category) => category.id === id)) && categories.isSuccess ? <p className="text-sm text-warning">{t("Há ações para categorias não publicadas. As regras foram preservadas; confira a disponibilidade das listas antes de publicar.")}</p> : null}
           {categories.data?.attribution ? <p className="text-xs text-ink-muted">{categories.data.attribution}</p> : null}
         </div>
       </fieldset>
       <fieldset disabled={readonly}>
-        <CardHeader title="SafeSearch" description="Força o modo seguro nos mecanismos selecionados." />
+        <CardHeader title="SafeSearch" description={t("Força o modo seguro nos mecanismos selecionados.")} />
         <div className="space-y-4 p-4">
           <div className="flex flex-wrap gap-5">
             {ENGINES.map(([key, label]) => (
@@ -139,24 +141,24 @@ function WebEditor({ profile, vdom, readonly }: { profile: Profile | undefined; 
             ))}
           </div>
           <label className="block max-w-sm text-sm">
-            Restrição do YouTube
+            {t("Restrição do YouTube")}
             <select className={`mt-1 ${FIELD_CLASS}`} value={youtube} onChange={(event) => setYoutube(event.target.value)}>
-              <option value="strict">Estrita</option>
-              <option value="moderate">Moderada</option>
+              <option value="strict">{t("Estrita")}</option>
+              <option value="moderate">{t("Moderada")}</option>
             </select>
           </label>
         </div>
       </fieldset>
       <fieldset disabled={readonly}>
-        <CardHeader title="Horários" description="As regras dos períodos ativos se somam aos bloqueios permanentes." />
+        <CardHeader title={t("Horários")} description={t("As regras dos períodos ativos se somam aos bloqueios permanentes.")} />
         <div className="space-y-4 p-4">
           <div className="max-w-sm">
-            <Field label="Fuso horário" value={timezone} onChange={setTimezone} />
+            <Field label={t("Fuso horário")} value={timezone} onChange={setTimezone} />
           </div>
           {windows.map((window, index) => (
             <div key={index} className="space-y-3 rounded-sm border border-line p-4">
               <div className="flex flex-wrap gap-3">
-                {DAYS.map(([day, label]) => (
+                {weekdays().map(([day, label]) => (
                   <label key={day} className="flex items-center gap-1 text-sm">
                     <input
                       type="checkbox"
@@ -169,11 +171,11 @@ function WebEditor({ profile, vdom, readonly }: { profile: Profile | undefined; 
                 ))}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field type="time" label={`Início ${index + 1}`} value={window.from} onChange={(from) => updateWindow(index, { from })} />
-                <Field type="time" label={`Fim ${index + 1}`} value={window.to} onChange={(to) => updateWindow(index, { to })} />
+                <Field type="time" label={`${t("Início")} ${index + 1}`} value={window.from} onChange={(from) => updateWindow(index, { from })} />
+                <Field type="time" label={`${t("Fim")} ${index + 1}`} value={window.to} onChange={(to) => updateWindow(index, { to })} />
               </div>
               <TextArea
-                label={`Domínios no horário ${index + 1}`}
+                label={`${t("Domínios no horário")} ${index + 1}`}
                 value={window.blocked.join("\n")}
                 onChange={(value) => updateWindow(index, { blocked: lines(value) })}
               />
@@ -182,23 +184,25 @@ function WebEditor({ profile, vdom, readonly }: { profile: Profile | undefined; 
                   <div key={category.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="text-sm">{category.label}</span>
                     <WebActionSelector
-                      label={`${category.label} no horário ${index + 1}`}
+                      label={`${category.label} ${t("no horário")} ${index + 1}`}
                       value={window.category_actions?.[category.id] ?? actions[category.id] ?? (monitorAll ? "monitor" : "allow")}
                       onChange={(action) => updateWindow(index, { category_actions: { ...window.category_actions, [category.id]: action } })}
                     />
                   </div>
                 ))}
               </div>
-              <Button onClick={() => setWindows((values) => values.filter((_, at) => at !== index))}>Remover horário {index + 1}</Button>
+              <Button onClick={() => setWindows((values) => values.filter((_, at) => at !== index))}>{t("Remover horário")} {index + 1}</Button>
             </div>
           ))}
           <Button onClick={() => setWindows((values) => [...values, {
             days: ["mon", "tue", "wed", "thu", "fri"], from: "08:00", to: "18:00", blocked: [],
-          }])}>Adicionar horário</Button>
+          }])}>{t("Adicionar horário")}</Button>
         </div>
       </fieldset>
     </PolicyTabs>
   </PolicyForm>;
 }
 
-export function WebFilterPage() { return <PolicyWorkspace title="Filtro web" description="Bloqueio por domínio, categoria e horário, com lista de permitidos e SafeSearch.">{(props) => <WebEditor {...props} />}</PolicyWorkspace>; }
+export function WebFilterPage() {
+  useLocale();
+  return <PolicyWorkspace title={t("Filtro web")} description={t("Bloqueio por domínio, categoria e horário, com lista de permitidos e SafeSearch.")}>{(props) => <WebEditor {...props} />}</PolicyWorkspace>; }

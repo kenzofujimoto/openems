@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import { AppWindow, CircleCheck, CircleAlert, Clock, Globe, Layers, Monitor, Usb, type LucideIcon } from "lucide-react";
 import type { PolicyBody, Profile } from "@/lib/management";
 import type { Endpoint } from "@/lib/schemas";
@@ -6,11 +7,11 @@ import { policyStatus } from "@/lib/status";
 function metric(section: string, body: PolicyBody) {
   const settings = body[section] as Record<string, unknown> | undefined;
   const count = (value: unknown) => Array.isArray(value) ? value.length : 0;
-  if (section === "usb_control") return { icon: Usb, value: count(settings?.rules), label: "Regras USB" };
-  if (section === "app_control") return { icon: AppWindow, value: count(settings?.blocked) + count(settings?.execution_rules) + count(settings?.network_blocked), label: "Regras de aplicativos" };
+  if (section === "usb_control") return { icon: Usb, value: count(settings?.rules), label: t("Regras USB") };
+  if (section === "app_control") return { icon: AppWindow, value: count(settings?.blocked) + count(settings?.execution_rules) + count(settings?.network_blocked), label: t("Regras de aplicativos") };
   const ordered = settings?.domain_rules;
   const blocked = Array.isArray(ordered) ? ordered.filter(rule => rule?.action === "block").length : count(settings?.blocked);
-  return { icon: Globe, value: blocked, label: blocked === 1 ? "Site bloqueado" : "Sites bloqueados" };
+  return { icon: Globe, value: blocked, label: blocked === 1 ? t("Site bloqueado") : t("Sites bloqueados") };
 }
 
 function Tile({ icon: Icon, value, label, color = "bg-tile" }: { icon: LucideIcon; value: string | number; label: string; color?: string }) {
@@ -34,14 +35,14 @@ export function PolicySummary({ profile, members, section, verified }: {
   const errors = members.some(member => member.last_error);
   const confirmed = members.filter(member => profile && confirmedFor(member, profile)).length;
   const applied = total > 0 && confirmed === total && verified;
-  const state = !verified ? "Sem dados" : !total ? "Sem dispositivos" : !profile ? "Rascunho" : errors ? "Com erro" : applied ? "Aplicada" : "Pendente";
+  const state = !verified ? t("Sem dados") : !total ? t("Sem dispositivos") : !profile ? t("Rascunho") : errors ? t("Com erro") : applied ? t("Aplicada") : t("Pendente");
   return <>
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3" aria-label="Política publicada">
-      <Tile icon={Monitor} value={verified ? `${online} de ${total}` : "—"} label="Dispositivos online" />
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3" aria-label={t("Política publicada")}>
+      <Tile icon={Monitor} value={verified ? `${online} ${t("de")} ${total}` : "—"} label={t("Dispositivos online")} />
       <Tile {...metric(section, profile?.body ?? {})} />
-      <Tile icon={Layers} value={profile ? `v${profile.version}` : "—"} label="Versão publicada" />
+      <Tile icon={Layers} value={profile ? `v${profile.version}` : "—"} label={t("Versão publicada")} />
       <Tile icon={applied ? CircleCheck : errors ? CircleAlert : Clock} value={state}
-        label={verified ? `${confirmed} de ${total} ${confirmed === 1 ? "confirmou" : "confirmaram"}` : "Confirmação indisponível"}
+        label={verified ? `${confirmed} ${t("de")} ${total} ${confirmed === 1 ? t("confirmou") : t("confirmaram")}` : t("Confirmação indisponível")}
         color={applied ? "bg-brand" : errors ? "bg-[#a23d35]" : "bg-tile"} />
     </div>
   </>;

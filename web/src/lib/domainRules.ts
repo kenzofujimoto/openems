@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import { z } from "zod";
 
 export interface DomainRow {
@@ -10,23 +11,23 @@ export const MAX_CSV_BYTES = 2 * 1024 * 1024;
 
 export function normalizeDomainRow(value: unknown): DomainRow {
   const row = z.object({domain:z.string(), type:z.enum(["simple", "wildcard"]), action:z.enum(["allow", "block", "monitor"])}).strict().safeParse(value);
-  if (!row.success) throw new Error("Informe domínio, tipo Simples/Wildcard e ação Permitir/Bloquear/Monitorar.");
+  if (!row.success) throw new Error(t("Informe domínio, tipo Simples/Wildcard e ação Permitir/Bloquear/Monitorar."));
   const host = row.data.domain.trim();
   let domain = "";
   try { domain = new URL(`http://${host}`).hostname; } catch { /* The common validation below reports malformed domains. */ }
   if (/[\s/:@?#%\\*]/.test(host) || host.endsWith(".") || !domain.includes(".") || !z.hostname().safeParse(domain).success || z.ipv4().safeParse(domain).success) {
-    throw new Error("Informe um domínio válido, como example.com, sem URL, caminho ou *. Selecione Wildcard para incluir subdomínios.");
+    throw new Error(t("Informe um domínio válido, como example.com, sem URL, caminho ou *. Selecione Wildcard para incluir subdomínios."));
   }
   return {...row.data, domain:domain.toLowerCase()};
 }
 
 export function normalizeDomainRows(values: unknown[]): DomainRow[] {
-  if (values.length > MAX_DOMAIN_ROWS) throw new Error("A política aceita no máximo 10.000 domínios.");
+  if (values.length > MAX_DOMAIN_ROWS) throw new Error(t("A política aceita no máximo 10.000 domínios."));
   const seen = new Set<string>();
   return values.map((value) => {
     const row = normalizeDomainRow(value);
     const key = `${row.type}:${row.domain}`;
-    if (seen.has(key)) throw new Error(`O domínio ${row.domain} já existe com esse tipo. Edite a regra existente.`);
+    if (seen.has(key)) throw new Error(`${t("O domínio")} ${row.domain} ${t("já existe com esse tipo. Edite a regra existente.")}`);
     seen.add(key);
     return row;
   });
@@ -110,37 +111,37 @@ function parseCsv(text: string): CsvRecord[] {
       if (character === "\r" && source[index + 1] === "\n") index++;
       finishRecord(); line++; startLine = line; continue;
     }
-    if (closed) throw new Error(`CSV inválido na linha ${line}: caractere após aspas.`);
+    if (closed) throw new Error(`${t("CSV inválido na linha")} ${line}${t(": caractere após aspas.")}`);
     if (character === '"') {
-      if (field) throw new Error(`CSV inválido na linha ${line}: aspas fora de um campo.`);
+      if (field) throw new Error(`${t("CSV inválido na linha")} ${line}${t(": aspas fora de um campo.")}`);
       quoted = true;
     } else { field += character; }
   }
-  if (quoted) throw new Error(`CSV inválido na linha ${startLine}: aspas não fechadas.`);
+  if (quoted) throw new Error(`${t("CSV inválido na linha")} ${startLine}${t(": aspas não fechadas.")}`);
   if (field || fields.length || closed) finishRecord();
   return records;
 }
 
 export function decodeDomainCsv(text: string): DomainRow[] {
-  if (new TextEncoder().encode(text).length > MAX_CSV_BYTES) throw new Error("O CSV deve ter no máximo 2 MB.");
+  if (new TextEncoder().encode(text).length > MAX_CSV_BYTES) throw new Error(t("O CSV deve ter no máximo 2 MB."));
   const [header, ...records] = parseCsv(text);
   if (header?.fields.map((field) => field.trim().toLowerCase()).join(",") !== "domain,type,action") {
-    throw new Error("Cabeçalho esperado: domain,type,action.");
+    throw new Error(t("Cabeçalho esperado: domain,type,action."));
   }
-  if (!records.length) throw new Error("O CSV não contém domínios.");
-  if (records.length > MAX_DOMAIN_ROWS) throw new Error("O CSV aceita no máximo 10.000 domínios.");
+  if (!records.length) throw new Error(t("O CSV não contém domínios."));
+  if (records.length > MAX_DOMAIN_ROWS) throw new Error(t("O CSV aceita no máximo 10.000 domínios."));
   const seen = new Set<string>();
   return records.map(({fields, line}) => {
     try {
-      if (fields.length !== 3) throw new Error("Esperadas três colunas: domain,type,action.");
+      if (fields.length !== 3) throw new Error(t("Esperadas três colunas: domain,type,action."));
       const [domain, rawType, rawAction] = fields.map((field) => field.trim());
       const type = rawType?.toLowerCase(); const action = rawAction?.toLowerCase();
       const row = normalizeDomainRow({domain, type:type === "normal" ? "simple" : type, action:action === "log" ? "monitor" : action});
       const key = `${row.type}:${row.domain}`;
-      if (seen.has(key)) throw new Error("Domínio e tipo duplicados; mantenha uma regra para esse padrão.");
+      if (seen.has(key)) throw new Error(t("Domínio e tipo duplicados; mantenha uma regra para esse padrão."));
       seen.add(key);
       return row;
-    } catch (error) { throw new Error(`Linha ${line}: ${error instanceof Error ? error.message : "Domínio inválido."}`, {cause:error}); }
+    } catch (error) { throw new Error(`${t("Linha")} ${line}: ${error instanceof Error ? error.message : t("Domínio inválido.")}`, {cause:error}); }
   });
 }
 

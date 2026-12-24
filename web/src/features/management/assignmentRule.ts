@@ -1,34 +1,35 @@
+import { t } from "@/lib/messages";
 import type { AssignmentRule, Condition } from "@/lib/management";
 import type { Endpoint } from "@/lib/schemas";
 
 export const fields: Record<Condition["field"], string> = {
-  hostname: "Nome do dispositivo",
-  os: "Sistema operacional",
-  fctver: "Versão do agente",
-  vdom: "Grupo original",
-  host_tag: "Tag do dispositivo",
+  get hostname() { return t("Nome do dispositivo"); },
+  get os() { return t("Sistema operacional"); },
+  get fctver() { return t("Versão do agente"); },
+  get vdom() { return t("Grupo original"); },
+  get host_tag() { return t("Tag do dispositivo"); },
 };
 
 export const operators: Record<Condition["op"], string> = {
-  starts_with: "começar com",
-  equals: "for igual a",
-  contains: "contiver",
-  in: "estiver na lista",
-  has_tag: "estiver presente",
+  get starts_with() { return t("começar com"); },
+  get equals() { return t("for igual a"); },
+  get contains() { return t("contiver"); },
+  get in() { return t("estiver na lista"); },
+  get has_tag() { return t("estiver presente"); },
 };
 
 const summary: Record<Condition["op"], string> = {
-  starts_with: "começa com",
-  equals: "igual a",
-  contains: "contém",
-  in: "em lista",
-  has_tag: "presente",
+  get starts_with() { return t("começa com"); },
+  get equals() { return t("igual a"); },
+  get contains() { return t("contém"); },
+  get in() { return t("em lista"); },
+  get has_tag() { return t("presente"); },
 };
 
 export function describeConditions(rule: AssignmentRule) {
   return rule.conditions.map(({ field, op, value }) =>
     `${fields[field]} ${summary[op]} ${Array.isArray(value) ? value.join(", ") : value}`
-  ).join(" E ") || "Todas as máquinas";
+  ).join(` ${t("E")} `) || t("Todas as máquinas");
 }
 
 export function newRule(rules: AssignmentRule[]): AssignmentRule {

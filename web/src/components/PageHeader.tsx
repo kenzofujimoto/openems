@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import type { ReactNode } from "react";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
@@ -20,7 +21,7 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry: ()
   return (
     <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-danger bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{message}</span>
-      <button type="button" onClick={onRetry} className="font-medium underline underline-offset-2">Tentar de novo</button>
+      <button type="button" onClick={onRetry} className="font-medium underline underline-offset-2">{t("Tentar de novo")}</button>
     </div>
   );
 }

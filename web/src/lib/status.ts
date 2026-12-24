@@ -1,3 +1,4 @@
+import { t } from "@/lib/messages";
 import type { Endpoint } from "./schemas";
 
 export type PolicyStatus = "applied" | "pending" | "error";
@@ -42,13 +43,13 @@ export function summarize(endpoints: Endpoint[]): FleetSummary {
 }
 
 export const POLICY_LABEL: Record<PolicyStatus, string> = {
-  applied: "Aplicada",
-  pending: "Pendente",
-  error: "Erro",
+  get applied() { return t("Aplicada"); },
+  get pending() { return t("Pendente"); },
+  get error() { return t("Erro"); },
 };
 
 export const CONNECTION_LABEL: Record<ConnectionStatus, string> = {
   online: "Online",
   offline: "Offline",
-  revoked: "Revogado",
+  get revoked() { return t("Revogado"); },
 };

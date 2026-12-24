@@ -1,12 +1,13 @@
+import { t } from "@/lib/messages";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, LogOut } from "lucide-react";
 import type { Session } from "@/lib/schemas";
 import { useLogout } from "@/lib/queries";
 
 const ROLE_LABEL: Record<Session["role"], string> = {
-  viewer: "Leitor",
-  admin: "Administrador",
-  superadmin: "Superadministrador",
+  get viewer() { return t("Leitor"); },
+  get admin() { return t("Administrador"); },
+  get superadmin() { return t("Superadministrador"); },
 };
 
 export function UserMenu({ session }: { session: Session }) {
@@ -35,7 +36,7 @@ export function UserMenu({ session }: { session: Session }) {
             className="flex cursor-pointer items-center gap-2 rounded-sm px-2.5 py-2 text-sm text-ink outline-none data-[highlighted]:bg-rsm-blue-soft"
           >
             <LogOut aria-hidden="true" className="size-4" />
-            Sair
+            {t("Sair")}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

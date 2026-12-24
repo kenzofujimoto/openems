@@ -1,3 +1,5 @@
+import { useLocale } from "@/lib/locale";
+import { t } from "@/lib/messages";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Monitor, Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
@@ -17,19 +19,20 @@ import { EndpointSheet } from "./EndpointSheet";
 import { ReleaseDialog } from "./ReleaseDialog";
 
 const FILTERS: Array<{ id: DirectorySearch["status"]; label: string }> = [
-  { id: undefined, label: "Todos" },
+  { id: undefined, get label() { return t("Todos"); } },
   { id: "online", label: "Online" },
   { id: "offline", label: "Offline" },
-  { id: "applied", label: "Aplicada" },
-  { id: "pending", label: "Pendente" },
-  { id: "error", label: "Erro" },
-  { id: "unsupported", label: "Incompatível" },
+  { id: "applied", get label() { return t("Aplicada"); } },
+  { id: "pending", get label() { return t("Pendente"); } },
+  { id: "error", get label() { return t("Erro"); } },
+  { id: "unsupported", get label() { return t("Incompatível"); } },
 ];
 
 const field = "h-8 rounded-sm border border-control bg-surface px-2 text-[13px] text-ink";
 const label = (endpoint: Endpoint) => endpoint.hostname || endpoint.devid;
 
 export function EndpointsPage() {
+  useLocale();
   const endpoints = useEndpoints();
   const isAdmin = useIsAdmin();
   const profiles = useProfiles();
@@ -78,25 +81,25 @@ export function EndpointsPage() {
         await save.mutateAsync(moveEndpointRule(endpoint.hostname, destination));
         setPicked((current) => current.filter((id) => id !== endpoint.devid));
       } catch {
-        setFailure(`Não foi possível mover ${label(endpoint)} para ${destination}. Verifique o grupo e tente novamente.`);
+        setFailure(`${t("Não foi possível mover")} ${label(endpoint)} ${t("para")} ${destination}${t(". Verifique o grupo e tente novamente.")}`);
         return;
       }
     }
-    setMoved(`${items.length} ${items.length === 1 ? "máquina movida" : "máquinas movidas"} para ${destination}.`);
+    setMoved(`${items.length} ${items.length === 1 ? t("máquina movida") : t("máquinas movidas")} ${t("para")} ${destination}.`);
   }
 
   return (
     <div className="space-y-3">
-      <PageHeader title="Dispositivos"
-        description={endpoints.data ? `${devices.length} ${devices.length === 1 ? "dispositivo cadastrado" : "dispositivos cadastrados"}` : undefined}
+      <PageHeader title={t("Dispositivos")}
+        description={endpoints.data ? `${devices.length} ${devices.length === 1 ? t("dispositivo cadastrado") : t("dispositivos cadastrados")}` : undefined}
         actions={isAdmin && endpoints.isSuccess ? <ReleaseDialog groups={groups.filter(([name, count]) => name && count > 0).map(([name]) => name)} /> : null}
       />
-      {endpoints.isError ? <ErrorNotice message={`${apiFailureMessage(endpoints.error)} ${endpoints.data ? "Os dados dos dispositivos podem estar desatualizados." : "Não foi possível carregar os dispositivos."}`} onRetry={() => void endpoints.refetch()} /> : null}
-      {profiles.isError ? <ErrorNotice message={`${apiFailureMessage(profiles.error)} ${profiles.data ? "Os grupos publicados podem estar desatualizados." : "Não foi possível carregar os grupos publicados."}`} onRetry={() => void profiles.refetch()} /> : null}
-      {endpoints.isPending ? <p role="status">Carregando dispositivos…</p> : null}
+      {endpoints.isError ? <ErrorNotice message={`${apiFailureMessage(endpoints.error)} ${endpoints.data ? t("Os dados dos dispositivos podem estar desatualizados.") : t("Não foi possível carregar os dispositivos.")}`} onRetry={() => void endpoints.refetch()} /> : null}
+      {profiles.isError ? <ErrorNotice message={`${apiFailureMessage(profiles.error)} ${profiles.data ? t("Os grupos publicados podem estar desatualizados.") : t("Não foi possível carregar os grupos publicados.")}`} onRetry={() => void profiles.refetch()} /> : null}
+      {endpoints.isPending ? <p role="status">{t("Carregando dispositivos…")}</p> : null}
       {endpoints.data ? (
         <Card className="min-w-0 overflow-hidden">
-          <div role="group" aria-label="Filtrar dispositivos" className="flex flex-wrap gap-x-1 border-b border-line px-2">
+          <div role="group" aria-label={t("Filtrar dispositivos")} className="flex flex-wrap gap-x-1 border-b border-line px-2">
             {FILTERS.map((item) => (
               <button key={item.id ?? "all"} type="button" aria-pressed={status === item.id}
                 onClick={() => filterBy({ status: item.id, platform })}
@@ -106,60 +109,60 @@ export function EndpointsPage() {
               </button>
             ))}
           </div>
-          <div role="group" aria-label="Busca e filtros" className="flex flex-wrap items-center gap-2 bg-toolbar px-3 py-2">
+          <div role="group" aria-label={t("Busca e filtros")} className="flex flex-wrap items-center gap-2 bg-toolbar px-3 py-2">
             <label className="relative min-w-0 grow basis-60 sm:max-w-xs">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-muted" />
-              <input type="search" aria-label="Buscar endpoints" placeholder="Buscar por nome, ID ou grupo" value={query}
+              <input type="search" aria-label={t("Buscar endpoints")} placeholder={t("Buscar por nome, ID ou grupo")} value={query}
                 onChange={(event) => filterBy({ status, platform }, group, event.target.value)}
                 className={cn(field, "w-full border-0 pl-8")} />
             </label>
-            <select aria-label="Filtrar por grupo" className={cn(field, "min-w-0 max-w-full sm:max-w-60")}
+            <select aria-label={t("Filtrar por grupo")} className={cn(field, "min-w-0 max-w-full sm:max-w-60")}
               value={group === null ? "" : `group:${group}`}
               onChange={(event) => filterBy({ status, platform }, event.target.value ? event.target.value.slice("group:".length) : null)}>
-              <option value="">Todos os grupos ({formatNumber(devices.length)})</option>
-              {groups.map(([name, count]) => <option key={name} value={`group:${name}`}>{name || "Sem grupo"} ({formatNumber(count)})</option>)}
+              <option value="">{t("Todos os grupos (")}{formatNumber(devices.length)})</option>
+              {groups.map(([name, count]) => <option key={name} value={`group:${name}`}>{name || t("Sem grupo")} ({formatNumber(count)})</option>)}
             </select>
-            <select aria-label="Sistema operacional" className={cn(field, "max-w-full")} value={platform ?? ""}
+            <select aria-label={t("Sistema operacional")} className={cn(field, "max-w-full")} value={platform ?? ""}
               onChange={(event) => filterBy(directorySearch.parse({ status, platform: event.target.value }))}>
-              <option value="">Todos os sistemas</option>
-              {platforms.map((name) => <option key={name}>{name}</option>)}
+              <option value="">{t("Todos os sistemas")}</option>
+              {platforms.map((name) => <option key={name} value={name}>{name === "Outros" ? t("Outros") : name}</option>)}
             </select>
             {group !== null || query || status || platform ? (
-              <button type="button" className="px-1 text-xs text-white underline underline-offset-2" onClick={() => filterBy({}, null, "")}>Limpar filtros</button>
+              <button type="button" className="px-1 text-xs text-white underline underline-offset-2" onClick={() => filterBy({}, null, "")}>{t("Limpar filtros")}</button>
             ) : null}
-            <span className="ml-auto text-xs text-white tabular-nums" aria-live="polite">{rows.length} de {devices.length}</span>
+            <span className="ml-auto text-xs text-white tabular-nums" aria-live="polite">{rows.length} {t("de")} {devices.length}</span>
           </div>
           {isAdmin && targets.length ? <div className="flex flex-wrap items-center gap-3 border-b border-line bg-rsm-blue-soft px-3 py-2 text-sm">
-            <span className="font-medium">{targets.length} selecionados</span>
-            <select aria-label="Mover selecionados para o grupo" className={cn(field, "max-w-full")} value={bulkTarget} disabled={blocked}
+            <span className="font-medium">{targets.length} {t("selecionados")}</span>
+            <select aria-label={t("Mover selecionados para o grupo")} className={cn(field, "max-w-full")} value={bulkTarget} disabled={blocked}
               onChange={(event) => setBulkTarget(event.target.value)}>
-              <option value="" disabled>Escolha um grupo</option>
+              <option value="" disabled>{t("Escolha um grupo")}</option>
               {published.map((vdom) => <option key={vdom} value={vdom}>{vdom}</option>)}
             </select>
             <Button size="sm" variant="primary" disabled={!published.includes(bulkTarget) || blocked}
-              onClick={() => void move(targets, bulkTarget)}>Mover selecionados</Button>
+              onClick={() => void move(targets, bulkTarget)}>{t("Mover selecionados")}</Button>
           </div> : null}
           {moved ? <p role="status" className="border-b border-line px-3 py-2 text-sm text-rsm-green">{moved}</p> : null}
-          {save.isPending ? <p role="status" className="px-3 py-2 text-sm">Salvando atribuição…</p> : null}
+          {save.isPending ? <p role="status" className="px-3 py-2 text-sm">{t("Salvando atribuição…")}</p> : null}
           {failure ? <p role="alert" className="bg-danger-soft px-3 py-2 text-sm text-danger">{failure}</p> : null}
           <div className="overflow-x-auto">
-            <table aria-label="Dispositivos" className="w-full text-left text-[13px] whitespace-nowrap">
+            <table aria-label={t("Dispositivos")} className="w-full text-left text-[13px] whitespace-nowrap">
               <thead className="bg-canvas text-ink-soft">
                 <tr className="*:px-3 *:py-2.5 *:font-semibold">
-                  {isAdmin ? <th className="w-9"><span className="sr-only">Selecionar</span></th> : null}
-                  <th>Dispositivo</th><th>Conexão</th><th>Política</th><th>Grupo</th><th>Sistema</th><th>Último contato</th>
+                  {isAdmin ? <th className="w-9"><span className="sr-only">{t("Selecionar")}</span></th> : null}
+                  <th>{t("Dispositivo")}</th><th>{t("Conexão")}</th><th>{t("Política")}</th><th>{t("Grupo")}</th><th>{t("Sistema")}</th><th>{t("Último contato")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line border-t border-line">
                 {rows.map((endpoint) => (
                   <tr key={endpoint.devid} className="hover:bg-rsm-blue-soft/60 *:px-3 *:py-2">
                     {isAdmin ? <td>
-                      <input type="checkbox" aria-label={`Selecionar ${label(endpoint)}`} className="size-3.5 accent-accent"
+                      <input type="checkbox" aria-label={`${t("Selecionar")} ${label(endpoint)}`} className="size-3.5 accent-accent"
                         disabled={!endpoint.hostname || blocked} checked={picked.includes(endpoint.devid)}
                         onChange={(event) => setPicked(event.target.checked ? [...picked, endpoint.devid] : picked.filter((id) => id !== endpoint.devid))} />
                     </td> : null}
                     <td>
-                      <button type="button" aria-label={`Abrir ${endpoint.devid}`} onClick={() => setSelected(endpoint.devid)}
+                      <button type="button" aria-label={`${t("Abrir")} ${endpoint.devid}`} onClick={() => setSelected(endpoint.devid)}
                         className="flex items-center gap-2 text-left hover:text-rsm-blue-dark">
                         <Monitor aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
                         <span className="min-w-36 max-w-80 wrap-anywhere whitespace-normal">
@@ -172,24 +175,24 @@ export function EndpointsPage() {
                     <td>
                       <PolicyBadge status={policyStatus(endpoint)} />
                       {endpoint.missing_capabilities.length ? <span className="mt-1 flex items-center gap-1 text-xs text-warning">
-                        <TriangleAlert aria-hidden="true" className="size-3" />Incompatível
+                        <TriangleAlert aria-hidden="true" className="size-3" />{t("Incompatível")}
                       </span> : null}
                     </td>
                     <td>{isAdmin && endpoint.hostname ? (
-                      <select aria-label={`Grupo de ${label(endpoint)}`} className={cn(field, "max-w-36")} value={endpoint.effective_vdom}
+                      <select aria-label={`${t("Grupo de")} ${label(endpoint)}`} className={cn(field, "max-w-36")} value={endpoint.effective_vdom}
                         disabled={blocked || !published.length} onChange={(event) => void move([endpoint], event.target.value)}>
-                        {!published.includes(endpoint.effective_vdom) ? <option value={endpoint.effective_vdom} disabled>{endpoint.effective_vdom || "Sem grupo"}</option> : null}
+                        {!published.includes(endpoint.effective_vdom) ? <option value={endpoint.effective_vdom} disabled>{endpoint.effective_vdom || t("Sem grupo")}</option> : null}
                         {published.map((vdom) => <option key={vdom} value={vdom}>{vdom}</option>)}
                       </select>
-                    ) : endpoint.effective_vdom || "Sem grupo"}</td>
-                    <td className="text-ink-soft">{endpoint.os || "—"}<span className="block text-xs text-ink-muted">Agente {endpoint.fctver || "—"}</span></td>
+                    ) : endpoint.effective_vdom || t("Sem grupo")}</td>
+                    <td className="text-ink-soft">{endpoint.os || "—"}<span className="block text-xs text-ink-muted">{t("Agente")} {endpoint.fctver || "—"}</span></td>
                     <td className="text-ink-soft">{relativeTime(endpoint.last_seen)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {!rows.length ? <p className="px-4 py-8 text-center text-sm text-ink-muted">
-              {devices.length ? "Nenhum endpoint corresponde aos filtros." : "Nenhum dispositivo cadastrado."}
+              {devices.length ? t("Nenhum endpoint corresponde aos filtros.") : t("Nenhum dispositivo cadastrado.")}
             </p> : null}
           </div>
         </Card>

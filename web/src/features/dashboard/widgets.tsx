@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/messages";
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { AppWindow, Eye, Globe, ShieldAlert, TriangleAlert, Usb } from "lucide-react";
@@ -12,13 +14,12 @@ import type { FleetSummary } from "@/lib/status";
 
 const SERIES = [
   { key: "web", label: "Web", color: "var(--color-rsm-blue)", dot: "bg-rsm-blue" },
-  { key: "apps", label: "Aplicativos", color: "var(--color-tile)", dot: "bg-tile" },
+  { key: "apps", get label() { return t("Aplicativos"); }, color: "var(--color-tile)", dot: "bg-tile" },
   { key: "usb", label: "USB", color: "var(--color-warning)", dot: "bg-warning" },
 ] as const;
 
 function shortDay(date: string): string {
-  const [, month, day] = date.split("-");
-  return `${day}/${month}`;
+  return new Intl.DateTimeFormat(getLocale(), { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(date));
 }
 
 export function BlocksChart({ overview }: { overview: Overview }) {
@@ -27,8 +28,8 @@ export function BlocksChart({ overview }: { overview: Overview }) {
   const visible = SERIES.filter(({ key }) => !hidden.includes(key));
   return (
     <Card className="col-span-full flex flex-col xl:col-span-2">
-      <CardHeader title="Bloqueios por dia" description="Últimos 7 dias"
-        action={<div role="group" aria-label="Séries exibidas" className="flex gap-2 text-xs text-ink-soft">
+      <CardHeader title={t("Bloqueios por dia")} description={t("Últimos 7 dias")}
+        action={<div role="group" aria-label={t("Séries exibidas")} className="flex gap-2 text-xs text-ink-soft">
           {SERIES.map(({ key, label, dot }) => (
             <button type="button" key={key} aria-pressed={!hidden.includes(key)}
               disabled={visible.length === 1 && visible[0]?.key === key}
@@ -40,7 +41,7 @@ export function BlocksChart({ overview }: { overview: Overview }) {
           ))}
         </div>}
       />
-      {!data.length ? <p className="p-4 text-sm text-ink-muted">Sem dados de bloqueio neste período.</p> : (
+      {!data.length ? <p className="p-4 text-sm text-ink-muted">{t("Sem dados de bloqueio neste período.")}</p> : (
         <div className="h-60 min-h-60 flex-1 px-2 py-3">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} barCategoryGap="32%">
@@ -66,30 +67,30 @@ export function BlocksChart({ overview }: { overview: Overview }) {
 }
 
 const EVENT_STYLE: Record<EventKind, { icon: LucideIcon; label: string; tone: string }> = {
-  web_block: { icon: Globe, label: "Site bloqueado", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
-  web_monitor: { icon: Eye, label: "Domínio monitorado", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
-  app_block: { icon: AppWindow, label: "Aplicativo bloqueado", tone: "bg-canvas text-ink-soft" },
-  app_network_block: { icon: AppWindow, label: "Conexão do aplicativo bloqueada", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
-  app_control_applied: { icon: AppWindow, label: "Política de aplicativos aplicada", tone: "bg-rsm-green-soft text-rsm-green" },
-  app_network_policy: { icon: AppWindow, label: "Regra de rede aplicada", tone: "bg-rsm-green-soft text-rsm-green" },
-  usb_block: { icon: Usb, label: "USB bloqueado", tone: "bg-rsm-green-soft text-rsm-green" },
-  usb_read_only: { icon: Usb, label: "USB em somente leitura", tone: "bg-warning-soft text-warning" },
-  tamper: { icon: ShieldAlert, label: "Tentativa de adulteração", tone: "bg-warning-soft text-warning" },
-  policy_error: { icon: TriangleAlert, label: "Erro de política", tone: "bg-danger-soft text-danger" },
+  web_block: { icon: Globe, get label() { return t("Site bloqueado"); }, tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
+  web_monitor: { icon: Eye, get label() { return t("Domínio monitorado"); }, tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
+  app_block: { icon: AppWindow, get label() { return t("Aplicativo bloqueado"); }, tone: "bg-canvas text-ink-soft" },
+  app_network_block: { icon: AppWindow, get label() { return t("Conexão do aplicativo bloqueada"); }, tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
+  app_control_applied: { icon: AppWindow, get label() { return t("Política de aplicativos aplicada"); }, tone: "bg-rsm-green-soft text-rsm-green" },
+  app_network_policy: { icon: AppWindow, get label() { return t("Regra de rede aplicada"); }, tone: "bg-rsm-green-soft text-rsm-green" },
+  usb_block: { icon: Usb, get label() { return t("USB bloqueado"); }, tone: "bg-rsm-green-soft text-rsm-green" },
+  usb_read_only: { icon: Usb, get label() { return t("USB em somente leitura"); }, tone: "bg-warning-soft text-warning" },
+  tamper: { icon: ShieldAlert, get label() { return t("Tentativa de adulteração"); }, tone: "bg-warning-soft text-warning" },
+  policy_error: { icon: TriangleAlert, get label() { return t("Erro de política"); }, tone: "bg-danger-soft text-danger" },
 };
 
 // Agents send fixed English details; the panel names known tamper kinds in Portuguese.
 const TAMPER_DETAIL: Record<string, string> = {
-  dns_rule_restored: "Regra de DNS do agente recriada",
-  wfp_restored: "Filtros de rede antiburla recriados",
-  browser_policy_restored: "Políticas de DNS do navegador reaplicadas",
-  hosts_restored: "Bloco gerenciado do hosts regravado",
-  service_config_restored: "Início, recuperação ou permissões do serviço restaurados",
-  watchdog_restored: "Tarefa agendada do watchdog recriada",
-  service_started_by_watchdog: "Serviço parado foi iniciado pelo watchdog",
-  unexpected_exit: "O agente terminou sem parada normal",
-  uninstall_code_rejected: "Código de desinstalação recusado",
-  uninstall_without_secret: "Agente removido sem segredo de desinstalação",
+  get dns_rule_restored() { return t("Regra de DNS do agente recriada"); },
+  get wfp_restored() { return t("Filtros de rede antiburla recriados"); },
+  get browser_policy_restored() { return t("Políticas de DNS do navegador reaplicadas"); },
+  get hosts_restored() { return t("Bloco gerenciado do hosts regravado"); },
+  get service_config_restored() { return t("Início, recuperação ou permissões do serviço restaurados"); },
+  get watchdog_restored() { return t("Tarefa agendada do watchdog recriada"); },
+  get service_started_by_watchdog() { return t("Serviço parado foi iniciado pelo watchdog"); },
+  get unexpected_exit() { return t("O agente terminou sem parada normal"); },
+  get uninstall_code_rejected() { return t("Código de desinstalação recusado"); },
+  get uninstall_without_secret() { return t("Agente removido sem segredo de desinstalação"); },
 };
 
 export function eventDetail(event: FleetEvent): string {
@@ -102,9 +103,9 @@ export function eventDetail(event: FleetEvent): string {
 export function RecentEvents({ events, wide = false, retentionDays }: { events: FleetEvent[]; wide?: boolean; retentionDays?: number }) {
   return (
     <Card className={cn("col-span-full", !wide && "xl:col-span-1")}>
-      <CardHeader title="Eventos recentes" action={<Link to="/events" className="text-xs font-semibold text-rsm-blue-dark hover:underline">Ver todos</Link>} />
+      <CardHeader title={t("Eventos recentes")} action={<Link to="/events" className="text-xs font-semibold text-rsm-blue-dark hover:underline">{t("Ver todos")}</Link>} />
       <ul className="mt-2 max-h-52 divide-y divide-line overflow-y-auto px-4">
-        {events.length === 0 ? <li className="py-6 text-center text-sm text-ink-muted">Nenhum evento recente.</li> : null}
+        {events.length === 0 ? <li className="py-6 text-center text-sm text-ink-muted">{t("Nenhum evento recente.")}</li> : null}
         {events.map((event) => {
           const style = EVENT_STYLE[event.kind];
           return (
@@ -125,7 +126,7 @@ export function RecentEvents({ events, wide = false, retentionDays }: { events: 
       </ul>
       {retentionDays !== undefined ? (
         <p className="border-t border-line px-4 py-2.5 text-xs text-ink-muted">
-          O registro de bloqueios é dado pessoal de quem usa cada máquina e fica guardado por {retentionDays} dias.
+          {t("O registro de bloqueios é dado pessoal de quem usa cada máquina e fica guardado por")} {retentionDays} {t("dias.")}
         </p>
       ) : null}
     </Card>
@@ -134,15 +135,15 @@ export function RecentEvents({ events, wide = false, retentionDays }: { events: 
 
 export function PolicyStatusCard({ summary, unsupported }: { summary: FleetSummary; unsupported: number }) {
   const rows = [
-    { key: "applied", label: "Aplicada", value: summary.applied, color: "fill-rsm-green" },
-    { key: "pending", label: "Pendente", value: summary.pending, color: "fill-warning" },
-    { key: "error", label: "Erro", value: summary.error, color: "fill-danger" },
+    { key: "applied", label: t("Aplicada"), value: summary.applied, color: "fill-rsm-green" },
+    { key: "pending", label: t("Pendente"), value: summary.pending, color: "fill-warning" },
+    { key: "error", label: t("Erro"), value: summary.error, color: "fill-danger" },
     { key: "offline", label: "Offline", value: summary.offline, color: "fill-tile" },
-    { key: "unsupported", label: "Incompatível", value: unsupported, color: "fill-warning" },
+    { key: "unsupported", label: t("Incompatível"), value: unsupported, color: "fill-warning" },
   ];
   return (
     <Card>
-      <CardHeader title="Estado dos dispositivos" />
+      <CardHeader title={t("Estado dos dispositivos")} />
       <ul className="px-3 py-2">
         {rows.map((row) => (
           <li key={row.key}>
@@ -165,9 +166,9 @@ export function TopDomainsCard({ overview }: { overview: Overview }) {
   const total = overview.top_domains.reduce((sum, item) => sum + item.count, 0) || 1;
   return (
     <Card>
-      <CardHeader title="Domínios mais bloqueados" />
-      {!overview.top_domains.length ? <p className="p-4 text-sm text-ink-muted">Nenhum domínio bloqueado nos últimos 7 dias.</p> : null}
-      <ol className="divide-y divide-line px-4 py-2" aria-label="Participação entre os domínios listados nos últimos 7 dias">
+      <CardHeader title={t("Domínios mais bloqueados")} />
+      {!overview.top_domains.length ? <p className="p-4 text-sm text-ink-muted">{t("Nenhum domínio bloqueado nos últimos 7 dias.")}</p> : null}
+      <ol className="divide-y divide-line px-4 py-2" aria-label={t("Participação entre os domínios listados nos últimos 7 dias")}>
         {overview.top_domains.map((item, index) => (
           <li key={item.domain} className="flex items-center gap-2 py-1.5 text-[13px] tabular-nums">
             <span className="w-4 text-xs text-ink-muted">{index + 1}</span>
@@ -194,7 +195,7 @@ export function OsBreakdownCard({ endpoints }: { endpoints: Endpoint[] }) {
   const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   return (
     <Card>
-      <CardHeader title="Sistemas operacionais" />
+      <CardHeader title={t("Sistemas operacionais")} />
       {rows.length ? <div className="flex flex-wrap items-center justify-center gap-4 p-4">
         <div className="relative size-28" aria-hidden="true">
           <svg className="size-full -rotate-90" viewBox="0 0 100 100" fill="none">
@@ -211,13 +212,13 @@ export function OsBreakdownCard({ endpoints }: { endpoints: Endpoint[] }) {
             <li key={name}>
               <Link to="/endpoints" search={{ platform: name }} className="flex items-center gap-2 px-1 py-2 text-[13px] hover:bg-rsm-blue-soft">
                 <span aria-hidden="true" className={cn("size-2.5 rounded-sm bg-current", OS_COLOR[name])} />
-                <span className="flex-1 text-ink-soft">{name}</span>
+                <span className="flex-1 text-ink-soft">{name === "Outros" ? t("Outros") : name}</span>
                 <span className="font-semibold tabular-nums">{formatNumber(count)}</span>
               </Link>
             </li>
           ))}
         </ul>
-      </div> : <p className="p-4 text-sm text-ink-muted">Nenhum dispositivo cadastrado.</p>}
+      </div> : <p className="p-4 text-sm text-ink-muted">{t("Nenhum dispositivo cadastrado.")}</p>}
     </Card>
   );
 }
