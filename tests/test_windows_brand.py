@@ -13,7 +13,7 @@ PRODUCT = "OpenEMS Endpoint Agent"
 
 
 def test_windows_product_identity():
-    package = ET.parse(AGENT / "installer/openems-agent.wxs").find("{*}Package")
+    package = ET.parse(AGENT / "installer/openems-agent.wxs").find("{*}Package")  # noqa: S314 - fixed, checked-in WiX source
     assert package.get("Name") == PRODUCT
     assert package.get("UpgradeCode") == "0C684B18-7540-4865-9516-567A9E81AA61"
     service = package.find(".//{*}ServiceInstall")
