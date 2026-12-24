@@ -128,3 +128,44 @@ html[data-theme="dark"] .pulse-mark {
   58% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
+
+/* Keep the viewport and nested panels consistent without overriding high contrast. */
+@media (forced-colors: none) {
+  :root {
+    --scroll-thumb: rgb(56 80 118 / 32%);
+    --scroll-hover: rgb(56 80 118 / 60%);
+  }
+
+  html[data-theme="dark"] {
+    --scroll-thumb: rgb(184 206 243 / 32%);
+    --scroll-hover: rgb(184 206 243 / 60%);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--scroll-thumb);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scroll-hover);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+}
