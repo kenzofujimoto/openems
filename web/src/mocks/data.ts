@@ -69,7 +69,7 @@ export const endpoints: MockEndpoint[] = SEEDS.map((seed, index) => {
     effective_vdom: seed.vdom,
     status: "registered",
     online: seed.state !== "offline",
-    host_tags: ["usb-control:v1", "app-control:wdac", "app-control:network", "web-filter:v2", "web-filter:categories",
+    host_tags: [...(seed.devid === "RSM-RJ-003" ? [] : ["block-page:v1"]), "usb-control:v1", "app-control:wdac", "app-control:network", "web-filter:v2", "web-filter:categories",
       "web-filter:actions", "web-filter:domain-rules:v1", "web-filter:monitor", "web-filter:dns", `vdom:${seed.vdom}`, applied ? "web-filter:2-blocked" : "web-filter:0-blocked"],
     config_version: applied ? 3 : 2,
     current_config_version: 3,

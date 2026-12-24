@@ -6,6 +6,7 @@ import type { Endpoint } from "@/lib/schemas";
 import { connectionStatus, policyStatus } from "@/lib/status";
 
 const CAPABILITY_LABEL: Record<string, string> = {
+  get "block-page:v1"() { return t("Página de bloqueio"); },
   get "web-filter:categories"() { return t("Categorias de sites"); },
   get "web-filter:dns"() { return t("DNS local (curingas, SafeSearch e categorias)"); },
   get "web-filter:v2"() { return t("Horários e SafeSearch"); },
