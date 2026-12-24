@@ -1,0 +1,454 @@
+[
+  {
+    "name": "Linux accepts storage and absolute paths",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": []
+  },
+  {
+    "name": "Missing Linux services",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux"
+    ],
+    "missing": [
+      "usb-control:v1",
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "macOS hosts mode",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:darwin"
+    ],
+    "missing": [
+      "usb-control:v1",
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "Other platforms cannot use Linux helpers",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:darwin",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "usb-control:v1",
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "Windows tags remain valid for storage and hashes",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "hash",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:win32",
+      "usb-control:v1",
+      "app-control:wdac"
+    ],
+    "missing": []
+  },
+  {
+    "name": "USBGuard default block",
+    "body": {
+      "usb_control": {
+        "default_action": "block"
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": []
+  },
+  {
+    "name": "USBGuard rejects read-only",
+    "body": {
+      "usb_control": {
+        "default_action": "read_only"
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "usb-control:v1"
+    ]
+  },
+  {
+    "name": "USBGuard rejects Windows instances",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage",
+            "instance_id": "USB\\DISK"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "usb-control:v1"
+    ]
+  },
+  {
+    "name": "Unsafe serial",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "not supported",
+            "class": "storage"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "usb-control:v1"
+    ]
+  },
+  {
+    "name": "Linux hash needs active integrity",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "hash",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "Hash and path together",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "hash",
+            "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "r1",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash",
+      "app-control:fapolicyd-sha256"
+    ],
+    "missing": []
+  },
+  {
+    "name": "Every rule must be supported",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          },
+          {
+            "id": "r1",
+            "kind": "publisher",
+            "value": "Example Inc"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "No conditional paths",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program",
+            "if_present": true
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "No whitespace in fapolicyd paths",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/old tools/test"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "No Windows paths on Linux",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "C:\\lab.exe"
+          }
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:wdac"
+    ]
+  },
+  {
+    "name": "DNS still required for wildcards",
+    "body": {
+      "usb_control": {
+        "rules": [
+          {
+            "id": "storage",
+            "action": "block",
+            "vid": "0123",
+            "pid": "Aabb",
+            "serial": "AX-43",
+            "class": "storage"
+          }
+        ]
+      },
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ]
+      },
+      "web_filter": {
+        "blocked": [
+          "*.example.org"
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "web-filter:dns"
+    ]
+  },
+  {
+    "name": "Network rules stay independent",
+    "body": {
+      "app_control": {
+        "execution_rules": [
+          {
+            "id": "r0",
+            "kind": "path",
+            "value": "/opt/lab/program"
+          }
+        ],
+        "network_blocked": [
+          "C:\\Lab\\example.exe"
+        ]
+      }
+    },
+    "tags": [
+      "os:linux",
+      "usb-control:usbguard-allow-block",
+      "app-control:fapolicyd-path-hash"
+    ],
+    "missing": [
+      "app-control:network"
+    ]
+  }
+]

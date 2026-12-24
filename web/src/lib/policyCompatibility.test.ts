@@ -1,3 +1,4 @@
+import cases from "../test/desktop-capabilities.json";
 import { endpoints } from "@/mocks/data";
 import type { Endpoint } from "./schemas";
 import { requiredTags, incompatibleMembers, groupMembers } from "./policyCompatibility";
@@ -56,4 +57,15 @@ it("reports older agents for branding without making the optional feature block 
   expect(requiredTags(body)).toEqual(["block-page:v1"]);
   expect(incompatibleMembers([host], body)).toEqual([]);
   expect(incompatibleMembers([host], { ...body, usb_control: { default_action: "block" } })[0]?.missing).toEqual(["usb-control:v1"]);
+});
+
+it.each(cases)("matches the server for $name", ({ body, tags, missing }) => {
+  const results = incompatibleMembers([{ ...host, host_tags: tags }], body);
+  expect(results.flatMap(entry => entry.missing)).toEqual(missing);
+});
+
+it("keeps catalog-generated Windows rules visible to Linux administrators", () => {
+  const linux = { ...host, host_tags: ["os:linux", "app-control:fapolicyd-path-hash"] };
+  expect(incompatibleMembers([linux], { app_catalog: { actions: { "app:a": "block" } } })[0]?.missing)
+    .toEqual(["app-control:wdac"]);
 });
