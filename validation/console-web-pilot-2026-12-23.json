@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-23",
+  "agent": "1.0.0",
+  "notebook": {
+    "mode": "hosts",
+    "group_size": 1,
+    "baseline": {
+      "version": 6,
+      "blocked_domains": 2
+    },
+    "temporary": {
+      "version": 7,
+      "added": [
+        "youtube.com"
+      ]
+    },
+    "restored": {
+      "version": 8,
+      "blocked_domains": 2,
+      "original_policy_content_verified": true,
+      "agent_confirmed": true
+    },
+    "target": "https://www.youtube.com/",
+    "control": "https://example.org/",
+    "results": [
+      {
+        "browser": "Chrome 159.0.8154.113",
+        "before_title": "YouTube",
+        "active_title": "Acesso bloqueado",
+        "active_http": 200,
+        "active_control": "Example Domain",
+        "restored_title": "YouTube"
+      },
+      {
+        "browser": "Firefox 157.0",
+        "before_title": "YouTube",
+        "active_title": "Acesso bloqueado",
+        "active_http": 200,
+        "active_control": "Example Domain",
+        "restored_title": "YouTube"
+      }
+    ],
+    "playback_tested": false
+  },
+  "sandbox": {
+    "mode": "dns",
+    "environment": "Windows Sandbox with isolated test backend",
+    "source": "https://dsi.ut-capitole.fr/blacklists/download/blacklists.tar.gz",
+    "archive_sha256": "44d0cde9546012aff214a57be3e0449e095b0537e325cd56b352494f91a8236c",
+    "https_block_pages": {
+      "games": "steamcommunity.com",
+      "shopping": "www.ebay.com",
+      "streaming": "www.youtube.com"
+    },
+    "allowed_exception": "store.steampowered.com",
+    "checks_passed": 11,
+    "checks_total": 11,
+    "msi_removal": 0,
+    "cleanup_errors": [],
+    "restored": [
+      "NRPT",
+      "trust",
+      "hosts"
+    ]
+  }
+}
