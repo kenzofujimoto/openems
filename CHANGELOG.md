@@ -4,6 +4,9 @@ Changes are grouped by release. Items under Unreleased describe repository chang
 
 ## Unreleased
 
+- English and Brazilian Portuguese console with searchable application and USB inventory tabs.
+- Per-group offline block pages with a preview and optional PNG. Agents without branding support retain their built-in page and receive web rules.
+
 - [Console navigation and policy review](https://github.com/kenzofujimoto/openems-server/pull/37) with a compact group filter, hostname prefix rules and protection against stale sessions.
 - [Illustrated administrator guides](https://kenzofujimoto.github.io/openems-server/) and an [approval-based CLI](docs/automation.md) for simple web block requests.
 - English and Brazilian Portuguese documentation, private vulnerability reporting and contribution forms.

@@ -18,8 +18,8 @@ O [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) integrou a r
 
 Uma alteração integrada à `main` pode aparecer nos guias antes do próximo pacote publicado. Confira a revisão do servidor se a tela diferir das capturas.
 
-## Em desenvolvimento
+## Após a versão 1.0.0
 
-A branch `feature/international-console` reúne a prévia de idioma do console, [inventário pesquisável](inventario.md) e [personalização da página de bloqueio](personalizacao.md). Os detalhes podem mudar. Esses recursos estão fora do escopo do MSI 1.0.0.
+O console atual oferece seleção de idioma e [inventário pesquisável](inventario.md). A [personalização da página de bloqueio](personalizacao.md) também exige um agente compatível. O MSI 1.0.0 usa a página integrada.
 
 Consulte o [histórico de mudanças](https://github.com/kenzofujimoto/openems-server/blob/main/CHANGELOG.md), o [roadmap](https://github.com/kenzofujimoto/openems-server/blob/main/ROADMAP.md) e a [matriz de aceite](https://github.com/kenzofujimoto/openems-server/blob/main/ACCEPTANCE.md) para acompanhar as entregas e os testes de cada versão.

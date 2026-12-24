@@ -4,7 +4,7 @@
 
 PR #37 was merged as `22898a4` after 21 successful checks. The [manual](https://kenzofujimoto.github.io/openems-server/) is built from `docs/manual` and `docs/theme`. English is the landing page. The [Portuguese edition](https://kenzofujimoto.github.io/openems-server/pt-br/) preserves existing task URLs. The [engineering index](docs/README.md) separates current procedures from archived plans.
 
-The international console, searchable inventory and group branding are developed on `feature/international-console`. The Windows v1.0.0 installer cannot apply a custom block page. Preserve the RSM pilot profile and two original blocks before upgrading. Do not treat a new build as a signed or released installer. Use [the roadmap](ROADMAP.md) and [acceptance records](ACCEPTANCE.md) when reviewing changes.
+PR #38 merged as 3b2f279. The console now supports English and Brazilian Portuguese, application and USB inventory tabs and per-group branding. Test the offline page with a matching agent that reports block-page:v1. The Windows v1.0.0 installer cannot apply a custom block page. Preserve the RSM pilot profile and two original blocks before upgrading. Do not treat a new build as a signed or released installer. Use [the roadmap](ROADMAP.md) and [acceptance records](ACCEPTANCE.md) when reviewing changes.
 
 ## Historical notes in Portuguese
 

@@ -18,8 +18,8 @@ For a fresh installation, follow the [Windows guide](windows.md). When upgrading
 
 A change merged into `main` may appear in these guides before the next release package. Check the server revision if your interface differs from the screenshots.
 
-## In development
+## After 1.0.0
 
-The `feature/international-console` branch previews console language selection, [searchable inventory](inventario.md), and [block page branding](personalizacao.md). Details may change. These features fall outside the 1.0.0 MSI's scope.
+The current console includes language selection and [searchable inventory](inventario.md). [Block page branding](personalizacao.md) also requires a compatible agent. The 1.0.0 MSI uses its built-in page.
 
 See the [changelog](https://github.com/kenzofujimoto/openems-server/blob/main/CHANGELOG.md), [roadmap](https://github.com/kenzofujimoto/openems-server/blob/main/ROADMAP.md), and [acceptance matrix](https://github.com/kenzofujimoto/openems-server/blob/main/ACCEPTANCE.md) to track delivery and testing for each version.

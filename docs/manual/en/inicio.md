@@ -21,7 +21,7 @@ Open the address Vite prints, using the `/panel/` path. Look for **Local simulat
 
 ## Change the console language
 
-In the `feature/international-console` development preview, open **Language** in the header and select **English** or **Português (BR)**. The browser saves the preference locally. If storage is unavailable, the change lasts for the current session. The documentation language selector is independent of the console.
+Open **Language** in the header and select **English** or **Português (BR)**. The browser saves the preference locally. If storage is unavailable, the change lasts for the current session. The documentation language selector is independent of the console.
 
 ## Start a lab server
 

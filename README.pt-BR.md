@@ -27,6 +27,7 @@ O [guia de administração](https://kenzofujimoto.github.io/openems-server/pt-br
 | Quero… | Procedimento |
 | --- | --- |
 | Mover uma máquina ou criar uma regra por prefixo | [Grupos e dispositivos](https://kenzofujimoto.github.io/openems-server/grupos/) |
+| Consultar o inventário e personalizar a página de bloqueio por grupo | [Inventário](https://kenzofujimoto.github.io/openems-server/inventario/) · [Personalização](https://kenzofujimoto.github.io/openems-server/personalizacao/) requer agente posterior ao 1.0.0 |
 | Bloquear o YouTube e voltar à política anterior | [Teste no Chrome e Firefox](https://kenzofujimoto.github.io/openems-server/youtube/) |
 | Bloquear categorias com uma exceção | [Jogos, Compras e Áudio e vídeo](https://kenzofujimoto.github.io/openems-server/categorias/) |
 | Integrar um chamado sem entregar credenciais a um modelo | [Exemplo de automação](https://kenzofujimoto.github.io/openems-server/api/) e [contrato da CLI](docs/automation.md) |
