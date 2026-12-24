@@ -133,6 +133,16 @@ pub fn dns_cache_flush_needed(previous: Option<&DnsCacheState>, current: &DnsCac
     previous.is_some_and(|previous| previous != current)
 }
 
+fn validate_web_mode(cfg: &AgentConfig, rules: &crate::policy::WebFilter) -> Result<()> {
+    // An alternate port is a test listener. No system resolver routes traffic to it.
+    let test_on_system =
+        cfg.dns_filter && cfg.dns_port != 53 && cfg.hosts_path == std::path::Path::new(crate::hosts::DEFAULT_HOSTS);
+    if (!cfg.dns_filter && rules.requires_dns()) || test_on_system {
+        return Err(AgentError::Policy("web policy requires system DNS routing".into()).at(Stage::PolicyValidation));
+    }
+    Ok(())
+}
+
 pub fn enforce(cfg: &AgentConfig, assignment: &Assignment, log: &Logger) -> Result<Enforcement> {
     enforce_at(cfg, assignment, log, jiff::Timestamp::now())
 }
@@ -146,16 +156,15 @@ pub fn enforce_at(
 ) -> Result<Enforcement> {
     let (_, apps) = assignment.blocked_lists().map_err(|error| error.at(Stage::PolicyValidation))?;
     let filter = assignment.web_filter().map_err(|error| error.at(Stage::PolicyValidation))?;
-    if filter.requires_monitoring() && !cfg.dns_filter {
-        return Err(AgentError::Policy("web monitoring requires the DNS resolver".into()).at(Stage::PolicyValidation));
-    }
+    validate_web_mode(cfg, &filter)?;
     let rules = filter.rules_at(when);
     let sites = rules.blocked().to_vec();
     let release = assignment.unassigned && assignment.body.is_none();
     if cfg.dry_run {
         log(&format!("[dry-run] would apply {} domain block(s) and {} process rule(s)", sites.len(), apps.len()));
     }
-    let hosts_changed = if cfg.dry_run {
+    let hosts_changed = if cfg.dry_run || (cfg.dns_filter && cfg.dns_port != 53) {
+        // An isolated test resolver must not clear a hosts policy, even on release.
         false
     } else if release || cfg.dns_filter {
         // In DNS mode the resolver enforces the rules; a hosts block would be a second source.
@@ -179,27 +188,39 @@ pub fn enforce_at(
     Ok(Enforcement { sites, killed, hosts_changed })
 }
 
-pub fn host_tags(cfg: &AgentConfig, assignment: &Assignment, enforcement: &Enforcement) -> Vec<String> {
-    let mut tags = vec![
-        format!("os:{}", platform_name()),
-        if enforcement.killed.is_empty() { "app-control:clean".into() } else { "app-control:enforced".into() },
-        format!("web-filter:{}-blocked", enforcement.sites.len()),
-        // Understands safe_search and scheduled windows; the panel warns before publishing them otherwise.
-        "web-filter:v2".into(),
-        "web-filter:categories".into(),
-        "web-filter:actions".into(),
-    ];
-    if cfg.block_page && !cfg.dry_run {
+fn web_capabilities(cfg: &AgentConfig) -> Vec<String> {
+    if cfg.dry_run {
+        return Vec::new();
+    }
+    let mut tags = vec!["web-filter:v2".into()];
+    if cfg.block_page && cfg.block_page_port == 80 {
         tags.push("block-page:v1".into());
     }
-    // Lets the panel warn before publishing wildcards to groups whose agents only use hosts.
-    if cfg.dns_filter {
-        tags.push("web-filter:dns".into());
-        tags.push("web-filter:monitor".into());
-        tags.push("web-filter:domain-rules:v1".into());
+    if cfg.dns_filter && cfg.dns_port == 53 {
+        tags.extend([
+            "web-filter:categories".into(),
+            "web-filter:actions".into(),
+            "web-filter:dns".into(),
+            "web-filter:monitor".into(),
+            "web-filter:domain-rules:v1".into(),
+        ]);
+        if cfg!(windows) && cfg.anti_bypass {
+            tags.push("web-filter:anti-bypass".into());
+        }
     }
-    if cfg.anti_bypass {
-        tags.push("web-filter:anti-bypass".into());
+    tags
+}
+
+pub fn host_tags(cfg: &AgentConfig, assignment: &Assignment, enforcement: &Enforcement) -> Vec<String> {
+    let mut tags = vec![format!("os:{}", platform_name())];
+    if !cfg.dry_run {
+        tags.push(if enforcement.killed.is_empty() {
+            "app-control:clean".into()
+        } else {
+            "app-control:enforced".into()
+        });
+        tags.push(format!("web-filter:{}-blocked", enforcement.sites.len()));
+        tags.extend(web_capabilities(cfg));
     }
     tags.push(format!("vdom:{}", assignment.vdom));
     tags
@@ -250,7 +271,9 @@ impl Runtime {
                 }
             }
             let rules = profile.web_filter()?;
-            if category_data_ready(&rules, blocked_domains.categories()) {
+            if validate_web_mode(&cfg, &rules).is_err() {
+                log("cached web policy requires system DNS routing and remains inactive");
+            } else if category_data_ready(&rules, blocked_domains.categories()) {
                 blocked_domains.replace(rules);
             } else {
                 log("cached action policy awaits required category data; monitoring remains inactive");
@@ -537,26 +560,11 @@ impl Runtime {
                 // capabilities first, retaining the outside group used by assignment rules.
                 let group =
                     self.lock().outside.as_ref().map_or_else(|| self.cfg.vdom.clone(), |outside| outside.vdom.clone());
-                let mut tags = vec![
-                    format!("os:{}", platform_name()),
-                    "web-filter:v2".into(),
-                    "web-filter:categories".into(),
-                    "web-filter:actions".into(),
-                ];
-                if self.cfg.block_page && !self.cfg.dry_run {
-                    tags.push("block-page:v1".into());
+                let mut tags = vec![format!("os:{}", platform_name())];
+                tags.extend(web_capabilities(&self.cfg));
+                if !self.cfg.dry_run {
+                    tags.extend(self.controls.capabilities());
                 }
-                if self.cfg.dns_filter {
-                    tags.extend([
-                        "web-filter:dns".into(),
-                        "web-filter:monitor".into(),
-                        "web-filter:domain-rules:v1".into(),
-                    ]);
-                }
-                if self.cfg.anti_bypass {
-                    tags.push("web-filter:anti-bypass".into());
-                }
-                tags.extend(self.controls.capabilities());
                 tags.push(format!("vdom:{group}"));
                 self.api.post("host_tags", &json!({"client_id":id,"tags":tags}), token.as_deref())?;
                 self.capabilities_sent.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -725,10 +733,7 @@ impl Runtime {
             .web_filter()
             .map_err(|error| error.at(Stage::PolicyValidation))
             .and_then(|rules| {
-                if rules.requires_monitoring() && !self.cfg.dns_filter {
-                    return Err(AgentError::Policy("web monitoring requires the DNS resolver".into())
-                        .at(Stage::PolicyValidation));
-                }
+                validate_web_mode(&self.cfg, &rules)?;
                 if !category_data_ready(&rules, self.blocked_domains.categories()) {
                     return Err(AgentError::Policy("web action policy requires all referenced category data".into())
                         .at(Stage::PolicyValidation));

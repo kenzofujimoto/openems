@@ -1094,6 +1094,19 @@ impl WebFilter {
         self.monitor_all || !self.actions.is_empty() || self.windows.iter().any(|window| !window.actions.is_empty())
     }
 
+    /// A hosts file only handles exact names, including names in scheduled windows.
+    pub(crate) fn requires_dns(&self) -> bool {
+        self.requires_monitoring()
+            || !self.engines.is_empty()
+            || !self.referenced_categories().is_empty()
+            || self
+                .blocked
+                .iter()
+                .chain(&self.allowed)
+                .chain(self.windows.iter().flat_map(|w| &w.blocked))
+                .any(|name| name.starts_with("*."))
+    }
+
     pub fn requires_monitoring(&self) -> bool {
         !self.domain_rules.is_empty()
             || self.monitor_all
