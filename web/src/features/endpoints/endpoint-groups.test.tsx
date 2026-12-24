@@ -22,23 +22,23 @@ describe("endpoint group assignment", () => {
     const rules = backend();
     const user = userEvent.setup();
     renderApp("/endpoints");
-    const select = await screen.findByRole("combobox", { name: "Grupo de NB-FINANCEIRO-01" });
+    const select = await screen.findByRole("combobox", { name: "Grupo de FIN-LAPTOP-01" });
     expect(within(select).getAllByRole("option").map((option) => option.textContent)).toEqual(["BPO", "Default", "TI"]);
     expect(select).toHaveValue("Default");
     await user.selectOptions(select, "TI");
-    await waitFor(() => expect(rules).toEqual([move("NB-FINANCEIRO-01", "TI")]));
+    await waitFor(() => expect(rules).toEqual([move("FIN-LAPTOP-01", "TI")]));
   });
 
   it("moves several selected machines at once", async () => {
     const rules = backend();
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await user.click(await screen.findByRole("checkbox", { name: "Selecionar NB-FINANCEIRO-01" }));
-    await user.click(screen.getByRole("checkbox", { name: "Selecionar NB-AUDITORIA-07" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Selecionar FIN-LAPTOP-01" }));
+    await user.click(screen.getByRole("checkbox", { name: "Selecionar AUDIT-LAPTOP-07" }));
     expect(screen.getByText("2 selecionados")).toBeInTheDocument();
     await user.selectOptions(screen.getByRole("combobox", { name: "Mover selecionados para o grupo" }), "BPO");
     await user.click(screen.getByRole("button", { name: "Mover selecionados" }));
-    await waitFor(() => expect(rules).toEqual([move("NB-FINANCEIRO-01", "BPO"), move("NB-AUDITORIA-07", "BPO")]));
+    await waitFor(() => expect(rules).toEqual([move("FIN-LAPTOP-01", "BPO"), move("AUDIT-LAPTOP-07", "BPO")]));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2 máquinas movidas para BPO"));
   });
 

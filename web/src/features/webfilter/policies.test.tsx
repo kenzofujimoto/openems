@@ -134,7 +134,7 @@ describe("policy editors", () => {
 
   it("uses application inventory to build a hash rule with its sample path", async () => {
     const writes = backend();
-    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "RSM-SP-001", collected_at: "2026-10-25T10:00:00Z", applications: [{ name: "Test App", path: "C:\\Tools\\test.exe", sha256: "c".repeat(64), publisher: "Trusted Publisher", version: "1", running: true }], usb_devices: [] })));
+    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "LAB-SP-001", collected_at: "2026-10-25T10:00:00Z", applications: [{ name: "Test App", path: "C:\\Tools\\test.exe", sha256: "c".repeat(64), publisher: "Trusted Publisher", version: "1", running: true }], usb_devices: [] })));
     const user = userEvent.setup();
     renderApp("/policies/apps");
     await user.click(await screen.findByRole("tab", { name: "Inventário" }));
@@ -147,7 +147,7 @@ describe("policy editors", () => {
 
   it("builds an allow exception from USB inventory while retaining the outside sections", async () => {
     const writes = backend();
-    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "RSM-SP-001", collected_at: "2026-10-25T10:00:00Z", applications: [], usb_devices: [{ instance_id: "USBSTOR\\TEST", vid: "0781", pid: "5581", manufacturer: "Test", product: "Test Drive", serial: "SN123", class: "storage", drive_letters: ["E:"], present: true, first_seen: "2026-10-25T10:00:00Z", last_seen: "2026-10-25T10:00:00Z" }] })));
+    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "LAB-SP-001", collected_at: "2026-10-25T10:00:00Z", applications: [], usb_devices: [{ instance_id: "USBSTOR\\TEST", vid: "0781", pid: "5581", manufacturer: "Test", product: "Test Drive", serial: "SN123", class: "storage", drive_letters: ["E:"], present: true, first_seen: "2026-10-25T10:00:00Z", last_seen: "2026-10-25T10:00:00Z" }] })));
     const user = userEvent.setup();
     renderApp("/policies/usb");
     await user.selectOptions(await screen.findByLabelText("Ação padrão para armazenamento"), "block");
@@ -209,8 +209,8 @@ describe("policy editors", () => {
     if (section === "apps") await user.click(await screen.findByRole("tab", { name: "Inventário" }));
     const selection = await screen.findByLabelText("Endpoint do inventário");
     expect(selection).toBeEnabled();
-    await user.selectOptions(selection, "RSM-SP-002");
-    await waitFor(() => expect(inspected).toContain("RSM-SP-002"));
+    await user.selectOptions(selection, "LAB-SP-002");
+    await waitFor(() => expect(inspected).toContain("LAB-SP-002"));
     expect(screen.queryByRole("button", { name: "Publicar política" })).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { renderApp } from "@/test/render";
 const target = "*/api/v1/endpoints/inventory";
 const collected = "2026-10-25T12:00:00Z";
 const sample = {
-  devid: "RSM-SP-001", collected_at: collected,
+  devid: "LAB-SP-001", collected_at: collected,
   applications: Array.from({ length: 12 }, (_, index) => ({
     name: "Tool " + index, path: "C:\\Program\\" + index + ".exe", publisher: "Editor " + index,
     sha256: String(index).padStart(64, "a"), running: index === 11, version: "1.0",
@@ -22,7 +22,7 @@ const sample = {
 
 async function showInventory() {
   const user = userEvent.setup();
-  renderApp("/endpoints/RSM-SP-001");
+  renderApp("/endpoints/LAB-SP-001");
   await user.click(await screen.findByRole("tab", { name: "Inventário" }));
   const panel = within(await screen.findByRole("region", { name: "Inventário do endpoint" }));
   return { user, panel };

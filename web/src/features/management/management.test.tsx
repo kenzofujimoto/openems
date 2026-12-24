@@ -32,12 +32,12 @@ describe("management pages", () => {
     const user = userEvent.setup();
     renderApp("/groups");
     await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
-    await user.click(await screen.findByRole("button", { name: "Editar regra auditoria-strict" }));
+    await user.click(await screen.findByRole("button", { name: "Editar regra audit-strict" }));
     await user.click(screen.getByText("Opções avançadas"));
     const priority = screen.getByLabelText("Prioridade");
     await user.clear(priority); await user.type(priority, "20");
     await user.click(screen.getByRole("button", { name: "Salvar regra" }));
-    await waitFor(() => expect(saved).toEqual({ id: "auditoria-strict", target_vdom: "Strict", priority: 20, enabled: true, conditions: [{ field: "hostname", op: "contains", value: "AUDITORIA" }] }));
+    await waitFor(() => expect(saved).toEqual({ id: "audit-strict", target_vdom: "Strict", priority: 20, enabled: true, conditions: [{ field: "hostname", op: "contains", value: "AUDIT" }] }));
     expect(csrf).toBe("mock-csrf-token");
   });
 
@@ -66,7 +66,7 @@ describe("management pages", () => {
     const user = userEvent.setup();
     renderApp("/groups");
     await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
-    await user.click(await screen.findByRole("button", { name: "Excluir regra auditoria-strict" }));
+    await user.click(await screen.findByRole("button", { name: "Excluir regra audit-strict" }));
     expect(removed).toBe(false);
     await user.click(screen.getByRole("button", { name: "Confirmar exclusão da regra" }));
     await waitFor(() => expect(removed).toBe(true));
@@ -158,11 +158,11 @@ describe("management pages", () => {
   });
 
   it("shows the authenticated device inventories in its detail sheet", async () => {
-    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "RSM-SP-001", collected_at: "2026-10-25T12:00:00Z", applications: [{ name: "Inventory App", path: "C:\\Test\\app.exe", sha256: "a".repeat(64), publisher: "Verified publisher", version: "1.0", running: true }], usb_devices: [{ instance_id: "USBSTOR\\INVENTORY", vid: "0781", pid: "1234", manufacturer: "Test", product: "Inventory Drive", serial: "SN1", class: "storage", drive_letters: ["E:"], present: true, first_seen: "2026-10-25T10:00:00Z", last_seen: "2026-10-25T12:00:00Z" }] })));
+    server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "LAB-SP-001", collected_at: "2026-10-25T12:00:00Z", applications: [{ name: "Inventory App", path: "C:\\Test\\app.exe", sha256: "a".repeat(64), publisher: "Verified publisher", version: "1.0", running: true }], usb_devices: [{ instance_id: "USBSTOR\\INVENTORY", vid: "0781", pid: "1234", manufacturer: "Test", product: "Inventory Drive", serial: "SN1", class: "storage", drive_letters: ["E:"], present: true, first_seen: "2026-10-25T10:00:00Z", last_seen: "2026-10-25T12:00:00Z" }] })));
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await user.click(await screen.findByRole("button", { name: "Abrir RSM-SP-001" }));
-    const sheet = await screen.findByRole("dialog", { name: "NB-FINANCEIRO-01" });
+    await user.click(await screen.findByRole("button", { name: "Abrir LAB-SP-001" }));
+    const sheet = await screen.findByRole("dialog", { name: "FIN-LAPTOP-01" });
     expect(await within(sheet).findByText("Inventory App")).toBeInTheDocument();
     expect(within(sheet).queryByText("Inventory Drive")).not.toBeInTheDocument();
     expect(sheet.querySelector("summary")).toBeNull();
@@ -184,7 +184,7 @@ describe("management pages", () => {
     );
     const user = userEvent.setup();
     const rendered = renderApp("/endpoints");
-    await user.click(await screen.findByRole("button", { name: "Abrir RSM-SP-001" }));
+    await user.click(await screen.findByRole("button", { name: "Abrir LAB-SP-001" }));
     await user.click(await screen.findByRole("button", { name: "Trocar credencial do agente" }));
     await user.click(screen.getByRole("button", { name: "Confirmar troca de credencial" }));
     expect(await screen.findByText("one-time-device-token")).toBeInTheDocument();
@@ -216,12 +216,12 @@ describe("console management tools", () => {
     expect(await within(groups).findByRole("row", { name: /Default.*6 de 7/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Regras automáticas" }));
     const table = screen.getByRole("table", { name: "Regras automáticas" });
-    expect(await within(table).findByText("Nome do dispositivo contém AUDITORIA")).toBeInTheDocument();
+    expect(await within(table).findByText("Nome do dispositivo contém AUDIT")).toBeInTheDocument();
     const search = screen.getByLabelText("Buscar regras");
     await user.type(search, "missing");
-    expect(within(table).queryByText("auditoria-strict")).toBeNull();
+    expect(within(table).queryByText("audit-strict")).toBeNull();
     await user.clear(search);
-    expect(within(table).getByText("auditoria-strict")).toBeInTheDocument();
+    expect(within(table).getByText("audit-strict")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Editar regra|Excluir regra|Salvar regra|Nova regra/ })).toBeNull();
   });
 

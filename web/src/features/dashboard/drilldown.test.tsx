@@ -10,7 +10,7 @@ describe("fleet overview", () => {
     renderApp("/");
     const errors = await screen.findByRole("group", { name: "Erros de aplicação" });
     await user.click(await within(errors).findByRole("link"));
-    await screen.findByRole("button", { name: "Abrir RSM-SP-002" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-002" });
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Erro" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -19,7 +19,7 @@ describe("fleet overview", () => {
     const user = userEvent.setup();
     renderApp("/");
     await user.click(await screen.findByRole("link", { name: /Linux/ }));
-    await screen.findByRole("button", { name: "Abrir RSM-SP-007" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-007" });
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByLabelText("Sistema operacional")).toHaveValue("Linux");
     await user.selectOptions(screen.getByLabelText("Sistema operacional"), "");

@@ -6,9 +6,9 @@ import { renderApp } from "@/test/render";
 
 const now = new Date().toISOString();
 const log = [
-  { id: "1", at: now, devid: "RSM-SP-001", kind: "web_block", detail: "bet365.com", reason: "domain", category: null, category_label: null, action: "blocked" },
-  { id: "2", at: now, devid: "RSM-SP-001", kind: "app_block", detail: "game.exe", reason: "catalog-1", category: null, category_label: null },
-  { id: "3", at: now, devid: "RSM-SP-001", kind: "usb_block", detail: "USB disk", reason: "default", category: null, category_label: null },
+  { id: "1", at: now, devid: "LAB-SP-001", kind: "web_block", detail: "bet365.com", reason: "domain", category: null, category_label: null, action: "blocked" },
+  { id: "2", at: now, devid: "LAB-SP-001", kind: "app_block", detail: "game.exe", reason: "catalog-1", category: null, category_label: null },
+  { id: "3", at: now, devid: "LAB-SP-001", kind: "usb_block", detail: "USB disk", reason: "default", category: null, category_label: null },
 ];
 const profiles = [
   { vdom: "Default", version: 3, digest: "a".repeat(64), body: {
@@ -34,18 +34,18 @@ describe("endpoint detail page", () => {
     backend();
     server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json({ error: "invalid data" }), { once: true }));
     const user = userEvent.setup();
-    renderApp("/endpoints/RSM-SP-001");
+    renderApp("/endpoints/LAB-SP-001");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Resposta inválida do servidor.");
     expect(screen.queryByText("Máquina não encontrada")).toBeNull();
     await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
-    expect(await screen.findByRole("heading", { name: "NB-FINANCEIRO-01" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "FIN-LAPTOP-01" })).toBeVisible();
   });
 
   it.each(["endpoints", "profiles"])("pauses detail moves after a failed %s refresh", async key => {
     backend();
     const user = userEvent.setup();
-    const { queryClient } = renderApp("/endpoints/RSM-SP-001");
+    const { queryClient } = renderApp("/endpoints/LAB-SP-001");
     await user.click(await screen.findByRole("tab", { name: "Política" }));
     const move = await screen.findByRole("button", { name: "Mover máquina" });
     await waitFor(() => expect(move).toBeEnabled());
@@ -64,11 +64,11 @@ describe("endpoint detail page", () => {
     backend();
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await user.click(await screen.findByText("NB-FINANCEIRO-01"));
+    await user.click(await screen.findByText("FIN-LAPTOP-01"));
     const link = await screen.findByRole("link", { name: "Abrir ficha completa" });
-    expect(link).toHaveAttribute("href", expect.stringContaining("/endpoints/RSM-SP-001"));
+    expect(link).toHaveAttribute("href", expect.stringContaining("/endpoints/LAB-SP-001"));
     await user.click(link);
-    expect(await screen.findByRole("heading", { name: "NB-FINANCEIRO-01" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "FIN-LAPTOP-01" })).toBeInTheDocument();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Resumo", "Política", "Logs", "Inventário"]);
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Grupo atribuído");
   });
@@ -76,11 +76,11 @@ describe("endpoint detail page", () => {
   it("shows only this machine's logs with a type filter and CSV export", async () => {
     const { reads } = backend();
     const user = userEvent.setup();
-    renderApp("/endpoints/RSM-SP-001");
+    renderApp("/endpoints/LAB-SP-001");
     await user.click(await screen.findByRole("tab", { name: "Logs" }));
     const table = await screen.findByRole("table", { name: "Logs da máquina" });
     expect(within(table).getAllByRole("row")).toHaveLength(4);
-    expect(reads.some((query) => new URLSearchParams(query).get("devid") === "RSM-SP-001")).toBe(true);
+    expect(reads.some((query) => new URLSearchParams(query).get("devid") === "LAB-SP-001")).toBe(true);
     await user.selectOptions(screen.getByLabelText("Tipo de evento"), "apps");
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     expect(within(table).getByText("game.exe")).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe("endpoint detail page", () => {
   it("explains the effective policy and moves the machine to another group by rule", async () => {
     const { rules } = backend();
     const user = userEvent.setup();
-    renderApp("/endpoints/RSM-SP-001");
+    renderApp("/endpoints/LAB-SP-001");
     await user.click(await screen.findByRole("tab", { name: "Política" }));
     const panel = screen.getByRole("tabpanel");
     expect(await within(panel).findByText(/1 domínio bloqueado · 1 permitido/)).toBeInTheDocument();
@@ -99,7 +99,7 @@ describe("endpoint detail page", () => {
     expect(within(panel).getByText(/USB: bloquear por padrão/)).toBeInTheDocument();
     await user.selectOptions(within(panel).getByLabelText("Mover para o grupo"), "TI");
     await user.click(within(panel).getByRole("button", { name: "Mover máquina" }));
-    await waitFor(() => expect(rules).toEqual([{ id: "endpoint-nb-financeiro-01", target_vdom: "TI", priority: 1, enabled: true,
-      conditions: [{ field: "hostname", op: "equals", value: "NB-FINANCEIRO-01" }] }]));
+    await waitFor(() => expect(rules).toEqual([{ id: "endpoint-fin-laptop-01", target_vdom: "TI", priority: 1, enabled: true,
+      conditions: [{ field: "hostname", op: "equals", value: "FIN-LAPTOP-01" }] }]));
   });
 });

@@ -50,11 +50,11 @@ describe("console languages", () => {
   it("changes language on an active route without replacing user data", async () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await screen.findByRole("button", { name: "Open RSM-SP-001" });
-    await user.type(screen.getByRole("searchbox", { name: "Search devices" }), "RSM-SP");
+    await screen.findByRole("button", { name: "Open LAB-SP-001" });
+    await user.type(screen.getByRole("searchbox", { name: "Search devices" }), "LAB-SP");
     await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt-BR");
-    expect(await screen.findByRole("searchbox", { name: "Buscar endpoints" })).toHaveValue("RSM-SP");
-    expect(screen.getByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
+    expect(await screen.findByRole("searchbox", { name: "Buscar endpoints" })).toHaveValue("LAB-SP");
+    expect(screen.getByRole("button", { name: "Abrir LAB-SP-001" })).toBeInTheDocument();
   });
 
   it("retains the active policy tab and its inputs when changing language", async () => {
@@ -70,11 +70,11 @@ describe("console languages", () => {
 
   it("keeps the selected device detail tab and the device identity intact", async () => {
     const user = userEvent.setup();
-    renderApp("/endpoints/RSM-SP-001");
+    renderApp("/endpoints/LAB-SP-001");
     await user.click(await screen.findByRole("tab", { name: "Policy" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt-BR");
     expect(screen.getByRole("tab", { name: "Política" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/RSM-SP-001 · grupo/)).toBeInTheDocument();
+    expect(screen.getByText(/LAB-SP-001 · grupo/)).toBeInTheDocument();
   });
 
   it("translates retry actions and failure explanations", async () => {

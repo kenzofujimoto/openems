@@ -99,21 +99,21 @@ describe("endpoints", () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
     expect(await screen.findByRole("heading", { name: "Dispositivos" })).toBeInTheDocument();
-    await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
     expect(screen.getAllByRole("row")).toHaveLength(endpoints.length + 1);
 
     await user.type(screen.getByRole("searchbox", { name: "Buscar endpoints" }), "auditoria");
     expect(screen.getAllByRole("row")).toHaveLength(4);
 
-    await user.click(screen.getByRole("button", { name: "Abrir RSM-SP-002" }));
-    const dialog = await screen.findByRole("dialog", { name: "NB-AUDITORIA-07" });
+    await user.click(screen.getByRole("button", { name: "Abrir LAB-SP-002" }));
+    const dialog = await screen.findByRole("dialog", { name: "AUDIT-LAPTOP-07" });
     expect(within(dialog).getByText("enforcement failed: PermissionError")).toBeInTheDocument();
   });
 
   it("filters by policy status", async () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
     await user.click(screen.getByRole("button", { name: "Erro" }));
     expect(screen.getAllByRole("row")).toHaveLength(2);
   });
@@ -148,14 +148,14 @@ describe("block log", () => {
   it("warns when an agent cannot apply part of its policy", async () => {
     const user = userEvent.setup();
     renderApp("/endpoints");
-    await user.click(await screen.findByRole("button", { name: "Abrir RSM-RJ-003" }));
-    const dialog = await screen.findByRole("dialog", { name: "DT-RECEPCAO-02" });
+    await user.click(await screen.findByRole("button", { name: "Abrir LAB-RJ-003" }));
+    const dialog = await screen.findByRole("dialog", { name: "DESK-LOBBY-02" });
     expect(within(dialog).getByText("Este agente não aplica parte da política")).toBeInTheDocument();
     expect(within(dialog).getByText(/Categorias de sites/)).toBeInTheDocument();
     expect(within(dialog).getByText(/DNS local/)).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Abrir RSM-SP-001" }));
-    const current = await screen.findByRole("dialog", { name: "NB-FINANCEIRO-01" });
+    await user.click(screen.getByRole("button", { name: "Abrir LAB-SP-001" }));
+    const current = await screen.findByRole("dialog", { name: "FIN-LAPTOP-01" });
     expect(within(current).queryByText("Este agente não aplica parte da política")).toBeNull();
   });
 
@@ -164,15 +164,15 @@ describe("block log", () => {
     delete older.missing_capabilities;
     server.use(http.get("*/api/v1/endpoints/index", () => HttpResponse.json([older])));
     renderApp("/endpoints");
-    expect(await screen.findByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Abrir LAB-SP-001" })).toBeInTheDocument();
   });
 
   it("names tamper events in Portuguese and keeps unknown kinds readable", async () => {
     const now = new Date().toISOString();
     server.use(http.get("*/api/v1/events", () => HttpResponse.json([
-      { id: "t1", at: now, devid: "RSM-SP-002", kind: "tamper", reason: "dns_rule_restored",
+      { id: "t1", at: now, devid: "LAB-SP-002", kind: "tamper", reason: "dns_rule_restored",
         detail: "NRPT rule routing DNS to the agent was recreated", category: null, category_label: null },
-      { id: "t2", at: now, devid: "RSM-SP-003", kind: "tamper", reason: "future_kind", detail: "something new" },
+      { id: "t2", at: now, devid: "LAB-SP-003", kind: "tamper", reason: "future_kind", detail: "something new" },
     ])));
     renderApp("/");
     expect(await screen.findByText("Regra de DNS do agente recriada")).toBeInTheDocument();
@@ -225,7 +225,7 @@ describe("navigation", () => {
 
   it("keeps the device directory selected on detail pages and closes mobile navigation on selection", async () => {
     const user = userEvent.setup();
-    renderApp("/endpoints/RSM-SP-001");
+    renderApp("/endpoints/LAB-SP-001");
     const nav = within(await screen.findByRole("navigation", { name: "Principal" }));
     expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Dispositivos");
     await user.click(screen.getByRole("button", { name: "Abrir navegação" }));

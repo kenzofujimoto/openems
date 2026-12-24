@@ -14,6 +14,15 @@ async function request(path: string, method = "GET", body?: unknown, headers?: H
 }
 
 describe("development mock API contracts", () => {
+  it("uses unique lab identifiers and links simulated events to known devices", async () => {
+    const ids = new Set(endpoints.map(device => device.devid));
+    expect(ids.size).toBe(endpoints.length);
+    for (const id of ids) expect(id).toMatch(/^LAB-[A-Z]+-\d{3}$/);
+    const events = await (await request("/api/v1/events")).json() as { devid: string }[];
+    expect(events.length).toBeGreaterThan(0);
+    for (const event of events) expect(ids.has(event.devid)).toBe(true);
+  });
+
   it("rejects invalid login, permits a configured account and closes a session", async () => {
     expect((await request("/api/v1/auth/login", "POST", { username: "unknown", password: "x" })).status).toBe(401);
     expect((await request("/api/v1/auth/login", "POST", { username: session.username })).status).toBe(401);
@@ -108,9 +117,9 @@ it("preserves custom block pages and reports unsupported devices without rejecti
   const response = await request(path, "POST", { block_page, web_filter: { blocked: ["example.test"] } });
   expect(await response.json()).toMatchObject({
     body: { block_page },
-    warnings: expect.arrayContaining([{ devid: "RSM-RJ-003", missing: ["block-page:v1"] }]),
+    warnings: expect.arrayContaining([{ devid: "LAB-RJ-003", missing: ["block-page:v1"] }]),
   });
-  expect(endpoints.find(device => device.devid === "RSM-RJ-003")?.missing_capabilities).toContain("block-page:v1");
+  expect(endpoints.find(device => device.devid === "LAB-RJ-003")?.missing_capabilities).toContain("block-page:v1");
   expect((await request(path, "POST", {})).status).toBe(200);
-  expect(endpoints.find(device => device.devid === "RSM-RJ-003")?.missing_capabilities).not.toContain("block-page:v1");
+  expect(endpoints.find(device => device.devid === "LAB-RJ-003")?.missing_capabilities).not.toContain("block-page:v1");
 });

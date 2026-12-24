@@ -10,7 +10,7 @@ const denied = () => HttpResponse.json({ detail: "authentication required" }, { 
 
 async function openDevices() {
   const { queryClient } = renderApp("/endpoints");
-  await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
+  await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
   await waitFor(() => expect(queryClient.getQueryData(["profiles"])).toBeDefined());
   return queryClient;
 }
@@ -51,7 +51,7 @@ describe("expired panel sessions", () => {
     await user.click(screen.getByRole("button", { name: "Entrar" }));
     expect(await screen.findByRole("heading", { name: "Dispositivos" })).toBeInTheDocument();
     await waitFor(() => expect(client.getQueryData(["endpoints"])).toEqual([]));
-    expect(screen.queryByText("RSM-SP-001")).not.toBeInTheDocument();
+    expect(screen.queryByText("LAB-SP-001")).not.toBeInTheDocument();
     expect(csrf).toEqual([null, null]);
     expect(client.getMutationCache().getAll()).toHaveLength(0);
   });
@@ -117,7 +117,7 @@ describe("expired panel sessions", () => {
     await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     expect(client.getQueryData(["session"])).toMatchObject({ username: "labadmin" });
-    expect(screen.getByRole("button", { name: "Abrir RSM-SP-001" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Abrir LAB-SP-001" })).toBeInTheDocument();
   });
 
   it("keeps the signed-in account on forbidden or invalid responses", async () => {

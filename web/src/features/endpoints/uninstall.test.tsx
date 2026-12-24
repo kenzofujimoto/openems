@@ -7,7 +7,7 @@ import { renderApp } from "@/test/render";
 
 const CODE = "QZJ9T-4Y3D1";
 
-async function openSheet(user: ReturnType<typeof userEvent.setup>, devid = "RSM-SP-001", name = "NB-FINANCEIRO-01") {
+async function openSheet(user: ReturnType<typeof userEvent.setup>, devid = "LAB-SP-001", name = "FIN-LAPTOP-01") {
   renderApp("/endpoints");
   // Wait for the session-gated page before its endpoint list, as App.test does; each step keeps the default timeout.
   await screen.findByRole("heading", { name: "Dispositivos" });
@@ -20,7 +20,7 @@ describe("uninstall codes", () => {
     let request: { devid?: string; csrf?: string | null } = {};
     server.use(http.post("*/api/v1/endpoints/uninstall_code", async ({ request: incoming }) => {
       request = { ...((await incoming.json()) as { devid: string }), csrf: incoming.headers.get("x-csrf-token") };
-      return HttpResponse.json({ devid: "RSM-SP-001", counter: 3, code: CODE });
+      return HttpResponse.json({ devid: "LAB-SP-001", counter: 3, code: CODE });
     }));
     const user = userEvent.setup();
     const sheet = await openSheet(user);
@@ -30,7 +30,7 @@ describe("uninstall codes", () => {
     await user.click(within(section).getByRole("button", { name: "Gerar código de desinstalação" }));
     expect(await within(section).findByLabelText("Código de desinstalação")).toHaveTextContent(CODE);
     expect(within(section).getByText(/vale uma vez/)).toBeInTheDocument();
-    expect(request).toEqual({ devid: "RSM-SP-001", csrf: "mock-csrf-token" });
+    expect(request).toEqual({ devid: "LAB-SP-001", csrf: "mock-csrf-token" });
 
     await user.click(within(section).getByRole("button", { name: "Copiar código" }));
     expect(await navigator.clipboard.readText()).toBe(CODE);
@@ -64,7 +64,7 @@ describe("uninstall codes", () => {
     await user.click(within(sheet).getByRole("button", { name: "Reabrir entrega do segredo" }));
     await user.click(within(sheet).getByRole("button", { name: "Confirmar reabertura" }));
     expect(await within(sheet).findByText(/Entrega reaberta/)).toBeInTheDocument();
-    expect(reopened).toEqual(["RSM-SP-001"]);
+    expect(reopened).toEqual(["LAB-SP-001"]);
   });
 
   it("hides uninstall actions from viewers", async () => {
@@ -80,8 +80,8 @@ describe("uninstall codes", () => {
 });
 
 async function openSheetAgain(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole("button", { name: "Abrir RSM-SP-001" }));
-  return screen.findByRole("dialog", { name: "NB-FINANCEIRO-01" });
+  await user.click(await screen.findByRole("button", { name: "Abrir LAB-SP-001" }));
+  return screen.findByRole("dialog", { name: "FIN-LAPTOP-01" });
 }
 
 describe("removal release", () => {
@@ -132,7 +132,7 @@ describe("removal release", () => {
     server.use(http.get("*/api/v1/uninstall_release", () =>
       HttpResponse.json({ detail: "uninstall codes are not configured on this server" }, { status: 503 })));
     renderApp("/endpoints");
-    await screen.findByRole("button", { name: "Abrir RSM-SP-001" });
+    await screen.findByRole("button", { name: "Abrir LAB-SP-001" });
     await waitFor(() => expect(screen.queryByRole("button", { name: "Liberar desinstalação" })).toBeNull());
   });
 });
@@ -141,9 +141,9 @@ describe("uninstall tamper events", () => {
   it("names uninstall events in Portuguese", async () => {
     const now = new Date().toISOString();
     server.use(http.get("*/api/v1/events", () => HttpResponse.json([
-      { id: "u1", at: now, devid: "RSM-SP-002", kind: "tamper", reason: "uninstall_code_rejected",
+      { id: "u1", at: now, devid: "LAB-SP-002", kind: "tamper", reason: "uninstall_code_rejected",
         detail: "an uninstall code was rejected" },
-      { id: "u2", at: now, devid: "RSM-SP-003", kind: "tamper", reason: "uninstall_without_secret",
+      { id: "u2", at: now, devid: "LAB-SP-003", kind: "tamper", reason: "uninstall_without_secret",
         detail: "agent removed without an uninstall secret on this machine" },
     ])));
     renderApp("/");
