@@ -205,6 +205,21 @@ function Wait-Until([scriptblock]$Condition, [int]$Seconds, [string]$Failure) {
     } while ([DateTime]::UtcNow -lt $deadline)
     throw $Failure
 }
+# Standalone Sandbox fixtures copy only their own script into the system phase.
+function Test-BlockPageHtml {
+    param([string]$Html, [string]$Name)
+    if (!$Html.Contains('<div class="host">' + $Name + '</div>')) { return $false }
+    if ($Html.Contains('<title>Access blocked</title>')) {
+        return $Html.Contains('<h1>Access blocked</h1>') -and
+            $Html.Contains('<header><svg ') -and $Html.Contains('</svg><span>OpenEMS</span></header>') -and
+            $Html.Contains('<footer>OpenEMS</footer>')
+    }
+    # The 1.0.0 MSI shipped a Portuguese page with an embedded PNG.
+    return $Html.Contains('<title>Acesso bloqueado</title>') -and $Html.Contains('<h1>Acesso bloqueado</h1>') -and
+        $Html.Contains('<header><img src="data:image/png;base64,') -and $Html.Contains('" alt="RSM"></header>') -and
+        $Html.Contains('<footer>RSM Brasil &middot;')
+}
+
 function Test-TlsPage([string]$Name) {
     $client = New-Object Net.Sockets.TcpClient
     $tls = $null
@@ -215,7 +230,7 @@ function Test-TlsPage([string]$Name) {
         $tls.AuthenticateAsClient($Name)
         $request = [Text.Encoding]::ASCII.GetBytes("GET / HTTP/1.1`r`nHost: $Name`r`nConnection: close`r`n`r`n")
         $tls.Write($request, 0, $request.Length)
-        return (New-Object IO.StreamReader($tls)).ReadToEnd().Contains('<title>Acesso bloqueado</title>')
+        return Test-BlockPageHtml ((New-Object IO.StreamReader($tls)).ReadToEnd()) $Name
     } catch { return $false } finally { if ($null -ne $tls) { $tls.Dispose() }; $client.Dispose() }
 }
 function Set-Policy($Assignment) { $Assignment | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $policyFile -Encoding UTF8 }

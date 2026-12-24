@@ -35,6 +35,21 @@ function Write-Report([string]$Path, $Value) {
     Move-Item -LiteralPath $temporary -Destination $Path -Force
 }
 
+# Standalone Sandbox fixtures copy only their own script into the system phase.
+function Test-BlockPageHtml {
+    param([string]$Html, [string]$Name)
+    if (!$Html.Contains('<div class="host">' + $Name + '</div>')) { return $false }
+    if ($Html.Contains('<title>Access blocked</title>')) {
+        return $Html.Contains('<h1>Access blocked</h1>') -and
+            $Html.Contains('<header><svg ') -and $Html.Contains('</svg><span>OpenEMS</span></header>') -and
+            $Html.Contains('<footer>OpenEMS</footer>')
+    }
+    # The 1.0.0 MSI shipped a Portuguese page with an embedded PNG.
+    return $Html.Contains('<title>Acesso bloqueado</title>') -and $Html.Contains('<h1>Acesso bloqueado</h1>') -and
+        $Html.Contains('<header><img src="data:image/png;base64,') -and $Html.Contains('" alt="RSM"></header>') -and
+        $Html.Contains('<footer>RSM Brasil &middot;')
+}
+
 function Test-LocalTls([string]$ServerName) {
     $socket = New-Object Net.Sockets.TcpClient
     $tls = $null
@@ -51,7 +66,7 @@ function Test-LocalTls([string]$ServerName) {
         $tls.Write($request, 0, $request.Length)
         $reader = New-Object IO.StreamReader($tls)
         $response = $reader.ReadToEnd()
-        if (-not $response.Contains('<title>Acesso bloqueado</title>')) { throw 'TLS response is not the block page.' }
+        if (-not (Test-BlockPageHtml $response $ServerName)) { throw 'TLS response is not the block page.' }
         return $true
     }
     catch { return $false }
@@ -97,7 +112,7 @@ if (-not $SystemPhase) {
         $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
         if (-not (Test-Path -LiteralPath $edge)) { throw 'Edge executable not found.' }
         Start-Process -FilePath $edge -ArgumentList '--inprivate', 'https://example.com/' | Out-Null
-        $answer = Read-Host 'Does Edge show the RSM page without a certificate warning? Type YES or NO, then Enter'
+        $answer = Read-Host 'Does Edge show the OpenEMS block page (RSM on 1.0.0) without a certificate warning? Type YES or NO, then Enter'
         if ($answer -ne 'YES') { throw 'Browser acceptance was not confirmed.' }
         Set-Content -LiteralPath (Join-Path $work 'revoke') -Value 'release'
         $deadline = [DateTime]::UtcNow.AddSeconds(30)
@@ -116,7 +131,7 @@ if (-not $SystemPhase) {
         $httpResponse = $http.GetResponse()
         try {
             $reader = New-Object IO.StreamReader($httpResponse.GetResponseStream())
-            if (-not $reader.ReadToEnd().Contains('<title>Acesso bloqueado</title>')) { throw 'Agent HTTP listener is not healthy.' }
+            if (-not (Test-BlockPageHtml ($reader.ReadToEnd()) '127.0.0.1')) { throw 'Agent HTTP listener is not healthy.' }
         }
         finally { $httpResponse.Close() }
         Write-Report (Join-Path $work 'observations.json') @{ trusted_tls = $true; edge_confirmed = $true; revocation = $true }
