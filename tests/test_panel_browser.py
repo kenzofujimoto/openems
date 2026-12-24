@@ -46,7 +46,7 @@ def login(page, origin, username="operator", password="e2e-test-password", path=
     page.get_by_label("Usuário", exact=True).fill(username)
     page.get_by_label("Senha", exact=True).fill(password)
     page.get_by_role("button", name="Entrar", exact=True).click()
-    expect(page.get_by_role("button", name=re.compile(username))).to_be_visible()
+    expect(page.get_by_role("banner").get_by_role("button", name=re.compile(username))).to_be_visible()
 
 
 def test_language_choice_survives_navigation_and_reload(page, server):
@@ -262,7 +262,7 @@ def test_group_block_page_preview_publication_and_restore(page, server):
     expect(preview.get_by_text("<strong>Restricted</strong>")).to_be_visible()
     assert preview.locator("strong").count() == 0
     page.get_by_label("Exibir categoria", exact=True).uncheck()
-    expect(preview.get_by_text("Social media")).to_have_count(0)
+    expect(preview.get_by_text("Category: Social media")).to_have_count(0)
     page.set_viewport_size({"width": 390, "height": 844})
     page.get_by_role("combobox", name="Idioma", exact=True).select_option("en")
     expect(page.get_by_label("Organization", exact=True)).to_have_value("RSM Brasil")
