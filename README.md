@@ -6,7 +6,7 @@
 [![Security da main](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-26725D)](LICENSE)
 
-[Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+[Manual ilustrado](https://kenzofujimoto.github.io/openems-server/) · [Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
 
 ![Painel de demonstração do OpenEMS com métricas de aplicação de políticas e gráfico de bloqueios por dia](docs/assets/panel-overview-demo.png)
 
@@ -19,6 +19,15 @@
 - **Política web.** Regras por domínio, categoria e horário, exceções, SafeSearch e modos Permitir, Bloquear e Monitorar. Os eventos DNS registram domínios observados.
 
 ## Comece pelo painel
+
+O [guia de administração](https://kenzofujimoto.github.io/openems-server/) acompanha a prévia do console e o agente Windows 1.0.0. As capturas usam dados fictícios. Os roteiros incluem as verificações feitas no laboratório e como desfazer cada alteração.
+
+| Quero… | Procedimento |
+| --- | --- |
+| Mover uma máquina ou criar uma regra por prefixo | [Grupos e dispositivos](https://kenzofujimoto.github.io/openems-server/grupos/) |
+| Bloquear o YouTube e voltar à política anterior | [Teste no Chrome e Firefox](https://kenzofujimoto.github.io/openems-server/youtube/) |
+| Bloquear categorias com uma exceção | [Jogos, Compras e Áudio e vídeo](https://kenzofujimoto.github.io/openems-server/categorias/) |
+| Integrar um chamado sem entregar credenciais a um modelo | [Exemplo de automação](https://kenzofujimoto.github.io/openems-server/api/) e [contrato da CLI](docs/automation.md) |
 
 ### Bloquear um site por grupo
 
