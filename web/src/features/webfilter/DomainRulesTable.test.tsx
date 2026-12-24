@@ -99,5 +99,5 @@ it("rejects duplicate simple blocks and lets users cancel removal", async () => 
   await user.keyboard("{Escape}");
   await user.click(screen.getByRole("button", { name: "Excluir example.net" }));
   await user.click(screen.getByRole("button", { name: "Cancelar" }));
-  expect(screen.getByRole("row", { name: /example.net/ })).toBeInTheDocument();
+  expect(screen.getByText("example.net").closest("tr")).toBeInTheDocument();
 });
