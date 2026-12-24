@@ -1,6 +1,16 @@
 # Handoff — roadmap v2
 
-## Retomada — console em desenvolvimento após a 1.0.0
+## Retomada — console, manual e piloto de 23/12/2026
+
+O [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) é um rascunho em `feature/ems-console`. A versão oficial continua em 1.0.0. Conferir os checks antes da revisão. O [guia publicado](https://kenzofujimoto.github.io/openems-server/) tem 11 páginas e oito capturas com dados simulados. A primeira publicação veio de `gh-pages` em `215f181`. A fonte do Pages agora é GitHub Actions. Após integração, o workflow publicará o manual a partir da main.
+
+- O [painel local](http://localhost:8013/panel/endpoints) usa `openems-server-server:console-587a704`. Recarregar a aba para buscar os arquivos novos e entrar novamente se a sessão expirou. Conferimos a saúde do serviço, os 11 arquivos web e os três módulos atualizados no servidor. PostgreSQL, Redis, cadastro e MSI foram preservados.
+- [Evidências](validation/console-web-pilot-2026-12-23.json). No notebook em modo hosts, o grupo Default tinha uma máquina. A política passou de 6 para 7 com YouTube bloqueado e voltou ao conteúdo original na versão 8, confirmada pelo agente. Chrome e Firefox voltaram a abrir a página inicial. Não houve ensaio de reprodução nesta rodada.
+- O servidor recebeu 27 listas UT1. A cópia anterior está em `.venv/console-pilot-dec23/prior/`. Três listas foram testadas no Windows Sandbox com DNS e servidor isolado. As 11 verificações passaram, incluindo remoção MSI com código 0. O Sandbox foi encerrado. Para testar DNS no notebook, planejar antes a reversão.
+- Passaram 221 testes web e 1.456 testes Python, com 607 testes específicos de Windows excluídos localmente. Também passaram lint, build e MkDocs estrito. A [CLI para chamados](docs/automation.md) simula bloqueios simples e exige aprovação para aplicar. Nenhum modelo ou sistema de chamados foi conectado.
+- Antes de retornar ao servidor anterior, conferir se existem regras de hostname com `starts_with`. Converter ou remover essas regras após revisar o alcance. Para restaurar a prévia anterior, usar a imagem `openems-server-server:console-6bf9671` no lugar da imagem estável indicada abaixo e recriar apenas o serviço `server`.
+
+## Histórico — primeira prévia do console após a 1.0.0
 
 A branch `feature/ems-console` contém a reformulação do painel. O piloto local usa o pacote web de `6bf9671` sobre a imagem estável da 1.0.0. O agente, o cadastro, o PostgreSQL e o Redis foram preservados. O grupo Default permaneceu na versão 6 com dois bloqueios e confirmação do agente. Nenhuma regra foi publicada durante a atualização do painel. Não reinstalar o MSI.
 
