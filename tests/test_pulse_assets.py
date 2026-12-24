@@ -1,6 +1,7 @@
 """The console and manual distribute the same transparent Relay artwork and local fonts."""
 from pathlib import Path
-from xml.etree import ElementTree
+
+from defusedxml import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 
