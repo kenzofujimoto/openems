@@ -38,10 +38,13 @@ dpkg-deb --field "$pkg" Package Version Architecture
 sha256sum "$pkg"
 systemctl is-active systemd-resolved.service
 resolvectl --version
+resolvectl dns
 resolvectl domain
 ```
 
-O filtro DNS exige `systemd-resolved` na versão 256 ou posterior. O agente envia `SIGHUP` para recarregar a configuração ao iniciar e ao desfazer as alterações. Ele cria `/etc/systemd/resolved.conf.d` com modo `0755` apenas se o diretório não existir. As permissões existentes são preservadas. O proprietário deve ser `root`, sem permissão de escrita para grupo e outros usuários. Se o resolvedor não puder ler e acessar o diretório, interrompa o teste e peça ao administrador que revise as permissões. Mantenha os diretórios privados do OpenEMS em `0700`.
+O filtro DNS exige `systemd-resolved` na versão 256 ou posterior. Registre a saída de `resolvectl dns` e `resolvectl domain` antes de instalar. O servidor DNS global `127.0.0.1` ou uma rota global `~.` preexistente conflitam com o agente. Ao parar, o agente limpa temporariamente `Domains=` no próprio arquivo, recarrega a configuração com `SIGHUP`, remove o arquivo e recarrega de novo. Compare as duas saídas com os registros iniciais. O servidor gerenciado e a rota global `~.` devem desaparecer.
+
+O agente cria `/etc/systemd/resolved.conf.d` com modo `0755` apenas se o diretório não existir. As permissões existentes são preservadas. O proprietário deve ser `root`, sem permissão de escrita para grupo e outros usuários. Se o resolvedor não puder ler e acessar o diretório, interrompa o teste e peça ao administrador que revise as permissões. Mantenha os diretórios privados do OpenEMS em `0700`.
 
 Confirme que o `systemd-resolved` está ativo, que o sistema usa o resolvedor local padrão desse serviço e que o agente pode escutar em `127.0.0.1:53`. O servidor DNS de origem precisa estar fora do loopback. Uma rota `~.` em uma interface, por exemplo de uma VPN de túnel completo, conflita com a rota gerenciada. Pare se algum requisito falhar. O roteamento apenas pelo NetworkManager não tem suporte.
 

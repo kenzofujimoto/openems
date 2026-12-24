@@ -38,10 +38,13 @@ dpkg-deb --field "$pkg" Package Version Architecture
 sha256sum "$pkg"
 systemctl is-active systemd-resolved.service
 resolvectl --version
+resolvectl dns
 resolvectl domain
 ```
 
-DNS filtering requires `systemd-resolved` version 256 or later. The agent sends `SIGHUP` to reload the configuration on startup and cleanup. It creates `/etc/systemd/resolved.conf.d` with mode `0755` only when missing. Existing directory permissions stay unchanged. The directory must be owned by `root` and deny write access to group and others. If the directory cannot be read and traversed by the resolver, stop and ask the administrator to review its permissions. Keep the private OpenEMS directories at `0700`.
+DNS filtering requires `systemd-resolved` version 256 or later. Record `resolvectl dns` and `resolvectl domain` before installation. A pre-existing global `127.0.0.1` DNS server or `~.` route conflicts with the agent. On cleanup the agent briefly resets `Domains=` in its own file, reloads via `SIGHUP`, removes the file and reloads again. Compare both outputs to the baseline after cleanup. Neither the managed DNS server nor the global `~.` route should remain.
+
+The agent creates `/etc/systemd/resolved.conf.d` with mode `0755` only when missing. Existing directory permissions stay unchanged. The directory must be owned by `root` and deny write access to group and others. If the directory cannot be read and traversed by the resolver, stop and ask the administrator to review its permissions. Keep the private OpenEMS directories at `0700`.
 
 Verify that `systemd-resolved` is active, the system uses its normal stub resolver, and the agent can bind `127.0.0.1:53`. The resolver needs a non-loopback upstream. A per-link `~.` route, for example from a full-tunnel VPN, conflicts with the managed route. Stop if any prerequisite fails. NetworkManager-only DNS routing is unsupported.
 
