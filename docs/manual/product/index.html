@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenEMS · Open-source endpoint management</title>
+  <meta name="description" content="Manage Windows web, application and USB policies from a self-hosted console. Explore the console and start a pilot.">
+  <link rel="icon" href="../brand/pulse.svg">
+  <link rel="stylesheet" href="product.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="../brand/pulse.svg" width="44" height="44" alt="">OpenEMS</a>
+    <nav aria-label="Resources"><a href="../">Documentation</a><a href="../pt-br/" lang="pt-BR">Português</a><a href="https://github.com/kenzofujimoto/openems">GitHub ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <div>
+          <h1>One policy.<br><span>Every device in view.</span></h1>
+          <p>Set rules for websites, apps and USB devices. See which endpoints applied them and which need attention.</p>
+          <div class="actions"><a href="../quickstart/">Get started ↗</a><a href="#console">Explore the console ↓</a></div>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <div class="signal"></div>
+          <img src="../brand/pulse.svg" width="116" height="116" alt="">
+        </div>
+      </div>
+    </section>
+    <div class="platforms">
+      <a href="../install-windows/"><b>Windows</b> v1.0.0 · Released</a>
+      <a href="../install-linux/"><b>Linux</b> Lab preview</a>
+      <a href="../install-macos/"><b>macOS</b> Lab preview</a>
+    </div>
+    <section id="console">
+      <h2>Follow a policy change</h2>
+      <div class="tour">
+        <div>
+          <h3>1. Choose a test group</h3>
+          <p>Start with a disposable machine. Check the device belongs to the intended <a href="../groups/">group</a>.</p>
+          <h3>2. Publish a rule</h3>
+          <p>Open <strong>Policies → Web filter</strong>. Add a test domain and review the changes before publishing.</p>
+          <h3>3. Verify the result</h3>
+          <p>Check the policy status on the device. Open the domain in a browser, then remove the test rule and verify access returns.</p>
+        </div>
+        <figure>
+          <a href="../images/en/overview.png"><img src="../images/en/overview.png" alt="OpenEMS dashboard showing policy coverage, daily blocks and recent events"></a>
+          <figcaption>Development console with simulated devices. Select the image to enlarge.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer><a href="../">Operator manual</a><a href="../automation/">Automation API</a><a href="https://github.com/kenzofujimoto/openems/releases">Releases ↗</a></footer>
+</body>
+</html>
