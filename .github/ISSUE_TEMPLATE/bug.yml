@@ -1,0 +1,27 @@
+name: Report a bug
+description: Report a bug for OpenEMS.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep credentials, customer data and private logs out of public issues.
+        [Report a security issue privately](https://github.com/kenzofujimoto/openems-server/security/advisories/new).
+  - type: textarea
+    id: field-1
+    attributes:
+      label: Versions and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: field-2
+    attributes:
+      label: Steps to reproduce in an isolated environment
+    validations:
+      required: true
+  - type: textarea
+    id: field-3
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
