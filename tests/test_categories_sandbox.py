@@ -59,7 +59,8 @@ def test_harness_serves_published_files_and_proves_offline_use():
     # The simulated backend records block log uploads; the allowed name must never be reported.
     assert "'/fct/api/public/v1/events/'" in text and 'events.log' in text
     assert "'store.steampowered.com'" in text and 'was reported as blocked' in text
-    assert 'Categoria: Jogos' in text
+    assert 'Categoria: Jogos' in text and 'Category: Games' in text
+    assert "Test-TlsPage 'steamcommunity.com'" in text
     # A freshly opened Sandbox may still be bringing its network up: retry before blaming the host.
     assert 'Wait-Until { Test-Upstream $name } 60' in text
     assert 'Assert-ProductionPackage ([string](Join-Path' in text

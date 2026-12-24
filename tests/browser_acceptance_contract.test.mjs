@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {classify, selectInitialContext} from '../deploy/browser_acceptance_contract.mjs';
+import * as contract from '../deploy/browser_acceptance_contract.mjs';
+const {classify, selectInitialContext} = contract;
 
 const allowed = {
   case: 'allowed_https', target_url: 'https://example.org/', url: 'https://example.org/',
@@ -36,6 +37,31 @@ for (const [name, changes] of Object.entries({
 })) {
   test(`allowed document rejects ${name}`, () => assert.equal(classify({...allowed, ...changes}).passed, false));
 }
+
+test('OpenEMS accepts direct and upgraded requests with a branded page and exact hostname', () => {
+  const current = {...blocked, title: 'Access blocked', text: 'OpenEMS\nAccess blocked\nexample.com\nOpenEMS'};
+  assert.equal(classify(current).passed, true);
+  assert.equal(classify({...current, case: 'blocked_http', target_url: 'http://example.com/'}).passed, true);
+  for (const change of [
+    {logo: false}, {title: 'Other'}, {text: current.text.replace('example.com', 'example.com.br')},
+    {text: current.text.replace('OpenEMS', 'RSM')}, {text: current.text.replace('Access blocked', 'Other')},
+    {text: current.text.slice(0, -7)}, {text: undefined}, {is_secure_context: false},
+  ]) {
+    assert.equal(classify({...current, ...change}).passed, false);
+  }
+});
+
+test('logo probe accepts only the matched current shield or the legacy embedded image', () => {
+  const document = nodes => ({querySelector: selector => nodes[selector] ?? null});
+  const modern = {'header > svg': {}, 'header > span': {textContent: 'OpenEMS'}};
+  const legacy = {'header > img[alt="RSM"][src^="data:image/png;base64,"]': {}};
+  assert.equal(contract.hasBlockLogo(document(modern), 'Access blocked'), true);
+  assert.equal(contract.hasBlockLogo(document(legacy), 'Acesso bloqueado'), true);
+  assert.equal(contract.hasBlockLogo(document(legacy), 'Access blocked'), false);
+  assert.equal(contract.hasBlockLogo(document(modern), 'Acesso bloqueado'), false);
+  assert.equal(contract.hasBlockLogo(document({'header > svg': {}}), 'Access blocked'), false);
+  assert.equal(contract.hasBlockLogo(document({'header > span': {textContent: 'OpenEMS'}}), 'Access blocked'), false);
+});
 
 test('blocked documents retain title, logo and domain checks', () => {
   assert.equal(classify(blocked).passed, true);
