@@ -56,11 +56,12 @@ describe("block page configuration", () => {
     const preview = within(screen.getByRole("region", { name: "Prévia da página de bloqueio" }));
     expect(preview.getByText("Access blocked")).toBeInTheDocument();
     expect(preview.getByText("example.com")).toBeInTheDocument();
-    expect(preview.getByText("Social media")).toBeInTheDocument();
+    expect(preview.getByText("Category: Social media")).toBeInTheDocument();
+    expect(screen.getByText("Escolher PNG")).toBeInTheDocument();
     await user.clear(name);
     await user.type(name, "Example Team");
     await user.click(screen.getByLabelText("Exibir categoria"));
-    expect(preview.queryByText("Social media")).toBeNull();
+    expect(preview.queryByText("Category: Social media")).toBeNull();
     expect(preview.getByText("Example Team")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
     const review = within(await screen.findByRole("dialog", { name: "Revisar publicação" }));
