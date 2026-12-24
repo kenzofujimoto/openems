@@ -1,0 +1,63 @@
+{% set lang = "en" if en else "pt-BR" %}
+{% set first = page == home %}
+{% macro tr(a,b) %}{{ a if en else b }}{% endmacro %}
+{% macro icon(path) -%}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ path }}"/></svg>{%- endmacro %}
+<!doctype html>
+<html lang="{{ lang }}" data-base="{{ base_url }}" data-home="{{ 'yes' if first else 'no' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | e }} · OpenEMS {{ tr('Docs','Docs') }}</title>
+<link rel="canonical" href="{{ page.canonical_url }}">
+<link rel="alternate" hreflang="{{ 'pt-BR' if en else 'en' }}" href="{{ alternate.canonical_url }}">
+<link rel="stylesheet" href="{{ 'stylesheets/manual.css'|url }}">
+<link rel="icon" href="{{ 'shield.svg'|url }}">
+<script src="{{ 'scripts/guide.js'|url }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">{{ tr('Skip to content','Pular para o conteúdo') }}</a>
+<header>
+  <div class="bar">
+    <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">{{ icon("M3 5h18M3 12h18M3 19h18") }}</button>
+    <a class="brand" href="{{ home.url|url }}"><img width="30" height="32" src="{{ 'shield.svg'|url }}" alt="">OpenEMS <span>Docs</span></a>
+    <button class="search" aria-label="{{ tr('Search documentation','Buscar na documentação') }}" aria-keyshortcuts="Control+k Meta+k">{{ icon('M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0') }}<span>{{ tr('Search documentation…','Buscar na documentação…') }}</span><kbd>Ctrl K</kbd></button>
+    <div class="actions">
+      <a class="lang" lang="{{ 'pt-BR' if en else 'en' }}" href="{{ alternate.url|url }}">{{ icon('M2 5h11M8 2v3M11 5C10 11 7 14 3 16M5 8c1 3 4 6 7 7M13 21l4.5-12L22 21M15 17h5') }}{{ tr('PT-BR','EN') }}</a>
+      <button class="theme" aria-label="{{ tr('Switch color theme','Alternar tema') }}">{{ icon("M21 13a9.2 9.2 0 0 1-10-10A9.2 9.2 0 1 0 21 13z") }}</button>
+      <a class="repo" href="{{ config.repo_url }}">GitHub {{ icon("M5 19 19 5M6 5h13v13") }}</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+  <nav id="nav" aria-label="{{ tr('Documentation','Documentação') }}">
+    <a class="release" href="{{ config.repo_url }}/releases/tag/v1.0.0"><span>{{ tr('Windows agent','Agente Windows') }}</span> <b>v1.0.0 ↗</b></a>
+    {% for group in edition.children %}
+    <section><h2>{{ group.title|e }}</h2>
+      {% for item in group.children %}<a {% if page == item %}aria-current="page"{% endif %} href="{{ item.url|url }}">{{ item.title|e }}</a>{% endfor %}
+    </section>
+    {% endfor %}
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">{{ tr('Documentation','Documentação') }} <span>/</span> {{ page.parent.title|e }}</div>
+    <article>{{ page.content }}</article>
+    <div class="pager">
+      {% if previous %}<a href="{{ previous.url|url }}">← {{ previous.title|e }}</a>{% endif %}
+      {% if following %}<a class="next" href="{{ following.url|url }}">{{ following.title|e }} →</a>{% endif %}
+    </div>
+    <footer><a href="{{ config.repo_url }}/edit/main/docs/manual/{{ page.file.src_uri }}">{{ tr('Edit this page','Editar esta página') }} ↗</a> · <a href="{{ config.repo_url }}/issues/new/choose">{{ tr('Report an issue','Relatar problema') }}</a></footer>
+  </main>
+  <aside>
+    <h2>{{ tr('On this page','Nesta página') }}</h2>
+    {% for h in page.toc %}{% for sub in h.children %}<a href="{{ sub.url }}">{{ sub.title|striptags|e }}</a>{% endfor %}{% endfor %}
+    <hr><h2>{{ tr('Source & versions','Código e versões') }}</h2>
+    <a href="{{ config.repo_url }}/tree/main">{{ tr('Current source','Código atual') }} ↗</a>
+    <a href="{{ config.repo_url }}/tree/v1.0.0">{{ tr('v1.0.0 reference','Referência v1.0.0') }} ↗</a>
+    <a href="{{ config.repo_url }}/discussions">{{ tr('Ask the community','Falar com a comunidade') }} ↗</a>
+  </aside>
+</div>
+<dialog id="search" aria-label="{{ tr('Search documentation','Buscar na documentação') }}">
+  <form method="dialog"><input autofocus type="search" aria-label="{{ tr('Search','Buscar') }}" placeholder="{{ tr('Find a task, setting or error…','Busque uma tarefa, configuração ou erro…') }}"><button>Esc</button></form>
+  <div class="matches" aria-live="polite"></div>
+</dialog>
+<dialog id="zoom" aria-label="{{ tr('Screenshot','Captura de tela') }}"><form method="dialog"><button>{{ tr('Close','Fechar') }} ×</button></form><img alt=""></dialog>
+</body></html>
