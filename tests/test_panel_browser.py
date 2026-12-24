@@ -68,6 +68,10 @@ def test_language_choice_survives_navigation_and_reload(page, server):
 def test_real_cookie_login_error_and_csrf_logout(page, server):
     _, origin, _, _ = server
     page.goto(origin + "/panel/")
+    language = page.get_by_role("combobox", name=re.compile(r"^(Language|Idioma)$"))
+    if language.input_value() == "pt-BR":
+        expect(page.get_by_role("heading", name="Entrar", exact=True)).to_be_visible()
+        language.select_option("en")
     expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
     page.get_by_label("Username", exact=True).fill("operator")
     page.get_by_label("Password", exact=True).fill("incorrect-password")
@@ -77,7 +81,9 @@ def test_real_cookie_login_error_and_csrf_logout(page, server):
     page.get_by_role("button", name="Sign in", exact=True).click()
     expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible()
     assert any(cookie["name"] == "openems_session" and cookie["httpOnly"] for cookie in page.context.cookies())
-    assert set(page.evaluate("Object.keys(localStorage)")) <= {"openems-theme"}, "credentials must not be stored in JavaScript storage"
+    keys = set(page.evaluate("Object.keys(localStorage)"))
+    assert keys <= {"openems-theme", "openems-locale"}, "credentials must not be stored in JavaScript storage"
+    assert page.evaluate("localStorage.getItem('openems-locale')") in (None, "en")
     page.get_by_role("button", name=re.compile("operator")).click()
     with page.expect_request("**/api/v1/auth/logout") as request:
         page.get_by_role("menuitem", name="Sign out").click()
