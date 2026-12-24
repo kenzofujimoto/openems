@@ -12,6 +12,42 @@ Pre-execution application control requires active fapolicyd and a rules.d config
 
 Root can stop/remove this user-mode agent. Windows MSI anti-tamper guarantees must not be inferred for Linux. Browser DoH policies, WFP and the Windows trusted HTTPS block-page CA are not Linux capabilities. Do not configure Windows-only flags for this package.
 
+## Read-only lifecycle checks
+
+Use a clean, disposable Debian 13 amd64 VM with systemd, active systemd-resolved, and only its normal `127.0.0.53` stub in `/etc/resolv.conf`. This exercise uses DNS filtering. USBGuard and fapolicyd are optional and need separate acceptance. Keep a tested VM snapshot, console access and a copy of the test package outside the VM.
+
+Run from the **source checkout** as an ordinary lab user with Python 3.11 or newer. The checker is a separate lab tool and is never installed with the agent. Run each command at the indicated stage, never as a single batch. Use `--recovery-confirmed` only after checking the external restore path. The flag records an operator decision. This tool cannot create, discover or test an external snapshot.
+
+1. Before installation, start from a clean machine without previous OpenEMS files or private directories.
+
+   ```sh
+   python3 -B -m deploy.lab_check linux --phase before-install --recovery-confirmed
+   ```
+
+   Save the JSON and its `baseline` value outside the guest. It is a fingerprint of platform, architecture, OS version and network file contents. Keep this evidence private. A digest cannot restore a machine.
+
+2. After the scenarios below and **before stopping the agent**, set `BASELINE` to the saved digest and supply the actual approved build version. This example assumes 1.1.0.
+
+   ```sh
+   python3 -B -m deploy.lab_check linux --phase before-removal --baseline "$BASELINE" --version 1.1.0 --recovery-confirmed
+   ```
+
+   The live phase checks digest format only because active policies can change network files. Confirm the digest belongs to this test and that the external recovery point still exists before proceeding.
+
+3. Only after successful removal, compare with the original baseline.
+
+   ```sh
+   python3 -B -m deploy.lab_check linux --phase after-removal --baseline "$BASELINE"
+   ```
+
+Before removal, the Debian package version and architecture, installed CLI version, active unit, DNS drop-in and Rust helper's resolved capability must match. Remove only the reviewed lab package using the normal package manager. Retain the private directories and journals. If cleanup fails, keep the binaries and journals available for investigation. Do not manually delete a conflicting rule or force a purge.
+
+After removal, check the agent unit and binaries are gone, the managed DNS drop-in is absent, systemd-resolved is active and the original hosts and resolver files match. Independently confirm DNS resolution and inspect any USBGuard or fapolicyd rules used by this test. A matching resolver file alone does not establish working network access.
+
+Exit 0 and `ready: true` cover only the checks for that stage. Any other result means stop, preserve evidence and investigate. Private directories must remain root-owned with mode 0700. The checker does not open enrollment files, establish policy ACK, prove private state integrity or grant acceptance. Record those observations separately. It never starts or stops a service, edits a file, runs the uninstaller or performs a restore.
+
+## Runtime acceptance
+
 Real acceptance requires a disposable Linux VM, not Windows Sandbox or an unprivileged build container:
 
 1. Install/configure, verify enrollment and actual policy ACK; reboot and verify systemd restart/cache.
