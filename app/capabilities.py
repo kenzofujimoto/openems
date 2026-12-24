@@ -8,10 +8,14 @@ from __future__ import annotations
 
 from typing import Any
 
+BLOCK_PAGE_TAG = "block-page:v1"
+
 
 def required_tags(body: Any) -> list[str]:
     tags = []
     if isinstance(body, dict):
+        if "block_page" in body:
+            tags.append(BLOCK_PAGE_TAG)
         usb = body.get("usb_control")
         apps = body.get("app_control")
         if isinstance(usb, dict) and (usb.get("rules") or usb.get("default_action", "allow") != "allow"):
@@ -54,5 +58,7 @@ def required_tags(body: Any) -> list[str]:
     return tags
 
 
-def missing_tags(body: Any, host_tags: list[str]) -> list[str]:
-    return [tag for tag in required_tags(body) if tag not in host_tags]
+def missing_tags(body: Any, host_tags: list[str], *, include_optional: bool = True) -> list[str]:
+    # Branding is advisory. Older agents must still receive and enforce web actions.
+    return [tag for tag in required_tags(body)
+            if tag not in host_tags and (include_optional or tag != BLOCK_PAGE_TAG)]

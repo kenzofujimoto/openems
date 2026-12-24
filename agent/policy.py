@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import bisect
 import hashlib
 import ipaddress
 import json
 import re
+import struct
+import zlib
+from collections.abc import Iterator
 from datetime import datetime
+from functools import lru_cache
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -534,6 +540,121 @@ def _validate_app_extensions(settings: dict[str, Any]) -> None:
         settings["network_blocked"] = list(dict.fromkeys(_absolute_application_path(path) for path in paths))
 
 
+_PAGE_TEXT_LIMITS = {"organization": 100, "title": 100, "message": 500, "contact": 160, "footer": 160}
+_PAGE_COLORS = ("primary_color", "secondary_color")
+_MAX_LOGO_BYTES = 48 * 1024
+_PNG_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
+_PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+# Starting pixel and stride in each pass of an interlaced PNG.
+_ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+          (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+
+
+def _png_chunks(data: bytes) -> Iterator[tuple[bytes, bytes]]:
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("invalid PNG signature")
+    pos = 8
+    while pos + 12 <= len(data):
+        size, kind = struct.unpack_from(">I4s", data, pos)
+        end = pos + 8 + size
+        if end + 4 > len(data) or not re.fullmatch(rb"[A-Za-z]{2}[A-Z][A-Za-z]", kind):
+            raise ValueError("invalid PNG chunk")
+        if zlib.crc32(data[pos+4:end]) != struct.unpack_from(">I", data, end)[0]:
+            raise ValueError("invalid PNG checksum")
+        if kind == b"IEND":
+            if size or end + 4 != len(data):
+                raise ValueError("invalid PNG end")
+            return
+        yield kind, data[pos+8:end]
+        pos = end + 4
+    raise ValueError("incomplete PNG")
+
+
+def _png_image(chunks: Iterator[tuple[bytes, bytes]], color: int, depth: int) -> bytes:
+    palette = finished = False
+    image = bytearray()
+    previous = b"IHDR"
+    for kind, payload in chunks:
+        if kind == b"PLTE":
+            entries, remainder = divmod(len(payload), 3)
+            maximum = 2**depth if color == 3 else 256
+            if palette or image or color in (0, 4) or remainder or not 1 <= entries <= maximum:
+                raise ValueError("invalid PNG palette")
+            palette = True
+        elif kind == b"IDAT":
+            if finished or (color == 3 and not palette):
+                raise ValueError("invalid PNG image order")
+            image.extend(payload)
+        elif kind[:1].isupper() or kind in (b"acTL", b"fcTL", b"fdAT"):
+            raise ValueError("unsupported PNG chunk")
+        if previous == b"IDAT" and kind != b"IDAT":
+            finished = True
+        previous = kind
+    return bytes(image)
+
+
+@lru_cache(maxsize=8)
+def _validate_png(encoded: str) -> None:
+    data = base64.b64decode(encoded, validate=True)
+    if len(data) > _MAX_LOGO_BYTES or base64.b64encode(data).decode("ascii") != encoded:
+        raise ValueError("invalid base64")
+    chunks = _png_chunks(data)
+    kind, header = next(chunks, (b"", b""))
+    if kind != b"IHDR" or len(header) != 13:
+        raise ValueError("invalid PNG header")
+    width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", header)
+    if not (1 <= width <= 1024 and 1 <= height <= 512):
+        raise ValueError("invalid PNG dimensions")
+    if depth not in _PNG_DEPTHS.get(color, ()) or compression or filtering or interlace > 1:
+        raise ValueError("unsupported PNG format")
+    image = _png_image(chunks, color, depth)
+    bits = depth * _PNG_CHANNELS[color]
+    rows: list[int] = []
+    for x, y, dx, dy in (_ADAM7 if interlace else ((0, 0, 1, 1),)):
+        pixels = len(range(x, width, dx))
+        if pixels:
+            rows.extend([1 + (pixels * bits + 7) // 8] * len(range(y, height, dy)))
+    # Never inflate more than the validated dimensions allow, even for tiny compressed inputs.
+    expected = sum(rows)
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(image, expected + 1)
+    if len(raw) != expected or not decoder.eof or decoder.unused_data:
+        raise ValueError("invalid PNG image data")
+    offset = 0
+    for row in rows:
+        if raw[offset] > 4:
+            raise ValueError("invalid PNG filter")
+        offset += row
+
+
+def validate_block_page(page: object) -> None:
+    if not isinstance(page, dict) or set(page) - {*_PAGE_TEXT_LIMITS, *_PAGE_COLORS, "logo_png", "show_category"}:
+        raise ValueError("block_page must be an object with supported fields")
+    for field, limit in _PAGE_TEXT_LIMITS.items():
+        value = page.get(field, "")
+        if not isinstance(value, str) or len(value) > limit:
+            raise ValueError(f"block_page.{field} must be text of at most {limit} characters")
+        if field not in ("contact", "footer") and not value.strip():
+            raise ValueError(f"block_page.{field} is required")
+        checked = value.replace("\n", "") if field == "message" else value
+        if re.search(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]", checked):
+            raise ValueError(f"block_page.{field} contains invalid characters")
+    for field in _PAGE_COLORS:
+        value = page.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+            raise ValueError(f"block_page.{field} must be a #RRGGBB color")
+    if not isinstance(page.get("show_category"), bool):
+        raise ValueError("block_page.show_category must be a boolean")
+    logo = page.get("logo_png", "")
+    if not isinstance(logo, str) or len(logo) > _MAX_LOGO_BYTES * 4 // 3:
+        raise ValueError("block_page.logo_png must be a base64 PNG of at most 48 KiB")
+    if logo:
+        try:
+            _validate_png(logo)
+        except (ValueError, binascii.Error, zlib.error) as exc:
+            raise ValueError("block_page.logo_png must be a static PNG up to 1024x512") from exc
+
+
 def validate_policy(body: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(body, dict):
         raise ValueError("policy body must be an object")
@@ -567,4 +688,6 @@ def validate_policy(body: dict[str, Any]) -> dict[str, Any]:
         _validate_app_extensions(normalized["app_control"])
     if "usb_control" in normalized:
         _validate_usb(normalized["usb_control"])
+    if "block_page" in normalized:
+        validate_block_page(normalized["block_page"])
     return normalized
