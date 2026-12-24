@@ -245,3 +245,44 @@ def test_viewer_has_no_policy_writes_and_mobile_navigation_retains_theme(page, s
     navigation.get_by_role("link", name="Auditoria", exact=True).click()
     expect(page.get_by_role("heading", name="Auditoria", exact=True)).to_be_visible()
     expect(page.get_by_role("dialog")).not_to_be_visible()
+
+
+def test_group_block_page_preview_publication_and_restore(page, server):
+    _, origin, client, _ = server
+    page.set_default_timeout(7000)
+    login(page, origin, path="/panel/settings")
+    preview = page.get_by_role("region", name="Prévia da página de bloqueio")
+    expect(preview.get_by_text("Access blocked")).to_be_visible()
+    page.get_by_role("button", name="Usar modelo RSM").click()
+    image = preview.get_by_role("img", name="RSM Brasil")
+    expect(image).to_be_visible()
+    expect(image).to_have_js_property("complete", True)
+    assert image.evaluate("node => node.naturalWidth") > 0
+    page.get_by_label("Título", exact=True).fill("<strong>Restricted</strong>")
+    expect(preview.get_by_text("<strong>Restricted</strong>")).to_be_visible()
+    assert preview.locator("strong").count() == 0
+    page.get_by_label("Exibir categoria", exact=True).uncheck()
+    expect(preview.get_by_text("Social media")).to_have_count(0)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("combobox", name="Idioma", exact=True).select_option("en")
+    expect(page.get_by_label("Organization", exact=True)).to_have_value("RSM Brasil")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("button", name="Publish policy").click()
+    dialog = page.get_by_role("dialog", name="Review publication")
+    expect(dialog).to_contain_text("Default")
+    expect(dialog).to_contain_text("1.0.0")
+    dialog.get_by_role("button", name="Confirm publication").click()
+    expect(page.get_by_text("Profile Default v2", exact=False)).to_be_visible()
+    saved = client.get("/api/v1/profiles").json()[0]
+    assert saved["body"]["block_page"]["title"] == "<strong>Restricted</strong>"
+    assert saved["body"]["block_page"]["show_category"] is False
+    assert saved["body"]["block_page"]["logo_png"].startswith("iVBORw")
+    assert saved["body"]["web_filter"]["blocked"] == ["old.example"]
+    assert saved["body"]["app_control"]["blocked"] == ["legacy.exe"]
+    page.reload()
+    expect(page.get_by_label("Organization", exact=True)).to_have_value("RSM Brasil")
+    page.get_by_role("button", name="Restore OpenEMS defaults").click()
+    page.get_by_role("button", name="Publish policy").click()
+    page.get_by_role("button", name="Confirm publication").click()
+    expect(page.get_by_text("Profile Default v3", exact=False)).to_be_visible()
+    assert "block_page" not in client.get("/api/v1/profiles").json()[0]["body"]
