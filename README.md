@@ -24,7 +24,7 @@ Run the demo with Node.js 24 and npm. It uses synthetic data and a simulated adm
 
 ```sh
 git clone https://github.com/kenzofujimoto/openems.git
-cd openems-server/web
+cd openems/web
 npm ci
 npm run dev:mock
 ```
