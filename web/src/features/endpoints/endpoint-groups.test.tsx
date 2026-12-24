@@ -39,12 +39,15 @@ describe("endpoint group assignment", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Mover selecionados para o grupo" }), "BPO");
     await user.click(screen.getByRole("button", { name: "Mover selecionados" }));
     await waitFor(() => expect(rules).toEqual([move("NB-FINANCEIRO-01", "BPO"), move("NB-AUDITORIA-07", "BPO")]));
-    expect(await screen.findByRole("status")).toHaveTextContent("2 máquinas movidas para BPO");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2 máquinas movidas para BPO"));
   });
 
-  it("picks the rule target group from a list in Groups and rules", async () => {
+  it("offers only published groups as targets when creating an automatic rule", async () => {
     backend();
+    const user = userEvent.setup();
     renderApp("/groups");
+    await user.click(await screen.findByRole("button", { name: "Regras automáticas" }));
+    await user.click(await screen.findByRole("button", { name: "Nova regra" }));
     const target = await screen.findByRole("combobox", { name: "Grupo de destino" });
     await within(target).findByRole("option", { name: "TI" });
     expect(within(target).getAllByRole("option").filter((option) => !(option as HTMLOptionElement).disabled).map((option) => option.textContent)).toEqual(["BPO", "Default", "TI"]);

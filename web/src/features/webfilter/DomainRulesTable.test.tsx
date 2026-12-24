@@ -14,8 +14,10 @@ afterEach(() => {vi.restoreAllMocks();});
 it("deletes a row, shows empty state and opens a keyboard accessible editor", async () => {
   const user=userEvent.setup(); render(<Table />);
   await user.click(screen.getByRole("button",{name:"Excluir example.net"}));
+  expect(screen.getByRole("dialog")).toHaveTextContent("example.net");
+  await user.click(screen.getByRole("button",{name:"Remover do rascunho"}));
   expect(screen.getByText(/Nenhuma regra/)).toBeInTheDocument();
-  const add=screen.getByRole("button",{name:"Adicionar domínio"}); add.focus();
+  const add=screen.getByRole("button",{name:"Regra avançada"}); add.focus();
   await user.keyboard("{Enter}");
   expect(screen.getByLabelText("Domínio")).toHaveFocus();
   await user.keyboard("{Escape}");
@@ -25,7 +27,7 @@ it("deletes a row, shows empty state and opens a keyboard accessible editor", as
 
 it("prevents duplicate edits and cancels without changing the table", async () => {
   const user=userEvent.setup(); render(<Table />);
-  await user.click(screen.getByRole("button",{name:"Adicionar domínio"}));
+  await user.click(screen.getByRole("button",{name:"Regra avançada"}));
   await user.type(screen.getByLabelText("Domínio"),"example.net");
   await user.click(screen.getByRole("button",{name:"Salvar domínio"}));
   expect(screen.getByRole("alert")).toHaveTextContent(/já existe/i);
@@ -85,4 +87,17 @@ it("lets viewers inspect rows without mutation or import controls", () => {
   expect(screen.getByText("example.net")).toBeInTheDocument();
   expect(screen.queryByRole("button",{name:/Adicionar|Editar|Excluir|Mover/})).not.toBeInTheDocument();
   expect(screen.queryByLabelText("Importar CSV")).not.toBeInTheDocument();
+});
+
+it("rejects duplicate simple blocks and lets users cancel removal", async () => {
+  const user = userEvent.setup();
+  render(<Table />);
+  await user.click(screen.getByRole("button", { name: "Bloquear site" }));
+  await user.type(screen.getByLabelText("Domínio"), "www.example.net");
+  await user.click(screen.getByRole("button", { name: "Adicionar ao rascunho" }));
+  expect(screen.getByRole("alert")).toHaveTextContent(/já existe/i);
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "Excluir example.net" }));
+  await user.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(screen.getByText("example.net").closest("tr")).toBeInTheDocument();
 });

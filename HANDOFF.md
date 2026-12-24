@@ -1,6 +1,31 @@
 # Handoff — roadmap v2
 
-## Retomada — 23/12/2026
+## Retomada — console, manual e piloto de 23/12/2026
+
+O [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37) é um rascunho em `feature/ems-console`. A versão oficial continua em 1.0.0. Conferir os checks antes da revisão. O [guia publicado](https://kenzofujimoto.github.io/openems-server/) tem 11 páginas e oito capturas com dados simulados. A primeira publicação veio de `gh-pages` em `215f181`. A fonte do Pages agora é GitHub Actions. Após integração, o workflow publicará o manual a partir da main.
+
+- O [painel local](http://localhost:8013/panel/endpoints) usa `openems-server-server:console-587a704`. Recarregar a aba para buscar os arquivos novos e entrar novamente se a sessão expirou. Conferimos a saúde do serviço, os 11 arquivos web e os três módulos atualizados no servidor. PostgreSQL, Redis, cadastro e MSI foram preservados.
+- [Evidências](validation/console-web-pilot-2026-12-23.json). No notebook em modo hosts, o grupo Default tinha uma máquina. A política passou de 6 para 7 com YouTube bloqueado e voltou ao conteúdo original na versão 8, confirmada pelo agente. Chrome e Firefox voltaram a abrir a página inicial. Não houve ensaio de reprodução nesta rodada.
+- O servidor recebeu 27 listas UT1. A cópia anterior está em `.venv/console-pilot-dec23/prior/`. Três listas foram testadas no Windows Sandbox com DNS e servidor isolado. As 11 verificações passaram, incluindo remoção MSI com código 0. O Sandbox foi encerrado. Para testar DNS no notebook, planejar antes a reversão.
+- Passaram 221 testes web e 1.456 testes Python, com 607 testes específicos de Windows excluídos localmente. Também passaram lint, build e MkDocs estrito. A [CLI para chamados](docs/automation.md) simula bloqueios simples e exige aprovação para aplicar. Nenhum modelo ou sistema de chamados foi conectado.
+- Antes de retornar ao servidor anterior, conferir se existem regras de hostname com `starts_with`. Converter ou remover essas regras após revisar o alcance. Para restaurar a prévia anterior, usar a imagem `openems-server-server:console-6bf9671` no lugar da imagem estável indicada abaixo e recriar apenas o serviço `server`.
+
+## Histórico — primeira prévia do console após a 1.0.0
+
+A branch `feature/ems-console` contém a reformulação do painel. O piloto local usa o pacote web de `6bf9671` sobre a imagem estável da 1.0.0. O agente, o cadastro, o PostgreSQL e o Redis foram preservados. O grupo Default permaneceu na versão 6 com dois bloqueios e confirmação do agente. Nenhuma regra foi publicada durante a atualização do painel. Não reinstalar o MSI.
+
+Em [Filtro web](http://localhost:8013/panel/policies/web), usar **Bloquear site** para um domínio simples. O painel preserva as listas compatíveis com o modo hosts, verifica os recursos declarados e pede revisão antes do envio. Se os membros mudarem, é necessário revisar outra vez. A verificação de compatibilidade ocorre no painel. Outros clientes da API ainda recebem avisos do servidor após publicar. O catálogo pode gerar regras a partir do inventário, por isso o painel verifica os recursos de execução e rede conforme as ações escolhidas.
+
+O build, o ESLint e 200 testes web passaram, com 95,5% de linhas cobertas. A suíte de integração usou PostgreSQL e Redis descartáveis e passou em 1.404 testes, incluindo seis no Chromium. O filtro de integração excluiu os 607 testes exclusivos do Windows. Os 11 arquivos servidos localmente conferiram com o build. Para voltar à imagem estável neste laboratório, usar a raiz do repositório e a configuração existente do Compose.
+
+```powershell
+docker image tag openems-server-server:1.0.0-e05725d4 openems-server-server:latest
+docker compose -p openems-server -f docker-compose.yml up -d --no-deps --no-build --pull never --force-recreate --wait server
+```
+
+A próxima etapa é a avaliação do operador no Chrome. A versão oficial 1.0.0 continua independente desta branch. As notas abaixo registram os estados anteriores do piloto.
+
+## Histórico do piloto — 23/12/2026
 
 **[Piloto físico concluído](validation/windows-v1-rc2-pilot-2026-12-23.json).** [Atualização](validation/windows-v1-rc2-pilot-before-reboot-2026-12-23.json) e [reinício](validation/windows-v1-rc2-pilot-reboot-2026-12-23.json) confirmados. O primeiro UAC do ciclo expirou antes da execução. A nova tentativa concluiu a remoção e a reinstalação com MSI 0. O notebook permanece no RC2 com os mesmos dois bloqueios, autoridade renovada, política v3 confirmada e inventário recebido. Não repetir o MSI. Consulte a [matriz](ACCEPTANCE.md) para a observação transitória do hosts.
 

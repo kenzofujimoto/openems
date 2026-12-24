@@ -21,12 +21,19 @@ def _attr(endpoint: Endpoint, field: str) -> str:
 
 
 def match_condition(endpoint: Endpoint, condition: Condition) -> bool:
+    op, value = condition.op, condition.value
+    if op == "starts_with":
+        return (
+            condition.field == "hostname"
+            and isinstance(value, str)
+            and bool(value.strip())
+            and endpoint.hostname.lower().startswith(value.lower())
+        )
     if condition.field == "host_tag":
         # has_tag: the tag value must be present on the endpoint
         return condition.value in endpoint.host_tags
 
     actual = _attr(endpoint, condition.field)
-    op, value = condition.op, condition.value
     if op == "equals":
         return actual == value
     if op == "contains":

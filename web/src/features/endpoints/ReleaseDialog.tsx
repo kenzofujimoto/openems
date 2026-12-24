@@ -31,8 +31,8 @@ export function ReleaseDialog({ groups }: { groups: string[] }) {
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-rsm-navy/30" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-xl outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-rsm-navy/40" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-card border border-line bg-surface p-4 shadow-xl outline-none">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-lg font-medium text-ink">Liberar desinstalação</Dialog.Title>
@@ -69,7 +69,7 @@ export function ReleaseDialog({ groups }: { groups: string[] }) {
                 As máquinas de <strong>{scopeLabel(scope)}</strong> poderão ser removidas sem código até a liberação ser
                 revogada.
               </p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" variant="primary" onClick={release} disabled={setRelease.isPending}>Confirmar liberação</Button>
                 <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>Cancelar</Button>
               </div>

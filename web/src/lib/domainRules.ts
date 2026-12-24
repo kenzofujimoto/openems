@@ -51,6 +51,36 @@ export function migrateDomainRules(settings: Record<string, unknown>): DomainRow
   return normalizeDomainRows(rows);
 }
 
+/** Hosts can apply legacy lists. Never silently change first-match precedence to allow-first. */
+export function withDomainRules(settings: Record<string, unknown>, rows: DomainRow[]): Record<string, unknown> {
+  const normalized = normalizeDomainRows(rows);
+  const next = { ...settings };
+  const allowed: string[] = [];
+  const blocked: string[] = [];
+  const legacyPatterns = new Set([
+    ...(Array.isArray(settings.allowed) ? settings.allowed : []),
+    ...(Array.isArray(settings.blocked) ? settings.blocked : []),
+  ]);
+  let ordered = Array.isArray(settings.domain_rules) && settings.domain_rules.length > 0;
+  for (const row of normalized) {
+    const pattern = row.type === "wildcard" ? `*.${row.domain}` : row.domain;
+    if (row.action === "monitor" || (row.action === "allow" && blocked.length > 0)
+      || (row.type === "wildcard" && !legacyPatterns.has(pattern))) {
+      ordered = true;
+      break;
+    }
+    if (row.action === "allow") allowed.push(pattern);
+    else blocked.push(pattern);
+  }
+  if (ordered) {
+    delete next.allowed;
+    delete next.blocked;
+    return { ...next, domain_rules: normalized };
+  }
+  delete next.domain_rules;
+  return { ...next, allowed, blocked };
+}
+
 interface CsvRecord { fields: string[]; line: number }
 
 function parseCsv(text: string): CsvRecord[] {

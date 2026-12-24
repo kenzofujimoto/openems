@@ -21,10 +21,11 @@ function backend() {
 
 describe("policy editors", () => {
   it("warns when category publication is stale", async () => {
+    const user = userEvent.setup();
     backend();
     server.use(http.get("*/api/v1/categories", () => HttpResponse.json({ version: "2026-10-20T00:00:00Z", attribution: "UT1", categories: [], health: { status: "stale" } })));
     renderApp("/policies/web");
-    await screen.findByRole("table", { name: "Regras de domínio" });
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     expect(await screen.findByRole("note")).toHaveTextContent(/listas de categorias estão desatualizadas/i);
   });
 
@@ -38,9 +39,12 @@ describe("policy editors", () => {
     await user.clear(domain); await user.type(domain, "games.example");
     await user.selectOptions(within(dialog).getByLabelText("Tipo"), "wildcard");
     await user.click(within(dialog).getByRole("button", { name: "Salvar domínio" }));
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     await user.click(screen.getByRole("radio", { name: "Bloquear Jogos" }));
+    await user.click(await screen.findByRole("tab", { name: "SafeSearch" }));
     await user.click(screen.getByRole("checkbox", { name: "Google" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     expect(await screen.findByRole("status")).toHaveTextContent("v5");
     expect(writes).toEqual([{ body: { ...body, web_filter: { domain_rules: [{ domain:"safe.example", type:"simple", action:"allow" }, { domain:"games.example", type:"wildcard", action:"block" }], category_actions: { games: "block" }, safe_search: { engines: ["google"], youtube: "strict" } } }, match: profile.digest, csrf: "mock-csrf-token" }]);
   });
@@ -50,10 +54,12 @@ describe("policy editors", () => {
     server.use(http.get("*/api/v1/profiles", () => HttpResponse.json([{ ...profile, body: { ...body, web_filter: { ...body.web_filter, blocked_categories: ["games"] } } }])));
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     expect(await screen.findByRole("radio", { name: "Bloquear Jogos" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Permitir Conteúdo adulto" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Monitorar Jogos" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toMatchObject({ web_filter: { category_actions: { games: "monitor" } }, app_control: body.app_control });
     expect((writes[0]?.body as typeof body).web_filter).not.toHaveProperty("blocked_categories");
@@ -63,16 +69,19 @@ describe("policy editors", () => {
     const writes = backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     const global = await screen.findByRole("checkbox", { name: "Monitorar todos os domínios observados pelo DNS" });
     expect(global).not.toBeChecked();
     expect(screen.getByText(/não representa todas as páginas visitadas/i)).toBeInTheDocument();
     await user.click(global);
     expect(screen.getByRole("radio", { name: "Monitorar Jogos" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Permitir Jogos" }));
+    await user.click(await screen.findByRole("tab", { name: "Horários" }));
     await user.click(screen.getByRole("button", { name: "Adicionar horário" }));
     expect(screen.getByRole("radio", { name: "Monitorar Conteúdo adulto no horário 1" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Monitorar Jogos no horário 1" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toMatchObject({ web_filter: { monitor_all: true, category_actions: { games: "allow" }, scheduled: [{ category_actions: { games: "monitor" } }] } });
   });
@@ -81,6 +90,7 @@ describe("policy editors", () => {
     backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("tab", { name: "Categorias" }));
     const allow = await screen.findByRole("radio", { name: "Permitir Jogos" });
     allow.focus();
     await user.keyboard("{ArrowRight}");
@@ -93,9 +103,11 @@ describe("policy editors", () => {
     const writes = backend();
     const user = userEvent.setup();
     renderApp("/policies/web");
+    await user.click(await screen.findByRole("tab", { name: "Horários" }));
     await user.click(await screen.findByRole("button", { name: "Adicionar horário" }));
     await user.click(screen.getByLabelText("Domínios no horário 1")); await user.paste("scheduled.example");
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toMatchObject({ web_filter: { timezone: "America/Sao_Paulo", scheduled: [{ days: ["mon", "tue", "wed", "thu", "fri"], from: "08:00", to: "18:00", blocked: ["scheduled.example"] }] } });
   });
@@ -115,6 +127,7 @@ describe("policy editors", () => {
     await user.click(within(dialog).getByRole("button", { name: "Salvar domínio" }));
     server.use(http.post("*/api/v1/profiles/:vdom", () => HttpResponse.json({ detail: "changed" }, { status: 412 })));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("alterada por outro administrador");
     expect(screen.getByRole("button", { name: "Recarregar política" })).toBeInTheDocument();
   });
@@ -124,8 +137,10 @@ describe("policy editors", () => {
     server.use(http.get("*/api/v1/endpoints/inventory", () => HttpResponse.json({ devid: "RSM-SP-001", collected_at: "2026-10-25T10:00:00Z", applications: [{ name: "Test App", path: "C:\\Tools\\test.exe", sha256: "c".repeat(64), publisher: "Trusted Publisher", version: "1", running: true }], usb_devices: [] })));
     const user = userEvent.setup();
     renderApp("/policies/apps");
+    await user.click(await screen.findByRole("tab", { name: "Inventário" }));
     await user.click(await screen.findByRole("button", { name: "Bloquear hash de Test App" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toMatchObject({ web_filter: body.web_filter, usb_control: body.usb_control, app_control: { blocked: ["old.exe"], execution_rules: [{ kind: "hash", value: "c".repeat(64), sample_path: "C:\\Tools\\test.exe" }] } });
   });
@@ -138,6 +153,7 @@ describe("policy editors", () => {
     await user.selectOptions(await screen.findByLabelText("Ação padrão para armazenamento"), "block");
     await user.click(await screen.findByRole("button", { name: "Permitir Test Drive" }));
     await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]?.body).toMatchObject({ web_filter: body.web_filter, app_control: body.app_control, usb_control: { default_action: "block", rules: [{ action: "allow", vid: "0781", pid: "5581", serial: "SN123" }] } });
   });
@@ -147,9 +163,21 @@ describe("policy editors", () => {
     server.use(http.get("*/api/v1/auth/session", () => HttpResponse.json({ username: "reader", role: "viewer", csrf_token: "reader" })));
     renderApp("/policies/web");
     expect(await screen.findByRole("table", { name: "Regras de domínio" })).toHaveTextContent("old.example");
-    expect(screen.queryByRole("button", { name: "Adicionar domínio" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Regra avançada" })).toBeNull();
     expect(screen.queryByLabelText("Importar CSV")).toBeNull();
     expect(screen.queryByRole("button", { name: "Publicar política" })).toBeNull();
+    expect(screen.getByLabelText("Buscar domínio")).toBeEnabled();
+    const user = userEvent.setup();
+    const tab = screen.getByRole("tab", { name: "Domínios", selected: true });
+    tab.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Categorias", selected: true })).toHaveFocus();
+    expect(await screen.findByRole("radio", { name: "Bloquear Jogos" })).toBeDisabled();
+    await user.keyboard("{End}");
+    expect(screen.getByRole("tab", { name: "Horários", selected: true })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Adicionar horário" })).toBeDisabled();
+    await user.keyboard("{Home}");
+    expect(tab).toHaveFocus();
   });
 
   it("shows publication capability warnings without claiming that endpoints applied the profile", async () => {
@@ -157,7 +185,10 @@ describe("policy editors", () => {
     server.use(http.post("*/api/v1/profiles/:vdom", () => HttpResponse.json({ vdom: "Default", version: 5, digest: "b".repeat(64), warnings: [{ devid: "legacy-pc", missing: ["web-filter:dns"] }] })));
     const user = userEvent.setup();
     renderApp("/policies/web");
-    await user.click(await screen.findByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("tab", { name: "SafeSearch" }));
+    await user.click(screen.getByRole("checkbox", { name: "Google" }));
+    await user.click(screen.getByRole("button", { name: "Publicar política" }));
+    await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
     expect(await screen.findByText(/legacy-pc/)).toHaveTextContent("web-filter:dns");
     expect(screen.getByRole("status")).toHaveTextContent("aguardando confirmação");
   });
@@ -175,10 +206,49 @@ describe("policy editors", () => {
     );
     const user = userEvent.setup();
     renderApp(`/policies/${section}`);
+    if (section === "apps") await user.click(await screen.findByRole("tab", { name: "Inventário" }));
     const selection = await screen.findByLabelText("Endpoint do inventário");
     expect(selection).toBeEnabled();
     await user.selectOptions(selection, "RSM-SP-002");
     await waitFor(() => expect(inspected).toContain("RSM-SP-002"));
     expect(screen.queryByRole("button", { name: "Publicar política" })).toBeNull();
   });
+});
+
+it("keeps simple blocks compatible with hosts and leaves untouched legacy options intact", async () => {
+  const writes = backend();
+  const user = userEvent.setup();
+  const settings = {
+    ...body.web_filter,
+    blocked_categories: ["games"],
+    timezone: "America/Sao_Paulo",
+    scheduled: [{ days: ["mon"], from: "09:00", to: "17:00", blocked_categories: ["games"] }],
+  };
+  server.use(http.get("*/api/v1/profiles", () => HttpResponse.json([{ ...profile, body: { ...body, web_filter: settings } }])));
+  renderApp("/policies/web");
+  await user.click(await screen.findByRole("button", { name: "Bloquear site" }));
+  const dialog = screen.getByRole("dialog", { name: "Bloquear site" });
+  await user.type(within(dialog).getByLabelText("Domínio"), "www.NEW.example");
+  await user.click(within(dialog).getByRole("button", { name: "Adicionar ao rascunho" }));
+  await user.click(screen.getByRole("tab", { name: "Categorias" }));
+  await user.click(screen.getByRole("tab", { name: "Domínios" }));
+  expect(screen.getByRole("row", { name: /new.example/ })).toHaveTextContent("Rascunho");
+  await user.click(screen.getByRole("button", { name: "Publicar política" }));
+  expect(writes).toEqual([]);
+  await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0]?.body).toEqual({ ...body, web_filter: { ...settings, blocked: ["old.example", "new.example"] } });
+});
+
+it("does not review or publish invalid schedules", async () => {
+  const writes = backend();
+  const user = userEvent.setup();
+  renderApp("/policies/web");
+  await user.click(await screen.findByRole("tab", { name: "Horários" }));
+  await user.click(screen.getByRole("button", { name: "Adicionar horário" }));
+  await user.clear(screen.getByLabelText("Fuso horário"));
+  await user.click(screen.getByRole("button", { name: "Publicar política" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("fuso horário");
+  expect(screen.queryByRole("button", { name: "Confirmar publicação" })).toBeNull();
+  expect(writes).toEqual([]);
 });

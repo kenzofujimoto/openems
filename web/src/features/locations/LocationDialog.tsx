@@ -7,14 +7,14 @@ import { ApiError } from "@/lib/api";
 import { useDeleteNetworkLocation, useSaveNetworkLocation } from "@/lib/queries";
 import type { NetworkLocation } from "@/lib/schemas";
 
-export const FIELD_CLASS = "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-rsm-blue disabled:bg-canvas";
+export const FIELD_CLASS = "min-h-[34px] w-full min-w-0 rounded-sm border border-control bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-rsm-blue disabled:bg-canvas";
 
 function Modal({ title, description, children, onClose }: { title: string; description: string; children: ReactNode; onClose: () => void }) {
   return (
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-rsm-navy/30" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-xl outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-rsm-navy/50" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-line bg-surface p-4 shadow-xl outline-none">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-lg font-medium text-ink">{title}</Dialog.Title>
@@ -71,15 +71,15 @@ export function LocationDialog({ location, onClose }: { location: NetworkLocatio
   }
 
   return (
-    <Modal title={location ? "Editar local de rede" : "Novo local de rede"} description="O local casa pelo IP público ou por dois tipos de sinais locais. Na dúvida, o agente mantém a política de fora." onClose={onClose}>
+    <Modal title={location ? "Editar local de rede" : "Novo local de rede"} description="O agente reconhece o local pelo IP público ou por dois tipos de sinais locais. Na dúvida, o agente mantém a política de fora." onClose={onClose}>
       <form onSubmit={submit} className="mt-5 space-y-4">
-        <fieldset disabled={save.isPending} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={save.isPending} className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm text-ink-soft">Identificador<input className={`mt-1 ${FIELD_CLASS}`} value={id} onChange={(event) => setId(event.target.value)} disabled={location !== null} autoComplete="off" /></label>
           <label className="text-sm text-ink-soft">Nome<input className={`mt-1 ${FIELD_CLASS}`} value={name} onChange={(event) => setName(event.target.value)} maxLength={128} /></label>
-          <label className="text-sm text-ink-soft">Faixas de IP local (CIDR)<textarea className={`mt-1 ${FIELD_CLASS}`} value={cidrs} onChange={(event) => setCidrs(event.target.value)} placeholder="192.168.1.0/24" rows={3} /></label>
-          <label className="text-sm text-ink-soft">MACs dos gateways<textarea className={`mt-1 ${FIELD_CLASS}`} value={gateways} onChange={(event) => setGateways(event.target.value)} placeholder="00:11:22:33:44:55" rows={3} /></label>
-          <label className="text-sm text-ink-soft">Sufixos DNS<textarea className={`mt-1 ${FIELD_CLASS}`} value={suffixes} onChange={(event) => setSuffixes(event.target.value)} placeholder="corp.example" rows={3} /></label>
-          <label className="text-sm text-ink-soft">Faixas de IP público (CIDR)<textarea className={`mt-1 ${FIELD_CLASS}`} value={publicCidrs} onChange={(event) => setPublicCidrs(event.target.value)} placeholder="203.0.113.10/32" rows={3} /></label>
+          <label className="text-sm text-ink-soft">Faixas de IP local (CIDR)<textarea className={`mt-1 ${FIELD_CLASS}`} value={cidrs} onChange={(event) => setCidrs(event.target.value)} placeholder="192.168.1.0/24" rows={2} /></label>
+          <label className="text-sm text-ink-soft">MACs dos gateways<textarea className={`mt-1 ${FIELD_CLASS}`} value={gateways} onChange={(event) => setGateways(event.target.value)} placeholder="00:11:22:33:44:55" rows={2} /></label>
+          <label className="text-sm text-ink-soft">Sufixos DNS<textarea className={`mt-1 ${FIELD_CLASS}`} value={suffixes} onChange={(event) => setSuffixes(event.target.value)} placeholder="corp.example" rows={2} /></label>
+          <label className="text-sm text-ink-soft">Faixas de IP público (CIDR)<textarea className={`mt-1 ${FIELD_CLASS}`} value={publicCidrs} onChange={(event) => setPublicCidrs(event.target.value)} placeholder="203.0.113.10/32" rows={2} /></label>
           <p className="text-xs text-ink-muted sm:col-span-2">Um valor por linha ou separado por vírgula. Prefira o IP público de saída ou o certificado de um host interno: sinais locais podem ser imitados. VPN de túnel completo usa o IP público da VPN.</p>
           <label className="text-sm text-ink-soft">Host interno (TLS)<input className={`mt-1 ${FIELD_CLASS}`} value={host} onChange={(event) => setHost(event.target.value)} placeholder="intranet.corp.example" /></label>
           <label className="text-sm text-ink-soft">Porta TLS<input className={`mt-1 ${FIELD_CLASS}`} type="number" min="1" max="65535" value={port} onChange={(event) => setPort(event.target.value)} /></label>
@@ -95,7 +95,7 @@ export function LocationDialog({ location, onClose }: { location: NetworkLocatio
 export function DeleteLocationDialog({ location, onClose }: { location: NetworkLocation; onClose: () => void }) {
   const remove = useDeleteNetworkLocation();
   return (
-    <Modal title="Excluir local de rede" description={`Excluir ${location.name} remove também seus mapeamentos. No próximo ciclo, máquinas nesse local voltam à política de fora se nenhum outro local casar.`} onClose={onClose}>
+    <Modal title="Excluir local de rede" description={`Excluir ${location.name} remove também seus mapeamentos. No próximo ciclo, máquinas nesse local voltam à política de fora se nenhum outro local for reconhecido.`} onClose={onClose}>
       {remove.isError ? <p role="alert" className="mt-4 text-sm text-danger">Não foi possível excluir o local. Tente de novo.</p> : null}
       <div className="mt-5 flex justify-end gap-2"><Button onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={remove.isPending} onClick={() => remove.mutate(location.id, { onSuccess: onClose })}>{remove.isPending ? "Excluindo…" : "Confirmar exclusão"}</Button></div>
     </Modal>

@@ -2,6 +2,12 @@
 
 [Início rápido](../README.md) · [Contribuição](../CONTRIBUTING.md) · [Política de segurança](../SECURITY.md)
 
+## Manual do administrador
+
+O [manual ilustrado](https://kenzofujimoto.github.io/openems-server/) reúne os procedimentos para a prévia do painel e o agente Windows 1.0.0. Comece por [grupos e dispositivos](manual/grupos.md). Acompanhe os testes de [bloqueio do YouTube](manual/youtube.md) e [categorias com exceção](manual/categorias.md). Para integrar chamados, consulte o [contrato de automação com aprovação](automation.md).
+
+O conteúdo público fica em [manual/](manual/index.md). Em um ambiente virtual, execute `python -m pip install -r requirements-docs.txt` e `python -m mkdocs serve` na raiz do repositório. Verifique a navegação em `http://127.0.0.1:8000/openems-server/`. O workflow [Administration guide](../.github/workflows/manual.yml) valida o site em pull requests e publica no GitHub Pages após alterações do manual na `main`.
+
 ## Instalar e homologar
 
 | Quero… | Onde consultar |

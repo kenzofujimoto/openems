@@ -6,7 +6,7 @@
 [![Security da main](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems-server/actions/workflows/security.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-26725D)](LICENSE)
 
-[Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
+[Manual ilustrado](https://kenzofujimoto.github.io/openems-server/) · [Downloads](https://github.com/kenzofujimoto/openems-server/releases) · [Começar](#comece-pelo-painel) · [Arquitetura](#arquitetura) · [Estado do projeto](#estado-do-projeto) · [Documentação](docs/README.md) · [Contribuir](CONTRIBUTING.md)
 
 ![Painel de demonstração do OpenEMS com métricas de aplicação de políticas e gráfico de bloqueios por dia](docs/assets/panel-overview-demo.png)
 
@@ -20,9 +20,32 @@
 
 ## Comece pelo painel
 
+O [guia de administração](https://kenzofujimoto.github.io/openems-server/) acompanha a prévia do console e o agente Windows 1.0.0. As capturas usam dados fictícios. Os roteiros incluem as verificações feitas no laboratório e como desfazer cada alteração.
+
+| Quero… | Procedimento |
+| --- | --- |
+| Mover uma máquina ou criar uma regra por prefixo | [Grupos e dispositivos](https://kenzofujimoto.github.io/openems-server/grupos/) |
+| Bloquear o YouTube e voltar à política anterior | [Teste no Chrome e Firefox](https://kenzofujimoto.github.io/openems-server/youtube/) |
+| Bloquear categorias com uma exceção | [Jogos, Compras e Áudio e vídeo](https://kenzofujimoto.github.io/openems-server/categorias/) |
+| Integrar um chamado sem entregar credenciais a um modelo | [Exemplo de automação](https://kenzofujimoto.github.io/openems-server/api/) e [contrato da CLI](docs/automation.md) |
+
+### Bloquear um site por grupo
+
+1. Abra **Políticas → Filtro web** e confira o grupo no canto superior direito.
+2. Em **Domínios**, clique em **Bloquear site**, digite o domínio sem `https://` e escolha **Adicionar ao rascunho**. Use **Regra avançada** para definir exceções, monitoramento ou curingas.
+3. Clique em **Publicar política** para revisar os dispositivos e as alterações. Se o painel apontar incompatibilidade, ajuste o rascunho antes de continuar.
+4. Escolha **Confirmar publicação**. Acompanhe a versão e as confirmações dos dispositivos no topo. Um dispositivo offline pode confirmar quando voltar a se conectar.
+
+<details>
+<summary>Ver o filtro web em modo escuro</summary>
+
+![Filtro web com seleção de grupo, confirmação por dispositivo e regras de domínio em uma simulação](docs/assets/panel-web-demo.png)
+
+</details>
+
 ### Demonstração local
 
-Com Node.js 24 e npm, rode o painel com a API simulada. Abra o endereço exibido pelo Vite em `/panel/`. Na tela de login, use `labadmin` e `mock-demo-password`.
+Com Node.js 24 e npm, rode o painel com a API simulada. Abra o endereço exibido pelo Vite em `/panel/` e confira a indicação **Simulação local**. A demonstração usa dados fictícios e uma sessão de administrador simulada.
 
 ```bash
 cd web

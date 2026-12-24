@@ -7,6 +7,8 @@ const base = endpoints[0] as Endpoint;
 describe("policyStatus", () => {
   it("is applied only when the confirmed policy matches the desired one", () => {
     expect(policyStatus(base)).toBe("applied");
+    expect(policyStatus({ ...base, config_version: base.config_version - 1 })).toBe("pending");
+    expect(policyStatus({ ...base, last_applied: null })).toBe("pending");
     expect(policyStatus({ ...base, applied_digest: "stale" })).toBe("pending");
     expect(policyStatus({ ...base, applied_vdom: "Strict" })).toBe("pending");
   });

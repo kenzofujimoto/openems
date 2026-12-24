@@ -8,7 +8,8 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { useState } from "react";
-import { MobileNavigation, Sidebar } from "@/components/layout/Sidebar";
+import { Breadcrumb, MobileNavigation, Sidebar } from "@/components/layout/Sidebar";
+import logo from "@/components/layout/openems.svg?no-inline";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { ErrorNotice } from "@/components/PageHeader";
@@ -22,31 +23,47 @@ import { EventsPage, AuditPage } from "@/features/management/RecordsPages";
 import { GroupsPage } from "@/features/management/GroupsPage";
 import { SettingsPage } from "@/features/management/SettingsPage";
 import { WebFilterPage } from "@/features/webfilter/WebFilterPage";
-import { useSession } from "@/lib/queries";
+import { apiFailureMessage } from "@/lib/api";
+import { usePanelSession } from "@/lib/queries";
 
 function Shell() {
-  const session = useSession();
-  if (session.isPending) {
-    return <div className="grid min-h-screen place-items-center text-sm text-ink-muted">Carregando…</div>;
-  }
-  if (session.isError) {
-    return (
-      <div className="mx-auto mt-24 max-w-md px-4">
-        <ErrorNotice message="Não foi possível conectar ao servidor." onRetry={() => void session.refetch()} />
-      </div>
-    );
-  }
-  if (session.data === null) return <LoginPage />;
+  const { session, expired, dismissExpiry } = usePanelSession();
+  const account = session.data;
   return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-6">
-          <MobileNavigation />
-          <div className="ml-auto flex items-center gap-3"><ThemeToggle /><UserMenu session={session.data} /></div>
-        </header>
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">
-          <Outlet />
+    <div className="flex min-h-dvh flex-col">
+      <header aria-label="OpenEMS" className="sticky top-0 z-30 flex h-[49px] items-center justify-between gap-2 bg-brand px-2 text-white sm:px-5">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {account && <MobileNavigation />}
+          <img src={logo} width="32" height="32" alt="" />
+          <strong className="text-xl font-semibold tracking-tight">OpenEMS</strong>
+          <span className="ml-1 hidden border-l border-white/45 pl-3 text-base lg:block">Gerenciamento de dispositivos</span>
+        </div>
+        <div className="flex items-center gap-1 sm:gap-3">
+          {import.meta.env.MODE === "mock" && (
+            <span className="rounded-sm border border-white/50 px-1 py-1 text-xs font-semibold sm:px-2">
+              <span className="hidden sm:inline">Simulação local</span><span className="sm:hidden">Demo</span>
+            </span>
+          )}
+          <ThemeToggle />
+          {account && <UserMenu session={account} />}
+        </div>
+      </header>
+      <div className="flex flex-1">
+        {account && <Sidebar />}
+        <main className="min-w-0 flex-1 p-2.5 md:p-3 lg:px-[19px] lg:pt-[15px] lg:pb-5">
+          {session.isPending ? (
+            <p role="status" className="mt-24 text-center text-sm text-ink-muted">Carregando…</p>
+          ) : session.isError && !account ? (
+            <div className="mx-auto mt-24 max-w-md">
+              <ErrorNotice message={apiFailureMessage(session.error)} onRetry={() => void session.refetch()} />
+            </div>
+          ) : account ? (
+            <>
+              {session.isError && <ErrorNotice message={apiFailureMessage(session.error)} onRetry={() => void session.refetch()} />}
+              <Breadcrumb />
+              <Outlet />
+            </>
+          ) : <LoginPage expired={expired} onAttempt={dismissExpiry} />}
         </main>
       </div>
     </div>

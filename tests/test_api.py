@@ -158,6 +158,38 @@ def test_saml_acs_consumes_response(client: TestClient) -> None:
 
 # --- group assignment rules ------------------------------------------------
 
+def test_hostname_prefix_rule_round_trip_and_registration(client: TestClient) -> None:
+    rule = {
+        "id": "finance",
+        "target_vdom": "Finance",
+        "priority": 10,
+        "enabled": True,
+        "conditions": [{"field": "hostname", "op": "starts_with", "value": "FIN-"}],
+    }
+    assert client.post("/api/v1/assignment_rules", json=rule).status_code == 200
+    assert client.get("/api/v1/assignment_rules").json() == [rule]
+
+    for hostname, group in [("fin-01", "Finance"), ("PC-FIN-01", "Default"), ("FINANCE", "Default")]:
+        response = client.post(
+            "/fct/api/public/v1/register/", json={"devid": hostname, "hostname": hostname}
+        )
+        assert response.status_code == 200
+        assert response.json()["vdom"] == group
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("os", "Windows"), ("host_tag", "FIN-"), ("hostname", ["FIN-"]), ("hostname", ""), ("hostname", "  "),
+])
+def test_invalid_hostname_prefix_is_rejected(client: TestClient, field: str, value: str | list[str]) -> None:
+    rule = {
+        "id": "invalid",
+        "target_vdom": "Finance",
+        "conditions": [{"field": field, "op": "starts_with", "value": value}],
+    }
+    assert client.post("/api/v1/assignment_rules", json=rule).status_code == 422
+    assert client.get("/api/v1/assignment_rules").json() == []
+
+
 def test_assignment_rule_add_list_and_assigned_config(client: TestClient) -> None:
     # 1. admin adds a rule: Windows endpoints -> "Strict" vdom
     rule = {

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { z } from "zod";
 import { server } from "@/mocks/node";
-import { ApiError, apiFetch, setCsrfToken } from "./api";
+import { ApiError, apiFailureMessage, apiFetch, setCsrfToken } from "./api";
 
 const okSchema = z.object({ ok: z.boolean() });
 
@@ -63,5 +63,19 @@ describe("apiFetch", () => {
     );
     await expect(apiFetch("/api/v1/malformed", okSchema)).rejects.toMatchObject({ status: 0, message: "Unexpected server response" });
     await expect(apiFetch("/api/v1/no-detail", okSchema, { method: "DELETE" })).rejects.toMatchObject({ status: 500, message: "Request failed (500)" });
+  });
+});
+
+describe("API failure explanations", () => {
+  it.each([
+    [HttpResponse.error(), "Sem conexão com o servidor."],
+    [HttpResponse.json({ wrong: true }), "Resposta inválida do servidor."],
+    [new HttpResponse(null, { status: 403 }), "Acesso negado."],
+    [new HttpResponse(null, { status: 401 }), "Sessão expirada."],
+    [new HttpResponse(null, { status: 503 }), "O servidor não pôde concluir a solicitação."],
+  ] as const)("explains %s without exposing server details", async (response, message) => {
+    server.use(http.get("*/api/v1/problem", () => response));
+    const error = await apiFetch("/api/v1/problem", okSchema).catch((failure: unknown) => failure);
+    expect(apiFailureMessage(error)).toBe(message);
   });
 });

@@ -46,7 +46,13 @@ export function useInventory(devid: string) {
   return useQuery({ queryKey: ["inventory", devid], queryFn: () => apiFetch(`/api/v1/endpoints/inventory?${new URLSearchParams({ devid })}`, inventorySchema), enabled: Boolean(devid) });
 }
 
-export const conditionSchema = z.object({ field: z.enum(["os", "hostname", "fctver", "vdom", "host_tag"]), op: z.enum(["equals", "contains", "in", "has_tag"]), value: z.union([z.string(), z.array(z.string())]) });
+export const conditionSchema = z.object({
+  field: z.enum(["os", "hostname", "fctver", "vdom", "host_tag"]),
+  op: z.enum(["equals", "contains", "starts_with", "in", "has_tag"]),
+  value: z.union([z.string(), z.array(z.string())]),
+}).refine(({ field, op, value }) => op !== "starts_with" || (
+  field === "hostname" && typeof value === "string" && value.trim().length > 0 && [...value].length <= 512
+));
 export const ruleSchema = z.object({ id: z.string(), target_vdom: z.string(), priority: z.number().int(), enabled: z.boolean(), conditions: z.array(conditionSchema) });
 export type AssignmentRule = z.infer<typeof ruleSchema>;
 export type Condition = z.infer<typeof conditionSchema>;
@@ -71,9 +77,16 @@ export function useAudit() { return useQuery({ queryKey: ["audit"], queryFn: () 
 export function downloadCsv(filename: string, rows: unknown[][]) {
   const csv = rows.map((row) => row.map((value) => {
     const text = String(value ?? "");
-    const safe = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
+    const safe = /^\s*[=+@\-\t\r\n＝＋－＠]/u.test(text) ? `'${text}` : text;
     return `"${safe.replaceAll('"', '""')}"`;
   }).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

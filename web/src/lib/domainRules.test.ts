@@ -1,4 +1,4 @@
-import { decodeDomainCsv, encodeDomainCsv, migrateDomainRules, normalizeDomainRow, normalizeDomainRows, MAX_CSV_BYTES } from "./domainRules";
+import { withDomainRules, decodeDomainCsv, encodeDomainCsv, migrateDomainRules, normalizeDomainRow, normalizeDomainRows, MAX_CSV_BYTES } from "./domainRules";
 
 const row = {domain:"example.net",type:"wildcard" as const,action:"monitor" as const};
 it("round trips order, actions and normalized IDNA domains", () => {
@@ -47,4 +47,31 @@ it.each([
 it("rejects oversized files and excessive rows before import", () => {
   expect(() => decodeDomainCsv("x".repeat(MAX_CSV_BYTES+1))).toThrow(/2 MB/);
   expect(() => decodeDomainCsv("domain,type,action\n"+"example.net,simple,allow\n".repeat(10001))).toThrow(/10.000/);
+});
+
+describe("web filter serialization", () => {
+  const block = { domain: "site.example", type: "simple", action: "block" } as const;
+  const allow = { ...block, domain: "safe.example", action: "allow" } as const;
+
+  it("uses plain lists for new groups and removes the last block without enabling ordered rules", () => {
+    expect(withDomainRules({}, [block])).toEqual({ blocked: ["site.example"], allowed: [] });
+    expect(withDomainRules({ blocked: ["site.example"] }, [])).toEqual({ blocked: [], allowed: [] });
+  });
+
+  it("preserves the original wildcard notation when extending legacy lists", () => {
+    const settings = { allowed: ["safe.example"], blocked: ["*.games.example"] };
+    expect(withDomainRules(settings, [...migrateDomainRules(settings), block])).toEqual({
+      ...settings, blocked: ["*.games.example", "site.example"],
+    });
+  });
+
+  it("keeps ordered rules, explicit precedence and monitoring without mixing representations", () => {
+    const legacy = { allowed: ["safe.example"], blocked: ["site.example"] };
+    expect(withDomainRules(legacy, [block, allow])).toEqual({ domain_rules: [block, allow] });
+    expect(withDomainRules(legacy, [allow, row, block])).toEqual({ domain_rules: [allow, row, block] });
+    expect(withDomainRules({ domain_rules: [allow] }, [allow, block])).toEqual({ domain_rules: [allow, block] });
+    expect(withDomainRules(legacy, [{ ...block, type: "wildcard" }])).toEqual({
+      domain_rules: [{ ...block, type: "wildcard" }],
+    });
+  });
 });

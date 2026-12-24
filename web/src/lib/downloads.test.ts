@@ -58,3 +58,16 @@ describe("authenticated and spreadsheet-safe downloads", () => {
     expect(click).toHaveBeenCalledOnce(); expect(revoke).toHaveBeenCalledOnce();
   });
 });
+
+it("keeps whitespace-prefixed spreadsheet formulas as literal CSV cells and releases failed downloads", async () => {
+  const { create, revoke, click } = downloads();
+  const values = ["  =1", "\ntext", "\u00a0+1", "  @name", " -2", "＝1", "＋1", "－1", "＠name"];
+  downloadCsv("events.csv", [values]);
+  const blob = create.mock.calls[0]?.[0] as Blob;
+  const csv = await blob.text();
+  for (const value of values) expect(csv).toContain('"\'' + value + '"');
+
+  click.mockImplementation(() => { throw new Error("save blocked"); });
+  expect(() => downloadCsv("events.csv", [["text"]])).toThrow("save blocked");
+  expect(revoke).toHaveBeenCalledTimes(2);
+});

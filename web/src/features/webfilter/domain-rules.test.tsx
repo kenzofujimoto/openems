@@ -18,6 +18,7 @@ it("migrates allowed rows first, reorders entries and preserves other sections w
   expect(within(table).getAllByRole("row")[1]).toHaveTextContent("safe.example");
   await user.click(screen.getByRole("button", { name: "Mover games.example para cima" }));
   await user.click(screen.getByRole("button", { name: "Publicar política" }));
+  await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0]).toMatchObject({ app_control: legacy.app_control, web_filter: { domain_rules: [
     { domain: "games.example", type: "wildcard", action: "block" },
@@ -28,8 +29,8 @@ it("migrates allowed rows first, reorders entries and preserves other sections w
 
 it("adds and edits individual domain rules with explicit match type and monitoring", async () => {
   const writes = backend(); const user = userEvent.setup(); renderApp("/policies/web");
-  await user.click(await screen.findByRole("button", { name: "Adicionar domínio" }));
-  const dialog = screen.getByRole("dialog", { name: "Adicionar domínio" });
+  await user.click(await screen.findByRole("button", { name: "Regra avançada" }));
+  const dialog = screen.getByRole("dialog", { name: "Regra avançada" });
   await user.type(within(dialog).getByLabelText("Domínio"), "watch.example");
   await user.selectOptions(within(dialog).getByLabelText("Tipo"), "wildcard");
   await user.selectOptions(within(dialog).getByLabelText("Ação"), "monitor");
@@ -39,6 +40,7 @@ it("adds and edits individual domain rules with explicit match type and monitori
   await user.clear(within(edit).getByLabelText("Domínio")); await user.type(within(edit).getByLabelText("Domínio"), "video.example");
   await user.click(within(edit).getByRole("button", { name: "Salvar domínio" }));
   await user.click(screen.getByRole("button", { name: "Publicar política" }));
+  await user.click(await screen.findByRole("button", { name: "Confirmar publicação" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0]).toMatchObject({web_filter: {domain_rules: expect.arrayContaining([{domain:"video.example",type:"wildcard",action:"monitor"}])}});
 });

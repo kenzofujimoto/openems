@@ -220,3 +220,17 @@ describe("network locations", () => {
     expect(within(dialog).getByText("Escritório SP")).toBeInTheDocument();
   });
 });
+
+it("filters locations by network signal without changing the mapping selection", async () => {
+  locationServer([OFFICE, { ...OFFICE, id: "rj", name: "Escritório RJ", cidrs: ["10.0.0.0/24"] }]);
+  const user = userEvent.setup();
+  renderApp("/policies/locations");
+  const table = await screen.findByRole("table", { name: "Locais de rede cadastrados" });
+  const search = screen.getByLabelText("Buscar locais");
+  await user.type(search, "10.0.0");
+  expect(within(table).queryByText("Escritório SP")).toBeNull();
+  expect(within(table).getByText("Escritório RJ")).toBeInTheDocument();
+  expect(screen.getByLabelText("Local")).toHaveValue("sp");
+  await user.clear(search);
+  expect(within(table).getByText("Escritório SP")).toBeInTheDocument();
+});

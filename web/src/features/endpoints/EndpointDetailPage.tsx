@@ -4,6 +4,7 @@ import { ErrorNotice, InfoNotice, PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FIELD_CLASS } from "@/features/locations/LocationDialog";
+import { apiFailureMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, moveEndpointRule, useProfiles, useSaveAssignmentRule, type Profile } from "@/lib/management";
 import { useEndpointEvents, useEndpoints, useIsAdmin } from "@/lib/queries";
@@ -33,11 +34,12 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const list = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 
-function PolicyTab({ endpoint, profile, profiles }: { endpoint: Endpoint; profile: Profile | undefined; profiles: Profile[] }) {
+function PolicyTab({ endpoint, profile, profiles, readOnly }: { endpoint: Endpoint; profile: Profile | undefined; profiles: Profile[]; readOnly: boolean }) {
   const save = useSaveAssignmentRule();
   const isAdmin = useIsAdmin();
   const others = profiles.map((item) => item.vdom).filter((vdom) => vdom !== endpoint.effective_vdom);
   const [target, setTarget] = useState(others[0] ?? "");
+  const canMove = !readOnly && !save.isPending && others.includes(target);
   const body = record(profile?.body);
   const web = record(body.web_filter);
   const domainRules = list(web.domain_rules).map(record);
@@ -57,15 +59,16 @@ function PolicyTab({ endpoint, profile, profiles }: { endpoint: Endpoint; profil
       <li>Catálogo de aplicativos: {plural(catalog, "decisão", "decisões")}</li>
       <li>Regras de execução manuais: {manual}</li>
       <li>USB: {usb.default_action === "block" ? "bloquear por padrão" : "liberado por padrão"} · {plural(list(usb.rules).length, "regra", "regras")}</li>
-    </ul> : <InfoNotice>O grupo {endpoint.effective_vdom} ainda não tem política publicada: a máquina fica liberada.</InfoNotice>}
+    </ul> : !readOnly ? <InfoNotice>O grupo {endpoint.effective_vdom} ainda não tem política publicada: a máquina fica liberada.</InfoNotice> : null}
     {isAdmin && hostname ? <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
       event.preventDefault();
-      save.mutate(moveEndpointRule(hostname, target));
+      if (canMove) save.mutate(moveEndpointRule(hostname, target));
     }}>
-      <label className="block text-sm text-ink-soft">Mover para o grupo<select className={`mt-1 ${FIELD_CLASS}`} value={target} onChange={(event) => setTarget(event.target.value)}>
+      <label className="block text-sm text-ink-soft">Mover para o grupo<select disabled={readOnly || save.isPending} className={`mt-1 ${FIELD_CLASS}`} value={target} onChange={(event) => setTarget(event.target.value)}>
+        {!others.includes(target) ? <option value={target} disabled>Escolha um grupo</option> : null}
         {others.map((vdom) => <option key={vdom} value={vdom}>{vdom}</option>)}
       </select></label>
-      <Button type="submit" disabled={!target || save.isPending}>Mover máquina</Button>
+      <Button type="submit" disabled={!canMove}>Mover máquina</Button>
       {save.isSuccess ? <p role="status" className="text-sm text-rsm-green">Regra de atribuição criada: {hostname} → {target}.</p> : null}
       {save.isError ? <p role="alert" className="text-sm text-danger">Não foi possível criar a regra de atribuição.</p> : null}
     </form> : null}
@@ -104,9 +107,14 @@ export function EndpointDetailPage() {
   const [tab, setTab] = useState<Tab>("Resumo");
   const endpoint = endpoints.data?.find((item) => item.devid === devid);
   if (endpoints.isPending) return <p role="status">Carregando máquina…</p>;
+  const loadError = endpoints.isError ? <ErrorNotice
+    message={`${apiFailureMessage(endpoints.error)} ${endpoint ? "Os dados do dispositivo podem estar desatualizados." : "Não foi possível consultar o dispositivo."}`}
+    onRetry={() => void endpoints.refetch()} /> : null;
+  if (!endpoint && loadError) return loadError;
   if (!endpoint) return <div className="space-y-4"><PageHeader title="Máquina não encontrada" /><Link to="/endpoints" className="text-rsm-blue">Voltar aos endpoints</Link></div>;
   const profile = profiles.data?.find((item) => item.vdom === endpoint.effective_vdom);
   return <div className="space-y-6">
+    {loadError}
     <PageHeader title={endpoint.hostname || endpoint.devid} description={`${endpoint.devid} · grupo ${endpoint.effective_vdom}`} actions={<Link to="/endpoints" className="text-sm text-rsm-blue">Voltar aos endpoints</Link>} />
     <div role="tablist" aria-label="Ficha da máquina" className="flex flex-wrap gap-2 border-b border-line">
       {TABS.map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}
@@ -114,7 +122,11 @@ export function EndpointDetailPage() {
     </div>
     <Card role="tabpanel" aria-label={tab} className="p-5">
       {tab === "Resumo" ? <EndpointSummary endpoint={endpoint} /> : null}
-      {tab === "Política" ? <PolicyTab endpoint={endpoint} profile={profile} profiles={profiles.data ?? []} /> : null}
+      {tab === "Política" ? <div className="space-y-3">
+        {profiles.isPending ? <p role="status">Carregando perfis…</p> : null}
+        {profiles.isError ? <ErrorNotice message={`${apiFailureMessage(profiles.error)} Não foi possível atualizar os perfis.`} onRetry={() => void profiles.refetch()} /> : null}
+        {profiles.data ? <PolicyTab endpoint={endpoint} profile={profile} profiles={profiles.data} readOnly={endpoints.isError || profiles.isError} /> : null}
+      </div> : null}
       {tab === "Logs" ? <LogsTab devid={endpoint.devid} /> : null}
       {tab === "Inventário" ? <EndpointInventory devid={endpoint.devid} /> : null}
     </Card>

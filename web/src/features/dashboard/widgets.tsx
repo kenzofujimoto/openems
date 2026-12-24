@@ -1,16 +1,19 @@
+import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { AppWindow, Eye, Globe, ShieldAlert, TriangleAlert, Usb } from "lucide-react";
+import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { osFamily, type Platform } from "@/features/endpoints/directory";
 import { cn } from "@/lib/cn";
 import { formatNumber, relativeTime } from "@/lib/format";
 import type { Endpoint, EventKind, FleetEvent, Overview } from "@/lib/schemas";
 import type { FleetSummary } from "@/lib/status";
 
 const SERIES = [
-  { key: "web", label: "Web", color: "#009cde" },
-  { key: "apps", label: "Aplicativos", color: "#27455c" },
-  { key: "usb", label: "USB", color: "#3f9c35" },
+  { key: "web", label: "Web", color: "var(--color-rsm-blue)", dot: "bg-rsm-blue" },
+  { key: "apps", label: "Aplicativos", color: "var(--color-tile)", dot: "bg-tile" },
+  { key: "usb", label: "USB", color: "var(--color-warning)", dot: "bg-warning" },
 ] as const;
 
 function shortDay(date: string): string {
@@ -20,46 +23,44 @@ function shortDay(date: string): string {
 
 export function BlocksChart({ overview }: { overview: Overview }) {
   const data = overview.blocks_by_day.map((day) => ({ ...day, label: shortDay(day.date) }));
+  const [hidden, setHidden] = useState<string[]>([]);
+  const visible = SERIES.filter(({ key }) => !hidden.includes(key));
   return (
     <Card className="col-span-full flex flex-col xl:col-span-2">
-      <CardHeader
-        title="Bloqueios por dia"
-        description="Web, aplicativos e USB nos últimos 7 dias"
-        action={
-          <ul className="flex gap-3 text-xs text-ink-soft">
-            {SERIES.map((series) => (
-              <li key={series.key} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2 rounded-sm" style={{ background: series.color }} />
-                {series.label}
-              </li>
-            ))}
-          </ul>
-        }
+      <CardHeader title="Bloqueios por dia" description="Últimos 7 dias"
+        action={<div role="group" aria-label="Séries exibidas" className="flex gap-2 text-xs text-ink-soft">
+          {SERIES.map(({ key, label, dot }) => (
+            <button type="button" key={key} aria-pressed={!hidden.includes(key)}
+              disabled={visible.length === 1 && visible[0]?.key === key}
+              onClick={() => setHidden(hidden.includes(key) ? hidden.filter((id) => id !== key) : [...hidden, key])}
+              className="flex items-center gap-1.5 rounded-sm p-1 hover:bg-canvas aria-[pressed=false]:line-through">
+              <span aria-hidden="true" className={cn("size-2.5 rounded-sm", hidden.includes(key) ? "border border-control" : dot)} />
+              {label}
+            </button>
+          ))}
+        </div>}
       />
-      <div className="h-72 min-h-72 flex-1 px-2 pt-4 pb-3">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barCategoryGap="28%">
-            <CartesianGrid vertical={false} stroke="#eef0f2" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#888b8d", fontSize: 12 }} />
-            <YAxis tickLine={false} axisLine={false} width={40} tick={{ fill: "#888b8d", fontSize: 12 }} />
-            <Tooltip
-              cursor={{ fill: "#f6f7f9" }}
-              contentStyle={{ borderRadius: 10, border: "1px solid var(--color-line)", background: "var(--color-surface)", color: "var(--color-ink)", fontSize: 13 }}
-              formatter={(value) => formatNumber(Number(value))}
-            />
-            {SERIES.map((series, index) => (
-              <Bar
-                key={series.key}
-                dataKey={series.key}
-                name={series.label}
-                stackId="blocks"
-                fill={series.color}
-                radius={index === SERIES.length - 1 ? [6, 6, 0, 0] : 0}
+      {!data.length ? <p className="p-4 text-sm text-ink-muted">Sem dados de bloqueio neste período.</p> : (
+        <div className="h-60 min-h-60 flex-1 px-2 py-3">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} barCategoryGap="32%">
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--color-ink-muted)", fontSize: 12 }} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={42} tick={{ fill: "var(--color-ink-muted)", fontSize: 12 }} />
+              <Tooltip cursor={{ fill: "var(--color-canvas)" }} content={({ active, payload, label }) =>
+                active && payload?.length ? <div className="rounded-sm border border-line bg-surface p-2 text-xs text-ink shadow-sm">
+                  <strong>{label}</strong>
+                  {payload.map((item) => <p key={String(item.dataKey)}>{item.name} · {formatNumber(Number(item.value))}</p>)}
+                </div> : null}
               />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+              {visible.map((series) => (
+                <Bar key={series.key} dataKey={series.key} name={series.label} stackId="blocks" fill={series.color}
+                  maxBarSize={54} isAnimationActive={false} />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </Card>
   );
 }
@@ -67,7 +68,7 @@ export function BlocksChart({ overview }: { overview: Overview }) {
 const EVENT_STYLE: Record<EventKind, { icon: LucideIcon; label: string; tone: string }> = {
   web_block: { icon: Globe, label: "Site bloqueado", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
   web_monitor: { icon: Eye, label: "Domínio monitorado", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
-  app_block: { icon: AppWindow, label: "Aplicativo bloqueado", tone: "bg-[#e9eef2] text-rsm-navy" },
+  app_block: { icon: AppWindow, label: "Aplicativo bloqueado", tone: "bg-canvas text-ink-soft" },
   app_network_block: { icon: AppWindow, label: "Conexão do aplicativo bloqueada", tone: "bg-rsm-blue-soft text-rsm-blue-dark" },
   app_control_applied: { icon: AppWindow, label: "Política de aplicativos aplicada", tone: "bg-rsm-green-soft text-rsm-green" },
   app_network_policy: { icon: AppWindow, label: "Regra de rede aplicada", tone: "bg-rsm-green-soft text-rsm-green" },
@@ -101,27 +102,29 @@ export function eventDetail(event: FleetEvent): string {
 export function RecentEvents({ events, wide = false, retentionDays }: { events: FleetEvent[]; wide?: boolean; retentionDays?: number }) {
   return (
     <Card className={cn("col-span-full", !wide && "xl:col-span-1")}>
-      <CardHeader title="Eventos recentes" description="Últimas ocorrências nos endpoints" />
-      <ul className="divide-y divide-line px-5 pt-3 pb-2">
+      <CardHeader title="Eventos recentes" action={<Link to="/events" className="text-xs font-semibold text-rsm-blue-dark hover:underline">Ver todos</Link>} />
+      <ul className="mt-2 max-h-52 divide-y divide-line overflow-y-auto px-4">
         {events.length === 0 ? <li className="py-6 text-center text-sm text-ink-muted">Nenhum evento recente.</li> : null}
         {events.map((event) => {
           const style = EVENT_STYLE[event.kind];
           return (
-            <li key={event.id} className="flex items-start gap-3 py-3">
-              <span className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg", style.tone)}>
-                <style.icon aria-hidden="true" className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{style.label}</p>
-                <p className="truncate text-[13px] text-ink-soft">{eventDetail(event)}</p>
-                <p className="mt-0.5 text-xs text-ink-muted">{event.devid} · {relativeTime(event.at)}</p>
-              </div>
+            <li key={event.id}>
+              <Link to="/endpoints/$devid" params={{ devid: event.devid }} className="flex items-start gap-2 py-2 hover:bg-canvas focus-visible:-outline-offset-2">
+                <span className={cn("mt-0.5 grid size-7 shrink-0 place-items-center rounded-sm", style.tone)}>
+                  <style.icon aria-hidden="true" className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold text-ink">{style.label}</p>
+                  <p title={eventDetail(event)} className="truncate text-xs text-ink-soft">{eventDetail(event)}</p>
+                  <p className="truncate text-xs text-ink-muted">{event.devid} · {relativeTime(event.at)}</p>
+                </div>
+              </Link>
             </li>
           );
         })}
       </ul>
       {retentionDays !== undefined ? (
-        <p className="border-t border-line px-5 py-3 text-xs text-ink-muted">
+        <p className="border-t border-line px-4 py-2.5 text-xs text-ink-muted">
           O registro de bloqueios é dado pessoal de quem usa cada máquina e fica guardado por {retentionDays} dias.
         </p>
       ) : null}
@@ -129,25 +132,28 @@ export function RecentEvents({ events, wide = false, retentionDays }: { events: 
   );
 }
 
-export function PolicyStatusCard({ summary }: { summary: FleetSummary }) {
+export function PolicyStatusCard({ summary, unsupported }: { summary: FleetSummary; unsupported: number }) {
   const rows = [
-    { label: "Aplicada", value: summary.applied, color: "bg-rsm-green" },
-    { label: "Pendente", value: summary.pending, color: "bg-warning" },
-    { label: "Erro", value: summary.error, color: "bg-danger" },
-    { label: "Offline", value: summary.offline, color: "bg-rsm-gray-mid" },
+    { key: "applied", label: "Aplicada", value: summary.applied, color: "fill-rsm-green" },
+    { key: "pending", label: "Pendente", value: summary.pending, color: "fill-warning" },
+    { key: "error", label: "Erro", value: summary.error, color: "fill-danger" },
+    { key: "offline", label: "Offline", value: summary.offline, color: "fill-tile" },
+    { key: "unsupported", label: "Incompatível", value: unsupported, color: "fill-warning" },
   ];
-  const max = Math.max(1, ...rows.map((row) => row.value));
   return (
     <Card>
-      <CardHeader title="Status da política" description="Confirmação enviada pelos agentes" />
-      <ul className="space-y-3.5 px-5 pt-4 pb-5">
+      <CardHeader title="Estado dos dispositivos" />
+      <ul className="px-3 py-2">
         {rows.map((row) => (
-          <li key={row.label} className="grid grid-cols-[72px_1fr_32px] items-center gap-3 text-sm">
-            <span className="text-ink-soft">{row.label}</span>
-            <span className="h-2.5 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
-              <span className={cn("block h-full rounded-full", row.color)} style={{ width: `${(row.value / max) * 100}%` }} />
-            </span>
-            <span className="text-right font-medium text-ink">{row.value}</span>
+          <li key={row.key}>
+            <Link to="/endpoints" search={{ status: row.key }}
+              className="grid grid-cols-[82px_1fr_36px] items-center gap-2 px-1 py-1.5 text-[13px] hover:bg-rsm-blue-soft">
+              <span className="text-ink-soft">{row.label}</span>
+              <svg aria-hidden="true" className="h-2 w-full rounded-sm bg-canvas" viewBox="0 0 100 1" preserveAspectRatio="none">
+                <rect width={100 * row.value / (summary.total || 1)} height="1" className={row.color} />
+              </svg>
+              <span className="text-right font-semibold tabular-nums">{formatNumber(row.value)}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -159,14 +165,15 @@ export function TopDomainsCard({ overview }: { overview: Overview }) {
   const total = overview.top_domains.reduce((sum, item) => sum + item.count, 0) || 1;
   return (
     <Card>
-      <CardHeader title="Domínios mais bloqueados" description="Últimos 7 dias" />
-      <ol className="space-y-3 px-5 pt-4 pb-5">
+      <CardHeader title="Domínios mais bloqueados" />
+      {!overview.top_domains.length ? <p className="p-4 text-sm text-ink-muted">Nenhum domínio bloqueado nos últimos 7 dias.</p> : null}
+      <ol className="divide-y divide-line px-4 py-2" aria-label="Participação entre os domínios listados nos últimos 7 dias">
         {overview.top_domains.map((item, index) => (
-          <li key={item.domain} className="flex items-center gap-3 text-sm">
+          <li key={item.domain} className="flex items-center gap-2 py-1.5 text-[13px] tabular-nums">
             <span className="w-4 text-xs text-ink-muted">{index + 1}</span>
-            <span data-domain className="min-w-0 flex-1 truncate text-ink">{item.domain}</span>
-            <span className="text-ink-muted">{formatNumber(item.count)}</span>
-            <span className="w-10 text-right font-medium text-ink">{Math.round((item.count / total) * 100)}%</span>
+            <span data-domain title={item.domain} className="min-w-0 flex-1 truncate">{item.domain}</span>
+            <span className="font-semibold">{formatNumber(item.count)}</span>
+            <span className="w-10 text-right text-ink-muted">{Math.round((item.count / total) * 100)}%</span>
           </li>
         ))}
       </ol>
@@ -174,40 +181,43 @@ export function TopDomainsCard({ overview }: { overview: Overview }) {
   );
 }
 
-function osFamily(os: string): string {
-  const name = os.toLowerCase();
-  if (name.includes("windows")) return "Windows";
-  if (name.includes("mac")) return "macOS";
-  if (name.includes("ubuntu") || name.includes("linux") || name.includes("debian") || name.includes("fedora")) return "Linux";
-  return "Outros";
-}
-
-const OS_COLOR: Record<string, string> = { Windows: "#009cde", macOS: "#27455c", Linux: "#3f9c35", Outros: "#888b8d" };
+const OS_COLOR: Record<Platform, string> = {
+  Windows: "text-rsm-blue", macOS: "text-tile", Linux: "text-warning", Outros: "text-ink-muted",
+};
 
 export function OsBreakdownCard({ endpoints }: { endpoints: Endpoint[] }) {
-  const counts = new Map<string, number>();
-  for (const endpoint of endpoints) counts.set(osFamily(endpoint.os), (counts.get(osFamily(endpoint.os)) ?? 0) + 1);
-  const total = endpoints.length || 1;
+  const counts = new Map<Platform, number>();
+  for (const endpoint of endpoints) {
+    const family = osFamily(endpoint.os);
+    counts.set(family, (counts.get(family) ?? 0) + 1);
+  }
   const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   return (
     <Card>
-      <CardHeader title="Sistemas operacionais" description={`${endpoints.length} endpoints cadastrados`} />
-      <div className="px-5 pt-4 pb-5">
-        <div className="flex h-3 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
-          {rows.map(([name, count]) => (
-            <span key={name} style={{ width: `${(count / total) * 100}%`, background: OS_COLOR[name] }} />
-          ))}
+      <CardHeader title="Sistemas operacionais" />
+      {rows.length ? <div className="flex flex-wrap items-center justify-center gap-4 p-4">
+        <div className="relative size-28" aria-hidden="true">
+          <svg className="size-full -rotate-90" viewBox="0 0 100 100" fill="none">
+            {rows.map(([name, count], index) => {
+              const start = rows.slice(0, index).reduce((sum, [, value]) => sum + value, 0);
+              return <circle key={name} cx="50" cy="50" r="42" stroke="currentColor" strokeWidth="13" className={OS_COLOR[name]}
+                pathLength="100" strokeDasharray={`${100 * count / endpoints.length} 100`} strokeDashoffset={-100 * start / endpoints.length} />;
+            })}
+          </svg>
+          <span className="absolute inset-0 grid place-items-center text-xl font-semibold tabular-nums">{formatNumber(endpoints.length)}</span>
         </div>
-        <ul className="mt-4 space-y-2.5">
+        <ul className="min-w-32 flex-1">
           {rows.map(([name, count]) => (
-            <li key={name} className="flex items-center gap-2.5 text-sm">
-              <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: OS_COLOR[name] }} />
-              <span className="flex-1 text-ink-soft">{name}</span>
-              <span className="font-medium text-ink">{count}</span>
+            <li key={name}>
+              <Link to="/endpoints" search={{ platform: name }} className="flex items-center gap-2 px-1 py-2 text-[13px] hover:bg-rsm-blue-soft">
+                <span aria-hidden="true" className={cn("size-2.5 rounded-sm bg-current", OS_COLOR[name])} />
+                <span className="flex-1 text-ink-soft">{name}</span>
+                <span className="font-semibold tabular-nums">{formatNumber(count)}</span>
+              </Link>
             </li>
           ))}
         </ul>
-      </div>
+      </div> : <p className="p-4 text-sm text-ink-muted">Nenhum dispositivo cadastrado.</p>}
     </Card>
   );
 }

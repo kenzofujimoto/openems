@@ -250,15 +250,18 @@ class LocationPolicyPayload(InputModel):
 
 class ConditionPayload(InputModel):
     field: Literal["os", "hostname", "fctver", "vdom", "host_tag"]
-    op: Literal["equals", "contains", "in", "has_tag"]
+    op: Literal["equals", "contains", "starts_with", "in", "has_tag"]
     value: str | list[str]
 
     @model_validator(mode="after")
     def operator_type(self) -> ConditionPayload:
-        if self.op == "in" and not isinstance(self.value, list):
-            raise ValueError("in requires a list of strings")
-        if self.op != "in" and not isinstance(self.value, str):
+        if self.op == "in":
+            if not isinstance(self.value, list):
+                raise ValueError("in requires a list of strings")
+        elif not isinstance(self.value, str):
             raise ValueError("this operator requires a string")
+        elif self.op == "starts_with" and (self.field != "hostname" or not self.value.strip()):
+            raise ValueError("starts_with requires a nonblank hostname prefix")
         if (self.field == "host_tag") != (self.op == "has_tag"):
             raise ValueError("host_tag requires has_tag")
         values = self.value if isinstance(self.value, list) else [self.value]
