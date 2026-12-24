@@ -99,6 +99,9 @@ document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     if (!search.open && !zoom.open) openSearch();
+  } else if (event.key === "Escape" && search.open) {
+    event.preventDefault();
+    search.close();
   } else if (event.key === "Escape" && nav.classList.contains("open")) {
     changeMenu(false);
     menu.focus();
