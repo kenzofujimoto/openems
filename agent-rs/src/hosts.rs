@@ -83,6 +83,10 @@ fn is_system_hosts(path: &Path) -> bool {
 }
 
 pub fn flush_dns() -> Result<()> {
+    flush_dns_with(|program, args| Command::new(program).args(args).output())
+}
+
+fn flush_dns_with(run: impl Fn(&str, &[&str]) -> std::io::Result<std::process::Output>) -> Result<()> {
     let command = if cfg!(windows) {
         Some(("ipconfig", vec!["/flushdns"]))
     } else if cfg!(target_os = "macos") {
@@ -91,7 +95,7 @@ pub fn flush_dns() -> Result<()> {
         Some(("resolvectl", vec!["flush-caches"]))
     };
     let Some((program, args)) = command else { return Ok(()) };
-    match Command::new(program).args(&args).output() {
+    match run(program, &args) {
         Ok(output) if output.status.success() => Ok(()),
         Ok(_) => Err(AgentError::Local("DNS cache flush failed".into())),
         // Linux without systemd-resolved has no cache to flush.
@@ -155,6 +159,43 @@ pub fn clear_hosts(path: &Path) -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn failed_cache_flush_requires_a_confirmed_inactive_resolver() {
+        use std::os::unix::process::ExitStatusExt;
+        use std::process::{ExitStatus, Output};
+
+        for (code, state, expected) in [
+            (0, "active", false),
+            (0, "failed", false),
+            (0, "activating", false),
+            (0, "", false),
+            (0, "inactive monitor", false),
+            (1, "inactive", false),
+            (0, "inactive", true),
+        ] {
+            let result = flush_dns_with(|program, args| {
+                let (exit, value) = match program {
+                    "resolvectl" => {
+                        assert_eq!(args, ["flush-caches"]);
+                        (1, "")
+                    }
+                    "systemctl" => {
+                        assert_eq!(args, ["show", "systemd-resolved.service", "-p", "ActiveState", "--value"]);
+                        (code, state)
+                    }
+                    _ => panic!("unexpected command"),
+                };
+                Ok(Output {
+                    status: ExitStatus::from_raw(exit << 8),
+                    stdout: format!("{value}\n").into_bytes(),
+                    stderr: vec![],
+                })
+            });
+            assert_eq!(result.is_ok(), expected, "exit={code}, state={state}");
+        }
+    }
 
     fn domains(values: &[&str]) -> WebRules {
         WebRules::new(&values.iter().map(|value| (*value).to_owned()).collect::<Vec<_>>(), &[]).unwrap()
