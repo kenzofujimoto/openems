@@ -96,3 +96,21 @@ describe("development mock API contracts", () => {
     expect((await request("/api/v1/location_policies?vdom=missing&location_id=missing", "DELETE")).ok).toBe(true);
   });
 });
+
+it("preserves custom block pages and reports unsupported devices without rejecting the policy", async () => {
+  const block_page = {
+    organization: "Example", title: "Access denied", message: "Not allowed",
+    primary_color: "#123456", secondary_color: "#abcdef", show_category: false,
+  };
+  const path = "/api/v1/profiles/Default";
+  const invalid = await request(path, "POST", { block_page: { ...block_page, logo_png: "invalid" } });
+  expect(invalid.status).toBe(422);
+  const response = await request(path, "POST", { block_page, web_filter: { blocked: ["example.test"] } });
+  expect(await response.json()).toMatchObject({
+    body: { block_page },
+    warnings: expect.arrayContaining([{ devid: "RSM-RJ-003", missing: ["block-page:v1"] }]),
+  });
+  expect(endpoints.find(device => device.devid === "RSM-RJ-003")?.missing_capabilities).toContain("block-page:v1");
+  expect((await request(path, "POST", {})).status).toBe(200);
+  expect(endpoints.find(device => device.devid === "RSM-RJ-003")?.missing_capabilities).not.toContain("block-page:v1");
+});
