@@ -18,12 +18,12 @@ Resolve-DnsName -Name $testDomain -Type A -DnsOnly -NoHostsFile -QuickTimeout
 2. Select **Block website**, enter `example.net`, and select **Add to draft**. Enter only the domain. Omit `https://`, the port, and the path.
 
 <figure markdown="span">
-![Web filter showing the group selector and domain rules table](../images/web.png)
-<figcaption>Web filter · Sample data. Check the group and rule order before editing.</figcaption>
+![Web filter showing the group selector and domain rules table](../images/en/web.png)
+<figcaption>Web filter · The simulator shows Default. Select your test group and check the rule order before editing.</figcaption>
 </figure>
 
 <figure markdown="span">
-![Block website dialog showing the Domain field and Add to draft button](../images/block.png)
+![Block website dialog showing the Domain field and Add to draft button](../images/en/block.png)
 <figcaption>Block website · Simulated example. The shortcut creates a Simple rule. The rule takes effect only after publication and agent synchronization.</figcaption>
 </figure>
 
@@ -34,7 +34,7 @@ Resolve-DnsName -Name $testDomain -Type A -DnsOnly -NoHostsFile -QuickTimeout
 Select **Publish policy**. Check the affected devices, offline count, and change summary. If you see an unexpected change, cancel and review the draft. If the scope is correct, select **Confirm publication**.
 
 <figure markdown="span">
-![Policy review showing the group, changes, and confirmation button](../images/review.png)
+![Policy review showing the group, changes, and confirmation button](../images/en/review.png)
 <figcaption>Review · Sample data. Confirmation sends the policy to the server. Each agent sends an ACK after applying it.</figcaption>
 </figure>
 

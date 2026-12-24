@@ -14,7 +14,7 @@ The profile contains the group's rules. Publish the first profile before selecti
 ## Move an enrolled device
 
 <figure markdown="span">
-![Device list with search, group filters, and policy status](../images/devices.png)
+![Device list with search, group filters, and policy status](../images/en/devices.png)
 <figcaption>Devices · Sample data. Check each device name and current group before moving it.</figcaption>
 </figure>
 
@@ -31,8 +31,8 @@ A manual move creates a hostname rule with priority `1`. If devices share a host
 The **starts with** operator requires both the server and console changes from [PR #37](https://github.com/kenzofujimoto/openems-server/pull/37). Use two lab devices without manual assignments. The comparison is case-insensitive.
 
 <figure markdown="span">
-![Groups page with device groups and automatic assignment options](../images/groups.png)
-<figcaption>Groups · Sample data. Automatic assignments can change which devices receive a profile.</figcaption>
+![New rule dialog with a device name prefix and a preview of one group change](../images/en/groups.png)
+<figcaption>Groups · The simulated rule assigns FIN-LAPTOP-01 to Strict. For this exercise, choose the isolated Piloto group.</figcaption>
 </figure>
 
 1. Go to **Groups → Automatic rules → New rule**.

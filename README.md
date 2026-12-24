@@ -16,7 +16,7 @@ Manage web, application and USB policies from one console. See which devices app
 
 </div>
 
-![OpenEMS console showing device health, policy coverage and recent activity in a simulated environment](docs/assets/panel-overview-demo.png)
+![OpenEMS English console preview with simulated device health, policy coverage and recent activity](docs/manual/images/en/overview.png)
 
 ## Try the console
 

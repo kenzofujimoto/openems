@@ -9,7 +9,7 @@ Use a VM with physical USB passthrough and a test drive with no important data. 
 3. Identify the drive by manufacturer, product, and serial number when available. Record the default action and the existing rule order.
 
 <figure markdown="span">
-![USB control showing the default storage action and per-device rules](../images/usb.png)
+![USB control showing the default storage action and per-device rules](../images/en/usb.png)
 <figcaption>USB · Sample data. Choosing an action from inventory creates or updates a rule at the top of the list for the entire group.</figcaption>
 </figure>
 

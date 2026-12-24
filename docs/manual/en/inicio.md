@@ -15,8 +15,8 @@ npm run dev:mock
 Open the address Vite prints, using the `/panel/` path. Look for **Local simulation** (**Simulação local**). The mock API starts an administrator session automatically. You can review a policy change without sending commands to real devices. Press **Ctrl+C** in the terminal to stop the simulator.
 
 <figure markdown="span">
-![Console overview with the device summary and policy coverage](../images/overview.png)
-<figcaption>Overview · Sample data. Policy coverage shows how many devices have acknowledged the policy.</figcaption>
+![Console overview with the device summary and policy coverage](../images/en/overview.png)
+<figcaption>Overview · English preview with sample data. Eight of the ten devices have acknowledged the policy.</figcaption>
 </figure>
 
 ## Change the console language

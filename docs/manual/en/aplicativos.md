@@ -11,8 +11,8 @@ Use a disposable VM with Windows App Control (WDAC) support, a recoverable snaps
 | Stop a process by name | **Advanced → Processes to terminate** | The agent stops the process when detected. Some code may run before termination. |
 
 <figure markdown="span">
-![Application control showing the Catalog, Inventory, and Advanced tabs](../images/apps.png)
-<figcaption>Applications · Sample data. The selected device supplies the sample. The published rule applies to the entire group.</figcaption>
+![Application control showing the Catalog, Inventory, and Advanced tabs](../images/en/apps.png)
+<figcaption>Applications · The simulator opens on Catalog. Select Inventory to choose a sample file. A published rule applies to the entire group.</figcaption>
 </figure>
 
 ## Test a hash block
