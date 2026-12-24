@@ -52,12 +52,34 @@ export function PublicationReview({ profile, vdom, draft, members, pending, canc
   pending: boolean; cancel: () => void; submit: () => void;
 }) {
   const edits = changes(profile, draft);
+  const appearance = draft.block_page;
+  const original = profile?.body.block_page;
+  const changed = JSON.stringify(appearance) !== JSON.stringify(original);
+  const unsupported = members.filter(member => !member.host_tags.includes("block-page:v1"));
+  if (changed) {
+    edits.push(<li key="block_page" className="space-y-1 border-b border-line py-2 wrap-anywhere">
+      <b>{t("Página de bloqueio")}</b>
+      {appearance ? <>
+        <p>{appearance.organization} · {appearance.title}</p>
+        <p className="whitespace-pre-line">{appearance.message}</p>
+        {appearance.contact && <p>{appearance.contact}</p>}
+        {appearance.footer && <p>{appearance.footer}</p>}
+        <p>{appearance.primary_color} · {appearance.secondary_color}</p>
+        <p>{t("Exibir categoria")} · {appearance.show_category ? t("Sim") : t("Não")}</p>
+        {appearance.logo_png !== original?.logo_png && <p>{t("Logo alterado")}</p>}
+      </> : <p>{t("Restauração do padrão OpenEMS")}</p>}
+    </li>);
+  }
   const offline = members.filter(member => !member.online).length;
   return <Dialog.Root open onOpenChange={open => { if (!open && !pending) cancel(); }}><Dialog.Portal>
     <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
     <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[min(95vw,30rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card border border-line bg-surface p-5 text-sm shadow-xl">
       <Dialog.Title className="text-lg font-semibold">{t("Revisar publicação")}</Dialog.Title>
       <Dialog.Description className="mt-2 wrap-anywhere">{t("Grupo")} <b>{vdom}</b> · {members.length} {t("dispositivo")}{members.length === 1 ? "" : "s"} · {offline} offline</Dialog.Description>
+      {changed && <div className="mt-3 space-y-1 text-warning">
+        <p>{t("O agente 1.0.0 não suporta personalização. Atualize o agente para exibir esta página.")}</p>
+        <p>{t("Dispositivos sem suporte declarado")} · {unsupported.length}</p>
+      </div>}
       {edits.length ? <ul className="my-3 max-h-[35vh] overflow-y-auto border-t border-line">{edits}</ul> : <p className="my-3">{profile ? t("Nenhuma mudança nas regras. A publicação cria uma nova versão.") : t("Primeira política deste grupo.")}</p>}
       <p className="text-ink-soft">{members.length ? t("Cada dispositivo confirma a aplicação ao sincronizar. Os offline recebem a versão quando voltarem.") : t("A política valerá quando houver dispositivos neste grupo.")}</p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">

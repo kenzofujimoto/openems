@@ -15,7 +15,7 @@ import { PublicationReview } from "./PublicationReview";
 
 export { FIELD_CLASS };
 type Publication = NonNullable<ReturnType<typeof usePublishProfile>["data"]>;
-interface EditorProps { profile: Profile | undefined; vdom: string; readonly: boolean }
+export interface EditorProps { profile: Profile | undefined; vdom: string; readonly: boolean }
 interface WorkspaceActions {
   reload: (publication?: Publication) => void;
   guard: (check: () => boolean) => void;
@@ -39,7 +39,7 @@ function Editor({ initial, children, vdom, readonly }: Omit<EditorProps, "profil
   return children({ profile, vdom, readonly });
 }
 
-export function PolicyWorkspace({ title, description, children }: { title: string; description: string; children: (props: EditorProps) => ReactNode }) {
+export function PolicyWorkspace({ title, description, publishedOnly = false, children }: { publishedOnly?: boolean; title: string; description: string; children: (props: EditorProps) => ReactNode }) {
   const profiles = useProfiles();
   const [vdom, setVdom] = useState(storedGroup);
   const [revision, setRevision] = useState(0);
@@ -62,10 +62,11 @@ export function PolicyWorkspace({ title, description, children }: { title: strin
   const complete = published && members.length > 0 && !devices.isError && members.every(member => confirmedFor(member, published));
   return <div className="min-w-0 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>
-      <p className="sr-only">{description}</p>
-      {profiles.data ? <GroupPicker published={profiles.data} value={vdom} onChange={select} readonly={readonly} /> : null}
+      {publishedOnly ? <h2 className="text-base font-semibold">{title}</h2> : <h1 className="text-[23px] leading-8 font-semibold">{title}</h1>}
+      {!publishedOnly && <p className="sr-only">{description}</p>}
+      {profiles.data ? <GroupPicker published={profiles.data} value={vdom} onChange={select} readonly={readonly || publishedOnly} /> : null}
     </div>
+    {publishedOnly && <p className="text-sm text-ink-soft">{description}</p>}
     {profiles.isError ? <ErrorNotice message={t("Não foi possível carregar as políticas.")} onRetry={() => void profiles.refetch()} /> : null}
     {profiles.isPending ? <p role="status">{t("Carregando políticas…")}</p> : null}
     {published ? <div role="status" className="rounded-sm border border-line bg-surface px-3 py-2 text-sm">
@@ -87,7 +88,8 @@ function prepare(profile: Profile | undefined, section: string, build: () => Rec
   }
 }
 
-export function PolicyForm({ profile, vdom, section, readonly, build, extend, children }: EditorProps & {
+export function PolicyForm({ profile, vdom, section, readonly, build, extend, submitDisabled = false, children }: EditorProps & {
+  submitDisabled?: boolean;
   section: string; build: () => Record<string, unknown>; extend?: (body: PolicyBody) => PolicyBody; children: ReactNode;
 }) {
   const publish = usePublishProfile();
@@ -139,11 +141,11 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
 
   return <form className="min-w-0 space-y-3" onSubmit={event => {
     event.preventDefault();
-    if (readonly || busy || review || !vdom.trim()) return;
+    if (readonly || submitDisabled || busy || review || !vdom.trim()) return;
     if (!candidate.body) { setValidation(candidate.error); return; }
     void verify(candidate.body);
   }}>
-    <PolicySummary profile={profile} section={section} members={members} verified={endpoints.isSuccess} />
+    {section !== "block_page" && <PolicySummary profile={profile} section={section} members={members} verified={endpoints.isSuccess} />}
     {endpoints.isError ? <ErrorNotice message={t("Não foi possível verificar os dispositivos do grupo.")} onRetry={() => void endpoints.refetch()} /> : null}
     <fieldset disabled={busy} className="min-w-0 space-y-3">{children}</fieldset>
     {!readonly ? <div className="sticky bottom-0 z-10 space-y-2 border-t border-line bg-canvas py-2">
@@ -154,7 +156,7 @@ export function PolicyForm({ profile, vdom, section, readonly, build, extend, ch
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="mr-auto text-xs text-ink-soft">{section === "web_filter" && mode ? `${mode} · ` : ""}{dirty ? t("Alterações não publicadas") : t("Revise antes de publicar")}</span>
         <Button disabled={busy} onClick={() => reload()}><Undo2 aria-hidden size={15} />{t("Descartar alterações")}</Button>
-        <Button type="submit" variant="primary" disabled={busy || !vdom.trim() || !endpoints.isSuccess || profiles.isError || conflict}>
+        <Button type="submit" variant="primary" disabled={busy || submitDisabled || !vdom.trim() || !endpoints.isSuccess || profiles.isError || conflict}>
           <Send aria-hidden size={15} />{publish.isPending ? t("Publicando…") : t("Publicar política")}
         </Button>
       </div>
