@@ -5,11 +5,14 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import shutil
 import struct
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
+
+from app import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "deploy/linux/build_package.py"
@@ -48,7 +51,7 @@ def test_debian_package_contains_matching_binaries_private_state_and_recovery_ho
     agent, helper = elf(tmp_path / "agent"), elf(tmp_path / "helper")
     result = build(tmp_path)
     assert result.returncode == 0, result.stderr
-    package = tmp_path / "out/openems-agent_0.5.0_amd64.deb"
+    package = tmp_path / f"out/openems-agent_{__version__}_amd64.deb"
     members = ar_members(package.read_bytes())
     assert members["debian-binary"] == b"2.0\n"
     with tarfile.open(fileobj=io.BytesIO(members["data.tar.gz"]), mode="r:gz") as archive:
@@ -65,11 +68,13 @@ def test_debian_package_contains_matching_binaries_private_state_and_recovery_ho
         assert "Restart=always" in unit and "ConditionPathExists=/etc/openems/agent.json" in unit
     with tarfile.open(fileobj=io.BytesIO(members["control.tar.gz"]), mode="r:gz") as archive:
         control = archive.extractfile("control").read().decode()
+        assert f"Version: {__version__}\n" in control
         assert "Architecture: amd64" in control and "systemd" in control and "iproute2" in control
         before = archive.extractfile("prerm").read().decode()
         assert "policy-remove" in before and "cleanup-hosts" in before
         assert archive.getmember("prerm").mode == 0o755
     manifest = json.loads((package.with_suffix(".json")).read_text())
+    assert manifest["version"] == __version__
     assert manifest["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
     assert manifest["agent_sha256"] == hashlib.sha256(agent.read_bytes()).hexdigest()
 
@@ -87,8 +92,11 @@ def test_builder_refuses_mismatched_or_non_elf_binaries_before_writing_output(tm
 
 
 def test_debian_shell_scripts_work_after_a_windows_crlf_checkout(tmp_path, monkeypatch):
-    source = tmp_path / "sources"
-    source.mkdir()
+    source = tmp_path / "deploy/linux"
+    source.mkdir(parents=True)
+    for rel in ("app/__init__.py", "tools/release_version.py"):
+        (tmp_path / rel).parent.mkdir()
+        shutil.copyfile(ROOT / rel, tmp_path / rel)
     for path in BUILDER.parent.iterdir():
         if path.is_file():
             (source / path.name).write_bytes(path.read_text(encoding="utf-8").replace("\n", "\r\n").encode())
@@ -97,7 +105,7 @@ def test_debian_shell_scripts_work_after_a_windows_crlf_checkout(tmp_path, monke
     elf(tmp_path / "helper")
     result = build(tmp_path)
     assert result.returncode == 0, result.stderr
-    members = ar_members((tmp_path / "out/openems-agent_0.5.0_amd64.deb").read_bytes())
+    members = ar_members((tmp_path / f"out/openems-agent_{__version__}_amd64.deb").read_bytes())
     with tarfile.open(fileobj=io.BytesIO(members["control.tar.gz"]), mode="r:gz") as archive:
         for name in ("postinst", "prerm", "postrm"):
             data = archive.extractfile(name).read()
@@ -113,8 +121,18 @@ def test_macos_sources_require_signed_binaries_and_do_not_claim_native_extension
     assert plist["ProgramArguments"] == ["/usr/local/libexec/openems-agent", "run", "--config", "/etc/openems/agent.json"]
     script = (ROOT / "deploy/macos/build-package.sh").read_text()
     assert '"$(uname -s)" != "Darwin"' in script
+    assert "tools/release_version.py" in script and '--version "$version"' in script
     assert "codesign --verify --strict" in script and "productsign" in script
     assert "OPENEMS_INSTALLER_IDENTITY" in script
     support = (ROOT / "deploy/macos/SUPPORT.md").read_text()
     assert "Network Extension" in support and "Endpoint Security" in support
     assert "not implemented" in support
+
+
+
+def test_linux_package_rejects_version_drift_before_writing(tmp_path):
+    elf(tmp_path / "agent")
+    elf(tmp_path / "helper")
+    result = build(tmp_path, "--version", "0.5.0")
+    assert result.returncode != 0 and "version" in result.stderr.lower()
+    assert not (tmp_path / "out").exists()

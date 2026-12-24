@@ -94,3 +94,7 @@ Use the [current roadmap](../ROADMAP.md), [changelog](../CHANGELOG.md) and [late
 - [Local enforcement diagnostics](history/plans/catalog-local-enforcement-diagnostics-plan.md)
 - [Catalog network baseline](history/plans/catalog-network-baseline-order-plan.md)
 - [Catalog cleanup evidence](history/plans/catalog-cleanup-evidence-plan.md)
+
+## Architecture decisions
+
+- [0001 — Desktop agent and platform acceptance](decisions/0001-desktop-platforms.md)

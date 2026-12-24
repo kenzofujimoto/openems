@@ -8,7 +8,6 @@ import gzip
 import hashlib
 import io
 import json
-import re
 import shutil
 import struct
 import subprocess
@@ -120,7 +119,8 @@ def rpm(version: str, machine: int, agent: bytes, helper: bytes, output: Path, p
                 "/usr/libexec/openems-platform\n/usr/lib/systemd/system/openems-agent.service\n/usr/share/openems/SUPPORT.md\n")
         path = top / "SPECS/openems-agent.spec"
         path.write_text(spec, encoding="utf-8")
-        result = subprocess.run([program, "--define", f"_topdir {top}", "--define", "debug_package %{nil}",
+        # The rpmbuild executable is resolved by the build host. No shell is involved.
+        result = subprocess.run([program, "--define", f"_topdir {top}", "--define", "debug_package %{nil}",  # noqa: S603
                                  "--target", architecture, "-bb", str(path)], capture_output=True,
                                 text=True, timeout=180, check=False)
         if result.returncode:
@@ -139,11 +139,15 @@ def main() -> int:
     parser.add_argument("--helper", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--format", choices=("deb", "rpm"), default="deb")
-    parser.add_argument("--version", default="0.5.0")
+    parser.add_argument("--version", help="assert the version declared by app/__init__.py")
     args = parser.parse_args()
     try:
-        if not re.fullmatch(r"[0-9][A-Za-z0-9.+~]{0,63}", args.version):
-            raise ValueError("invalid package version")
+        reader = HERE.parents[1] / "tools/release_version.py"
+        version = subprocess.run(  # noqa: S603 - fixed interpreter and in-tree script
+            [sys.executable, "-I", str(reader)], check=True, text=True, stdout=subprocess.PIPE, timeout=10
+        ).stdout.strip()
+        if args.version is not None and args.version != version:
+            raise ValueError(f"requested version must match the release version {version}")
         agent, machine = binary(args.agent)
         helper, helper_machine = binary(args.helper)
         if machine != helper_machine:
@@ -152,9 +156,9 @@ def main() -> int:
         if args.format == "rpm" and program is None:
             raise ValueError("RPM packaging requires native rpmbuild; no RPM artifact was generated")
         args.output.mkdir(parents=True, exist_ok=True)
-        target = deb(args.version, machine, agent, helper, args.output) if args.format == "deb" else rpm(
-            args.version, machine, agent, helper, args.output, str(program))
-        manifest = {"package": target.name, "version": args.version, "architecture": MACHINES[machine][0],
+        target = deb(version, machine, agent, helper, args.output) if args.format == "deb" else rpm(
+            version, machine, agent, helper, args.output, str(program))
+        manifest = {"package": target.name, "version": version, "architecture": MACHINES[machine][0],
                     "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
                     "agent_sha256": hashlib.sha256(agent).hexdigest(), "helper_sha256": hashlib.sha256(helper).hexdigest(),
                     "acceptance": "pending disposable Linux VM; building an archive does not validate enforcement"}
