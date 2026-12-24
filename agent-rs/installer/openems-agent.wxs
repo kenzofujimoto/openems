@@ -56,6 +56,11 @@
       <Directory Id="INSTALLFOLDER" Name="openems">
         <Component Id="AgentExecutable" Guid="6F1D2A2E-0F5B-4C7A-9A8E-3D0B5E1C7A11">
           <File Id="AgentExe" Source="$(var.AgentExe)" Name="openems-agent.exe" KeyPath="yes" />
+          <!-- Some shells read the uninstall key directly instead of the MSI icon cache.
+               Let Windows Installer remove this value together with the installed agent. -->
+          <RegistryValue Id="InstalledAgentIcon" Root="HKLM"
+                         Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\[ProductCode]"
+                         Name="DisplayIcon" Type="string" Value="&quot;[#AgentExe]&quot;,0" />
           <ServiceInstall Id="AgentService" Name="openems-agent" DisplayName="OpenEMS Endpoint Agent"
                           Description="Applies OpenEMS endpoint policies and reports their status to the management server."
                           Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Arguments="service" />
