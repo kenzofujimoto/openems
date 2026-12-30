@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -11,6 +12,20 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+
+
+def test_panel_locks_patched_minimatch_for_all_consumers():
+    """Prevent a rollback of GHSA-p9q2-3w37-w9wr in the panel toolchain."""
+    panel = ROOT / "web"
+    manifest = json.loads((panel / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((panel / "package-lock.json").read_text(encoding="utf-8"))
+    pinned = manifest["overrides"]["minimatch"]
+    versions = {
+        package["version"] for path, package in lock["packages"].items()
+        if path.endswith("node_modules/minimatch")
+    }
+    assert versions == {pinned}
+    assert tuple(map(int, pinned.split("."))) >= (11, 0, 25)
 
 
 def test_expected_workflows_exist():
