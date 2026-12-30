@@ -76,6 +76,24 @@ function Assert-HourlyEvidence($Evidence) {
         (Field $admission 'native_error' -1 'integer') -ne 0) { throw 'The later fixture was not admitted before the hour.' }
     Assert-DeniedExecution (Field $Evidence 'after_denial' $null)
 }
+function Assert-NetworkEvidence($Network, $Manifest) {
+    foreach ($phase in @('before','released')) {
+        $observation = Field $network $phase $null
+        if ((Field $observation 'target_exit' -1 'integer') -ne 0 -or (Field $observation 'control_exit' -1 'integer') -ne 0) { throw "Network $phase probe failed." }
+    }
+    $released = Field $network 'released' $null
+    # Earlier reports did not collect an active rule count.
+    if ((Field $released 'owned_rule_count' 0 'integer') -ne 0) {
+        throw 'Network release left active firewall rules.'
+    }
+    $blocked = Field $network 'blocked' $null
+    $target = $Manifest.guest_work_directory + '\' + $Manifest.fixtures.a.file
+    $paths = @(Field $network 'firewall_paths' @())
+    if ((Field $blocked 'target_process_created' $null 'boolean') -ne $true -or
+        (Field $blocked 'target_exit' -1 'integer') -ne 42 -or (Field $blocked 'control_exit' -1 'integer') -ne 0 -or
+        (Field $network 'control_has_rule' $null 'boolean') -ne $false -or $paths.Count -ne 2 -or
+        @($paths | Where-Object { $_ -ine $target }).Count -ne 0) { throw 'Firewall isolation was not independently proved.' }
+}
 function Assert-CatalogEvidence($Report, $Manifest) {
     $evidenceFormat = Field $Manifest 'evidence_format' 1 'integer'
     if ($evidenceFormat -notin @(1,2) -or (Field $Report 'evidence_format' 1 'integer') -ne $evidenceFormat) {
@@ -119,18 +137,7 @@ function Assert-CatalogEvidence($Report, $Manifest) {
             throw 'Catalog policy delivery, ACK or owned-policy removal was not proved.'
         }
     }
-    $network = $evidence.network
-    foreach ($phase in @('before','released')) {
-        $observation = Field $network $phase $null
-        if ((Field $observation 'target_exit' -1 'integer') -ne 0 -or (Field $observation 'control_exit' -1 'integer') -ne 0) { throw 'Network baseline or release failed.' }
-    }
-    $blocked = Field $network 'blocked' $null
-    $target = $Manifest.guest_work_directory + '\' + $Manifest.fixtures.a.file
-    $paths = @(Field $network 'firewall_paths' @())
-    if ((Field $blocked 'target_process_created' $null 'boolean') -ne $true -or
-        (Field $blocked 'target_exit' -1 'integer') -ne 42 -or (Field $blocked 'control_exit' -1 'integer') -ne 0 -or
-        (Field $network 'control_has_rule' $null 'boolean') -ne $false -or $paths.Count -ne 2 -or
-        @($paths | Where-Object { $_ -ine $target }).Count -ne 0) { throw 'Firewall isolation was not independently proved.' }
+    Assert-NetworkEvidence $evidence.network $Manifest
     $process = $evidence.process
     if ((Field $process 'target_was_running' $null 'boolean') -ne $true -or (Field $process 'target_exited' $null 'boolean') -ne $true -or
         (Field $process 'control_still_running' $null 'boolean') -ne $true -or (Field $process 'target_pid' 0 'integer') -le 0 -or
@@ -436,8 +443,18 @@ $hostsBefore = $null
 $ownPolicyId = $null
 
 function Record-Check([string]$Name, $Evidence, [string]$Status='passed') {
+    $failure = $null
+    if ($Name -ceq 'network' -and $Status -ceq 'passed') {
+        try { Assert-NetworkEvidence $Evidence $manifest }
+        catch {
+            $Status = 'failed'
+            $failure = $_
+        }
+    }
     $result.checks += @{name=$Name;status=$Status;evidence=$Evidence;at_utc=[DateTime]::UtcNow.ToString('o')}
     Write-Report $resultPath $result -LocalCheckpoint
+    # Preserve the failed observation before unwinding to MSI cleanup.
+    if ($null -ne $failure) { throw $failure }
 }
 function Read-Journal([switch]$AllowMissing) {
     return Read-CatalogJson $journalPath -AllowMissing:$AllowMissing
@@ -722,6 +739,7 @@ function Start-Fixture([string]$Path, [string]$Sentinel, [string]$Url, [int]$Hol
     $start=New-Object Diagnostics.ProcessStartInfo
     $start.FileName=$Path; $start.Arguments='"'+$Sentinel+'" "'+$Url+'" '+$HoldMilliseconds
     $start.UseShellExecute=$false; $start.CreateNoWindow=$true
+    $start.RedirectStandardError = $Url -ne '-'
     $process=[Diagnostics.Process]::Start($start)
     [void]$ownedProcesses.Add($process)
     return $process
@@ -838,6 +856,17 @@ function Invoke-Fixture([string]$Path, [string]$Url='-', [string]$Phase, [string
             $probe.status = 'startup_exited'
             throw 'The owned fixture exited before its sentinel was observed.'
         }
+        if ($Url -ne '-' -and $probe.exit_wait.exit_code -eq 42) {
+            # The pinned fixture emits at most one short line. Never export raw stderr.
+            try {
+                $category = $process.StandardError.ReadLine()
+                $probe.network_error = if ($category -cin @(
+                    'Timeout','NameResolutionFailure','ProxyNameResolutionFailure','ConnectFailure',
+                    'TrustFailure','SecureChannelFailure','ProtocolError','ConnectionClosed',
+                    'SendFailure','ReceiveFailure','RequestCanceled','KeepAliveFailure'
+                )) { $category } else { 'unknown' }
+            } catch { $probe.network_error = 'unavailable' }
+        }
         $probe.status = 'completed'
         return @{exit=$probe.exit_wait.exit_code;native_error=0;process_created=$true;started=$true;alive_after_sentinel=$alive}
     } finally {
@@ -933,6 +962,14 @@ try {
     $network.released=@{
         target_exit=(Invoke-Fixture $a $url -Phase 'network_release' -Role 'target').exit
         control_exit=(Invoke-Fixture $aControl $url -Phase 'network_release' -Role 'control').exit
+    }
+    # Sample after both probes so enumeration cannot delay the first post-ACK request.
+    try {
+        $network.released.owned_rule_count = @(Get-NetFirewallRule -PolicyStore ActiveStore -ErrorAction Stop |
+            Where-Object { $_.Group -eq $applicationGroup -and $_.Enabled -eq 'True' }).Count
+    } catch {
+        $network.released.owned_rule_count = $null
+        $network.released.rule_query_error = 'query_failed'
     }
     Record-Check 'network' $network
 

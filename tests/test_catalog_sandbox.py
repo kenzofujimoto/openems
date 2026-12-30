@@ -898,9 +898,9 @@ $ErrorActionPreference='Stop'
 $tokens=$null;$parseErrors=$null
 $tree=[Management.Automation.Language.Parser]::ParseFile($Source,[ref]$tokens,[ref]$parseErrors)
 if($parseErrors.Count) { throw 'Catalog harness did not parse.' }
-foreach($name in (@('Field','Compare-FirewallSnapshots') + @($Names -split ',') | Select-Object -Unique)) {
+foreach($name in (@('Field','Compare-FirewallSnapshots','Assert-NetworkEvidence') + @($Names -split ',') | Select-Object -Unique)) {
     $matches=@($tree.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true))
-    if($name -in @('Field','Compare-FirewallSnapshots') -and $matches.Count -eq 0 -and $name -notin @($Names -split ',')) { continue }
+    if($name -in @('Field','Compare-FirewallSnapshots','Assert-NetworkEvidence') -and $matches.Count -eq 0 -and $name -notin @($Names -split ',')) { continue }
     if($matches.Count -ne 1) { throw ('Expected one pure helper: '+$name) }
     # Only the selected definition is loaded. Never execute the harness top-level.
     . ([scriptblock]::Create($matches[0].Extent.Text))
@@ -1081,6 +1081,8 @@ if(($observed | ConvertTo-Json -Depth 10) -like '*synthetic-private*'){throw 'Ra
 @WINDOWS[1]
 @pytest.mark.parametrize("kind,phase,role", [
     ("completed", "network_before", "target"),
+    ("web_timeout", "network_release", "target"),
+    ("web_private", "network_release", "control"),
     ("metadata_unavailable", "network_blocked", "control"),
     ("native_refused", "wdac", "renamed"),
     ("startup_timeout", "network_blocked", "target"),
@@ -1098,6 +1100,11 @@ function global:Start-Fixture($Path,$Sentinel,$Url,$HoldMilliseconds){
         throw [ComponentModel.Win32Exception]::new(4551,'synthetic-private-native-message')
     }
     $fake=[pscustomobject]@{Id=71;HasExited=($global:catalogTestData.kind -ceq 'exit_before_marker');ExitCode=0}
+    if($global:catalogTestData.kind -like 'web_*'){
+        $fake.ExitCode=42
+        $line=if($global:catalogTestData.kind -eq 'web_timeout'){'Timeout'}else{'synthetic-private-error'}
+        $fake|Add-Member NoteProperty StandardError ([IO.StringReader]::new($line))
+    }
     $fake|Add-Member ScriptMethod WaitForExit {
         param($Milliseconds)
         $global:exitTimeout=$Milliseconds
@@ -1126,7 +1133,8 @@ function global:Get-Item {
     return [pscustomobject]@{CreationTimeUtc=[DateTime]::Parse('2026-11-05T10:10:10Z').ToUniversalTime()}
 }
 $failed=$false;$failure=$null;$probe=$null
-try{$probe=Invoke-Fixture 'C:\inert\fixture.exe' '-' -Phase $fixtureData.phase -Role $fixtureData.role}
+$url=if($fixtureData.kind -like 'web_*'){'https://example.invalid/'}else{'-'}
+try{$probe=Invoke-Fixture 'C:\inert\fixture.exe' $url -Phase $fixtureData.phase -Role $fixtureData.role}
 catch{$failed=$true;$failure=$_.Exception.Message}
 if(@($result.fixture_probes).Count -ne 1){throw 'Each attempted probe must leave one observation even after failure.'}
 $row=$result.fixture_probes[0]
@@ -1153,6 +1161,12 @@ if($fixtureData.kind -ceq 'native_refused'){
         throw 'A returned process handle must be associated with its PID.'
     }
     switch($fixtureData.kind){
+        {$_ -like 'web_*'} {
+            $expected=if($_ -eq 'web_timeout'){'Timeout'}else{'unknown'}
+            if($failed -or $probe.exit -ne 42 -or $row.network_error -cne $expected){
+                throw 'Network failures must retain their exit and a sanitized category.'
+            }
+        }
         'startup_timeout' {
             if(-not $failed -or $row.status -cne 'startup_timeout' -or $row.startup.status -cne 'timeout' -or
                $row.startup.terminal.marker_present -ne $true -or $null -ne $row.exit_wait){
@@ -1197,7 +1211,7 @@ if($fixtureData.kind -ceq 'native_refused'){
 """
     observed = isolated(tmp_path, ["Invoke-Fixture"], expression, {"kind": kind, "phase": phase, "role": role},
                         ["Start-Fixture", "Wait-FixtureStartup", "Wait-Until", "Get-Item", "Test-Path", "Join-Path"],
-                        methods=("NewGuid", "StartNew", "Stop", "WaitForExit"))
+                        methods=("NewGuid", "StartNew", "Stop", "WaitForExit", "ReadLine"))
     assert observed["accepted"] is True, observed
 
 
@@ -1969,3 +1983,50 @@ def test_harness_parses_and_read_only_plan_does_not_start_controls_or_create_out
     assert plan["timeout_seconds"] > plan["hourly_wait_seconds"]
     assert plan["executes_controls"] is False and set(plan["required_checks"]) == set(CHECKS)
     assert not output.exists()
+
+
+@WINDOWS[0]
+@WINDOWS[1]
+@pytest.mark.parametrize("target,control,rules,expected", [
+    (42, 0, 0, "failed"), (0, 42, 0, "failed"), (0, 0, 2, "failed"),
+    (0, 0, None, "failed"), (0, 0, 0, "passed"),
+])
+def test_network_checkpoint_validates_before_reporting_success(tmp_path, target, control, rules, expected):
+    manifest = direct_v2_manifest()
+    network = report_for(manifest)["checks"][1]["evidence"]
+    network["released"].update(target_exit=target, control_exit=control, owned_rule_count=rules)
+    expression = r"""
+$manifest=$fixtureData.manifest
+$result=@{checks=@()}
+$resultPath='inert'
+function Write-Report($Path,$Value,[switch]$LocalCheckpoint){
+    $script:saved=$Value|ConvertTo-Json -Depth 12|ConvertFrom-Json
+}
+$rejected=$false
+try {Record-Check 'network' $fixtureData.network} catch {$rejected=$true}
+if ($script:saved.checks.Count -ne 1 -or $script:saved.checks[0].status -cne $fixtureData.expected -or
+    $script:saved.checks[0].evidence.released.target_exit -ne $fixtureData.network.released.target_exit -or
+    $rejected -ne ($fixtureData.expected -eq 'failed')) {throw 'Incorrect network checkpoint or rejection.'}
+"""
+    observed = isolated(tmp_path, ["Record-Check"], expression,
+                        {"manifest": manifest, "network": network, "expected": expected},
+                        ["Write-Report", "Assert-NetworkEvidence"])
+    assert observed["accepted"], observed
+
+
+@pytest.mark.parametrize("count", [None, 1, False, "0"])
+def test_review_rejects_residual_or_unverified_release_rules(builder, count):
+    manifest = direct_v2_manifest()
+    report = report_for(manifest)
+    report["checks"][1]["evidence"]["released"]["owned_rule_count"] = count
+    assert not builder.summarize_report(report, manifest)["passed"]
+
+
+@WINDOWS[0]
+@WINDOWS[1]
+def test_network_fixture_exports_web_status_without_exception_details(trusted_compiler_boundary):
+    boundary = trusted_compiler_boundary
+    boundary.module.compile_fixture(boundary.output, "InertFixture")
+    code = boundary.state.writes[0][1]
+    assert "catch (WebException" in code and "Console.Error.WriteLine(error.Status)" in code
+    assert ".Message" not in code and "request.Timeout = 8000;" in code

@@ -175,8 +175,11 @@ public static class TYPE_NAME {
                 request.Timeout = 8000;
                 using (var response = request.GetResponse()) { }
             }
-        } catch (Exception error) {
-            Console.Error.WriteLine(error.GetType().Name);
+        } catch (WebException error) {
+            Console.Error.WriteLine(error.Status);
+            result = 42;
+        } catch (Exception) {
+            Console.Error.WriteLine("unknown");
             result = 42;
         }
         if (args.Length > 2) Thread.Sleep(Int32.Parse(args[2]));
@@ -468,6 +471,8 @@ def _network(evidence: dict[str, Any], manifest: dict[str, Any]) -> None:
              "network denial was masked by process termination or control failure")
     _require(all(_integer_is(released.get(field), 0) for field in ("target_exit", "control_exit")),
              "network release failed")
+    if "owned_rule_count" in released:
+        _require(_integer_is(released["owned_rule_count"], 0), "active network rule removal was not proved")
     target = manifest["guest_work_directory"] + "\\" + manifest["fixtures"]["a"]["file"]
     paths = evidence.get("firewall_paths")
     _require(isinstance(paths, list) and len(paths) >= 2
