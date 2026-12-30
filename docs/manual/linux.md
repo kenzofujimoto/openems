@@ -1,9 +1,15 @@
 # Instalar e avaliar o agente Linux
 
 !!! warning "Somente laboratório · Aceite operacional pendente"
-    Use uma **VM descartável com Debian 13 amd64** e acesso ao console de recuperação. A meta para Linux é a versão **1.2**. Os exemplos usam um pacote **candidato 1.1.0**. Gerar o pacote ou passar nas verificações locais não autoriza a distribuição.
+    Use uma **VM descartável com Debian 13 amd64** e acesso ao console de recuperação. A meta para Linux é a versão **1.2**. Os exemplos usam um pacote **candidato 1.1.2**. Gerar o pacote ou passar nas verificações locais não autoriza a distribuição.
 
 Este roteiro cobre uma instalação nova do DEB com filtragem pelo DNS do sistema. A configuração muda o roteamento de DNS na VM. Um contêiner de compilação não comprova essas alterações nem o comportamento de USB físico. O usuário root pode parar o agente. A proteção contra adulteração do Windows, as políticas de DoH do navegador, o WFP e a cadeia de confiança da página HTTPS do Windows ficam fora deste ensaio.
+
+## Resultados do RPM em laboratório
+
+A [compilação 1.1.2 da revisão 90a8d08](https://github.com/kenzofujimoto/openems/commit/90a8d08da5fafaa1f0bbfa4a59c60fd8b2511ccc) passou pelos testes de ciclo de vida em VMs isoladas com Fedora 44 e AlmaLinux 10.3 x86_64. O ensaio usou uma API HTTP simulada. TLS, USBGuard, fapolicyd, assinatura do pacote e a compilação para Debian exigem validações próprias.
+
+Restaure um snapshot limpo para cada RPM, mesmo que a versão seja igual. Em sistemas com SELinux, execute `ls -Z /etc/hosts` e `matchpathcon -V /etc/hosts` antes de testar o modo hosts. Pare se o rótulo divergir da política do sistema. O agente preserva o rótulo existente, inclusive se uma instalação anterior tiver deixado um valor incorreto.
 
 ## 1. Preparar a VM e registrar o estado inicial
 
@@ -33,7 +39,7 @@ python3 deploy/linux/build_package.py --format deb \
 O empacotador do candidato lê `app/__init__.py` por meio de `tools/release_version.py`. Compare a revisão, a versão, a arquitetura e o SHA-256 com o registro confiável da compilação. Transfira o DEB e o JSON correspondente de `dist/linux` para o laboratório. Na pasta do DEB, execute as verificações.
 
 ```bash
-pkg=./openems-agent_1.1.0_amd64.deb
+pkg=./openems-agent_1.1.2_amd64.deb
 dpkg-deb --field "$pkg" Package Version Architecture
 sha256sum "$pkg"
 systemctl is-active systemd-resolved.service
@@ -55,7 +61,7 @@ Nos testes de atualização e reinstalação, parta de outro snapshot de uma VM 
 ## 3. Instalar e configurar
 
 ```bash
-sudo apt install ./openems-agent_1.1.0_amd64.deb
+sudo apt install ./openems-agent_1.1.2_amd64.deb
 ```
 
 A instalação inicial cria diretórios privados e uma unidade do systemd. O operador ainda precisa configurar o cadastro e ativar o serviço. Compare os hashes dos binários instalados com `agent_sha256` e `helper_sha256` do manifesto.
@@ -120,7 +126,7 @@ Confira as capacidades informadas pelo agente e os avisos de compatibilidade do 
 Restaure a política original, aguarde o ACK e verifique o acesso. Execute a próxima verificação **com o agente ainda ativo**, na raiz do repositório como usuário comum. Use a versão conferida na etapa 2.
 
 ```bash
-python3 -B -m deploy.lab_check linux --phase before-removal --recovery-confirmed --version 1.1.0 --baseline "${BASELINE:?Set BASELINE}"
+python3 -B -m deploy.lab_check linux --phase before-removal --recovery-confirmed --version 1.1.2 --baseline "${BASELINE:?Set BASELINE}"
 ```
 
 Pare o serviço e consulte os dois nomes novamente. A ação `ExecStopPost` deve remover o arquivo gerenciado `/etc/systemd/resolved.conf.d/90-openems.conf`.

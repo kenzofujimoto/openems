@@ -76,3 +76,25 @@ def test_branding_walkthrough_illustrates_review_and_agent_compatibility():
         assert f"]({prefix}branding.png)" in guide and action in guide
         assert "block-page:v1" in guide and "1.0.0" in guide
         assert "feature/international-console" not in guide
+
+
+def test_public_downloads_distinguish_windows_release_from_candidate():
+    stable = "https://github.com/kenzofujimoto/openems/releases/tag/v1.0.0"
+    for path in (
+        ROOT / "README.md",
+        ROOT / "README.pt-BR.md",
+        MANUAL / "releases.md",
+        MANUAL / "en/releases.md",
+        MANUAL / "product/index.html",
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert stable in text, path
+        assert "1.1.2" in text, path
+        assert not re.search(r"/releases/(?:download|tag)/v1\.1\.[23](?![-\w.])", text), path
+
+
+def test_both_linux_guides_identify_the_rpm_lab_scope():
+    for path in (MANUAL / "linux.md", MANUAL / "en/linux.md"):
+        text = path.read_text(encoding="utf-8")
+        for term in ("Fedora 44", "AlmaLinux 10.3", "SELinux", "/etc/hosts", "1.1.2"):
+            assert term in text, (path, term)
