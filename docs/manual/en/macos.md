@@ -1,7 +1,7 @@
 # Install and evaluate the macOS agent
 
 !!! warning "Compatibility mode · Mac acceptance pending"
-    Use a dedicated, recoverable lab Mac. The macOS milestone is **1.3**. The **1.1.0 candidate** used in these examples has no implied distribution approval. A signed package alone cannot establish operational acceptance.
+    Use a dedicated, recoverable lab Mac. The macOS milestone is **1.3**. The **1.1.2 candidate** used in these examples has no implied distribution approval. A signed package alone cannot establish operational acceptance.
 
 The current implementation uses a root `launchd` daemon. Evaluate enrollment, policy synchronization, offline cache, explicit domain blocks in `/etc/hosts`, and termination by exact process name. Root can stop the daemon.
 
@@ -103,7 +103,7 @@ dscacheutil -q host -a name example.org
 Restore the original profile and confirm the ACK. With the daemon **still active**, run the next check as the regular user from the repository root. Use the package version verified in step 3.
 
 ```bash
-python3 -B -m deploy.lab_check macos --phase before-removal --recovery-confirmed --version 1.1.0 --baseline "${BASELINE:?Set BASELINE}"
+python3 -B -m deploy.lab_check macos --phase before-removal --recovery-confirmed --version 1.1.2 --baseline "${BASELINE:?Set BASELINE}"
 ```
 
 Unload the daemon before cleaning the managed hosts section. Run each command separately and stop on error.

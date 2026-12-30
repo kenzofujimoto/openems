@@ -1,7 +1,7 @@
 # Instalar e avaliar o agente macOS
 
 !!! warning "Modo de compatibilidade · Aceite em Mac pendente"
-    Use um Mac de laboratório dedicado com recuperação verificada. A meta para macOS é a versão **1.3**. O uso do **candidato 1.1.0** nos exemplos não autoriza a distribuição. A assinatura do pacote por si só não comprova o aceite operacional.
+    Use um Mac de laboratório dedicado com recuperação verificada. A meta para macOS é a versão **1.3**. O uso do **candidato 1.1.2** nos exemplos não autoriza a distribuição. A assinatura do pacote por si só não comprova o aceite operacional.
 
 A implementação atual usa um serviço do `launchd` executado como root. Avalie cadastro, sincronização, cache offline, bloqueio de domínios explícitos pelo `/etc/hosts` e encerramento por nome exato de processo. O usuário root pode interromper o serviço.
 
@@ -103,7 +103,7 @@ dscacheutil -q host -a name example.org
 Restaure o perfil original e confirme o ACK. Com o serviço **ainda ativo**, execute a próxima verificação na raiz do repositório como usuário comum. Use a versão do pacote conferida na etapa 3.
 
 ```bash
-python3 -B -m deploy.lab_check macos --phase before-removal --recovery-confirmed --version 1.1.0 --baseline "${BASELINE:?Set BASELINE}"
+python3 -B -m deploy.lab_check macos --phase before-removal --recovery-confirmed --version 1.1.2 --baseline "${BASELINE:?Set BASELINE}"
 ```
 
 Descarregue o serviço antes de limpar o trecho gerenciado do arquivo hosts. Execute cada comando separadamente e pare em caso de erro.

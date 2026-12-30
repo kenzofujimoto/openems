@@ -12,7 +12,7 @@ Manage web, application and USB policies from one console. See which devices app
 [![Security](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/kenzofujimoto/openems/actions/workflows/security.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-087e72)](LICENSE)
 
-[**Explore OpenEMS**](https://kenzofujimoto.github.io/openems/product/) | [**Read the docs**](https://kenzofujimoto.github.io/openems/) · [Download](https://github.com/kenzofujimoto/openems/releases) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/kenzofujimoto/openems/discussions) · [Português](README.pt-BR.md)
+[**Explore OpenEMS**](https://kenzofujimoto.github.io/openems/product/) | [**Read the docs**](https://kenzofujimoto.github.io/openems/) · [Download Windows x64 · v1.0.0](https://github.com/kenzofujimoto/openems/releases/tag/v1.0.0) · [Contribute](CONTRIBUTING.md) · [Discussions](https://github.com/kenzofujimoto/openems/discussions) · [Português](README.pt-BR.md)
 
 </div>
 
@@ -48,9 +48,9 @@ The React [console](web/) publishes a versioned policy to the [FastAPI server](a
 
 | Platform | Current scope |
 | --- | --- |
-| Windows x64 | [v1.0.0](https://github.com/kenzofujimoto/openems/releases/tag/v1.0.0) tested on Windows 11. The MSI is unsigned. Verify release hashes before using a disposable test machine. |
-| Linux | [Installation and acceptance in a VM](docs/manual/en/linux.md) · [Backend requirements](deploy/linux/SUPPORT.md). Operational acceptance is pending. |
-| macOS | [Installation and acceptance on a lab Mac](docs/manual/en/macos.md) · [Compatibility limits](deploy/macos/SUPPORT.md). Network Extension and Endpoint Security remain open. |
+| Windows x64 | [v1.0.0](https://github.com/kenzofujimoto/openems/releases/tag/v1.0.0) tested on Windows 11. The MSI is unsigned. Check the MSI hash before installation. [Windows 1.1.2 and the server image](docs/manual/en/releases.md) are still under review. |
+| Linux | [Installation and acceptance in a VM](docs/manual/en/linux.md) · [Backend requirements](deploy/linux/SUPPORT.md). The 1.1.2 RPM completed lifecycle tests on Fedora 44 and AlmaLinux 10.3. Operational acceptance is pending. |
+| macOS | [Installation and acceptance on a lab Mac](docs/manual/en/macos.md) · [Compatibility limits](deploy/macos/SUPPORT.md). A signed, notarized PKG and a physical Mac test are pending. |
 
 The `main` branch can include features newer than the published installer. Check the [changelog](CHANGELOG.md), [acceptance matrix](ACCEPTANCE.md) and [pilot evidence](validation/console-web-pilot-2026-12-23.json) before deployment.
 

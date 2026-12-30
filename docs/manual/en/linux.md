@@ -1,9 +1,15 @@
 # Install and evaluate the Linux agent
 
 !!! warning "Lab only · Operational acceptance pending"
-    Use a disposable **Debian 13 amd64 VM** with a working recovery console. The Linux milestone is **1.2**. The examples use a **1.1.0 candidate** package. Building it or passing local checks does not authorize distribution.
+    Use a disposable **Debian 13 amd64 VM** with a working recovery console. The Linux milestone is **1.2**. The examples use a **1.1.2 candidate** package. Building it or passing local checks does not authorize distribution.
 
 This procedure covers a fresh DEB installation with system DNS filtering. It changes DNS routing inside the VM. A build container cannot verify these changes or physical USB behavior. Root can stop the agent. Windows tamper protection, browser DoH policies, WFP, and the Windows HTTPS block page trust chain are outside this evaluation.
+
+## RPM lab results
+
+The [1.1.2 build from 90a8d08](https://github.com/kenzofujimoto/openems/commit/90a8d08da5fafaa1f0bbfa4a59c60fd8b2511ccc) completed lifecycle tests on Fedora 44 and AlmaLinux 10.3 x86_64 in isolated VMs. The tests used a simulated HTTP API. TLS, USBGuard, fapolicyd, package signing and the Debian build still need separate validation.
+
+Use a fresh snapshot for each RPM build, even if the version number matches. Before testing hosts mode, run `ls -Z /etc/hosts` and `matchpathcon -V /etc/hosts` on SELinux systems. Stop if the label differs from the system policy. The agent preserves the existing label, including an incorrect label left by an earlier installation.
 
 ## 1. Prepare the VM and baseline
 
@@ -33,7 +39,7 @@ python3 deploy/linux/build_package.py --format deb \
 The candidate builder reads `app/__init__.py` through `tools/release_version.py`. Compare the source revision, version, architecture, and SHA-256 with the trusted build record. Transfer the DEB and companion JSON from `dist/linux` to the lab. From the directory containing the DEB, run these checks.
 
 ```bash
-pkg=./openems-agent_1.1.0_amd64.deb
+pkg=./openems-agent_1.1.2_amd64.deb
 dpkg-deb --field "$pkg" Package Version Architecture
 sha256sum "$pkg"
 systemctl is-active systemd-resolved.service
@@ -55,7 +61,7 @@ For upgrade and reinstall tests, start from a separate snapshot of an enrolled V
 ## 3. Install and configure
 
 ```bash
-sudo apt install ./openems-agent_1.1.0_amd64.deb
+sudo apt install ./openems-agent_1.1.2_amd64.deb
 ```
 
 A first install creates private directories and a systemd unit. It leaves enrollment and activation to the operator. Verify the installed binary hashes against `agent_sha256` and `helper_sha256` in the manifest.
@@ -120,7 +126,7 @@ Check the capabilities reported by the agent and the server's compatibility warn
 Restore the original policy, wait for the ACK, and verify access. Run the next check **while the agent is active**, from the repository root as the regular user. Use the version actually verified in step 2.
 
 ```bash
-python3 -B -m deploy.lab_check linux --phase before-removal --recovery-confirmed --version 1.1.0 --baseline "${BASELINE:?Set BASELINE}"
+python3 -B -m deploy.lab_check linux --phase before-removal --recovery-confirmed --version 1.1.2 --baseline "${BASELINE:?Set BASELINE}"
 ```
 
 Stop the service and recheck both names. The `ExecStopPost` hook should remove the owned `/etc/systemd/resolved.conf.d/90-openems.conf` entry.
